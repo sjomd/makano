@@ -7,30 +7,39 @@ import TripCard from "./TripCard";
 import { useGetUserBookings } from "./useGetUserBookings";
 import NeonSpinner from "../NeonSpinner";
 
-export default function MyTripsPage({ user }) {
+const PAST_STATUSES = ["completed", "cancelled_by_user", "cancelled_by_host"];
+
+const isPastTrip = (trip) =>
+  typeof trip.isPast === "boolean"
+    ? trip.isPast
+    : PAST_STATUSES.includes(trip.status);
+
+export default function MyTripsPage() {
   const [activeTab, setActiveTab] = useState("active");
-  console.log(user);
+  const { userBookings, isLoading } = useGetUserBookings();
 
-  const { userBookings, isLoading } = useGetUserBookings(user.id);
-  const trips = userBookings?.length > 0 ? userBookings : [];
+  const counts = useMemo(
+    () =>
+      userBookings.reduce(
+        (acc, trip) => {
+          isPastTrip(trip) ? (acc.past += 1) : (acc.active += 1);
+          return acc;
+        },
+        { active: 0, past: 0 },
+      ),
+    [userBookings],
+  );
 
-  const counts = useMemo(() => {
-    return trips.reduce(
-      (acc, trip) => {
-        trip.isPast ? (acc.past += 1) : (acc.active += 1);
-        return acc;
-      },
-      { active: 0, past: 0 },
-    );
-  }, [trips]);
-  // ۲. فیلتر کردن لیست بر اساس تب فعال
-  const filteredTrips = useMemo(() => {
-    return trips.filter((trip) =>
-      activeTab === "active" ? !trip.isPast : trip.isPast,
-    );
-  }, [trips, activeTab]);
-  // if (isLoading) return <p>gg</p>;
+  const filteredTrips = useMemo(
+    () =>
+      userBookings.filter((trip) =>
+        activeTab === "active" ? !isPastTrip(trip) : isPastTrip(trip),
+      ),
+    [userBookings, activeTab],
+  );
+
   if (isLoading) return <NeonSpinner />;
+
   return (
     <div className="space-y-6">
       <TripsFilterBar

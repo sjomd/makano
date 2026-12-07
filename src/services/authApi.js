@@ -23,22 +23,9 @@ export async function signup({ fullName, email, password }) {
 export async function login({ email, password }) {
   const cleanEmail = email.trim();
 
-  console.log("Login attempt:", {
-    email: cleanEmail,
-    passwordLength: password.length,
-  });
-
   const { data, error } = await supabase.auth.signInWithPassword({
     email: cleanEmail,
     password,
-  });
-
-  console.log("Login response:", {
-    user: data.user?.id,
-    email: data.user?.email,
-    session: !!data.session,
-    error: error?.message,
-    status: error?.status,
   });
 
   if (error) throw error;

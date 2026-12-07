@@ -4,10 +4,23 @@ import { useQuery } from "@tanstack/react-query";
 
 export function useGetUserBookings() {
   const { user } = useAuth();
-  const { data: userBookings, isLoading } = useQuery({
-    queryKey: ["bookings", user?.id],
-    queryFn: () => getUserBookings(),
+  const userId = user?.id;
+
+  const {
+    data: userBookings,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["bookings", userId],
+    queryFn: () => getUserBookings(userId),
+    enabled: Boolean(userId),
   });
 
-  return { userBookings, isLoading };
+  return {
+    userBookings: userBookings ?? [],
+    isLoading: Boolean(userId) && isLoading,
+    isError,
+    error,
+  };
 }

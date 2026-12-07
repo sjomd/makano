@@ -20,7 +20,7 @@ import {
   formatToman,
 } from "@/utils/helpers";
 import { calculateNightsBreakdown, formatJalaliRange } from "@/utils/dateUtils";
-import { createBooking } from "@/services/bookingsApi";
+import useCreateBooking from "./useCreateBooking";
 import { useNavigate } from "react-router";
 import useAuth from "@/hooks/auth/useAuth";
 
@@ -30,6 +30,7 @@ export default function StayBookingCard({ stay }) {
   const { checkIn, checkOut, guests, setGuests, setDates } = useBookingStore();
   const { settings, isLoading: isLoadingSettings } = useGetSettings();
   const navigate = useNavigate();
+  const { createBooking, isPending: isBookingPending } = useCreateBooking();
   // استخراج ایمن مقادیر با مقادیر پیش‌فرض (جلوگیری از کرش در صورت نبودن stay)
   const {
     price_per_night = 0,
@@ -39,7 +40,7 @@ export default function StayBookingCard({ stay }) {
   } = stay || {};
 
   const maxCapacity = capacity + extra_capacity;
-  const appSettings = settings?.[0] || {}; // دسترسی ایمن به تنظیمات
+  const appSettings = settings;
 
   // محاسبه قیمت پایه هر شب (با احتساب تخفیف)
   const finalPricePerNight = useMemo(() => {
@@ -62,9 +63,9 @@ export default function StayBookingCard({ stay }) {
     if (totalNights <= 0) return null;
 
     // استخراج درصدها و هزینه‌ها از تنظیمات به صورت ایمن
-    const weekendPercent = appSettings.weekend_markup_percent || 0;
-    const holidayPercent = appSettings.holiday_markup_percent || 0;
-    const extraGuestFee = appSettings.extraGuest_markup_percent || 0;
+    const weekendPercent = appSettings?.weekend_markup_percent || 0;
+    const holidayPercent = appSettings?.holiday_markup_percent || 0;
+    const extraGuestFee = appSettings?.extraGuest_markup_percent || 0;
 
     // محاسبه مبالغ هر بخش
     const normalTotal = normalNights * finalPricePerNight;
@@ -105,7 +106,7 @@ export default function StayBookingCard({ stay }) {
       totalPayable,
     };
   }, [checkIn, checkOut, guests, capacity, finalPricePerNight, appSettings]);
-  const { user, isLoading } = useAuth();
+  const { user } = useAuth();
   // ۳. حالا بعد از هوک‌ها، وضعیت لودینگ را چک می‌کنیم
   if (!stay || isLoadingSettings) return <NeonSpinner />;
 
@@ -121,7 +122,8 @@ export default function StayBookingCard({ stay }) {
       setIsCalendarOpen(true);
       return;
     }
-    console.log(checkIn, checkOut);
+    if (guests < 1 || guests > maxCapacity) return;
+
     createBooking({
       stayId: stay.id,
       checkIn,
@@ -265,9 +267,14 @@ export default function StayBookingCard({ stay }) {
         <button
           onClick={handleBookingAction}
           type="button"
-          className="w-full bg-primary hover:bg-primary-hover text-white font-PeydaBold py-3.5 rounded-2xl shadow-lg shadow-primary/20 active:scale-[0.99] transition-all cursor-pointer text-sm"
+          disabled={isBookingPending || isLoadingSettings}
+          className="w-full bg-primary hover:bg-primary-hover text-white font-PeydaBold py-3.5 rounded-2xl shadow-lg shadow-primary/20 active:scale-[0.99] transition-all cursor-pointer text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {invoiceData ? "ثبت درخواست رزرو" : "انتخاب تاریخ اقامت"}
+          {isBookingPending
+            ? "در حال ثبت درخواست..."
+            : invoiceData
+              ? "ثبت درخواست رزرو"
+              : "انتخاب تاریخ اقامت"}
         </button>
       </div>
 

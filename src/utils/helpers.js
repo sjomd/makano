@@ -24,3 +24,19 @@ export const calculateExtraGuests = (extraGuest, surcharge, nights) => {
   const finalPrice = extraGuest * surcharge * nights;
   return finalPrice;
 };
+export function calculateFee(amount, feePercent) {
+  if (amount < 0 || feePercent < 0) {
+    throw new Error("مبلغ و درصد کارمزد نمی‌توانند منفی باشند.");
+  }
+
+  // گرد کردن برای جلوگیری از اعشارهای ناخواسته در جاوااسکریپت
+  const feeAmount = Math.round((amount * feePercent) / 100);
+  const totalAmount = amount + feeAmount;
+
+  return {
+    feeAmount, // مبلغ کارمزد (عددی): 90000
+    totalAmount, // مبلغ نهایی (عددی): 1090000
+    formattedFee: feeAmount.toLocaleString("fa-IR"), // ۹۰٬۰۰۰
+    formattedTotal: totalAmount.toLocaleString("fa-IR"), // ۱٬۰۹۰٬۰۰۰
+  };
+}

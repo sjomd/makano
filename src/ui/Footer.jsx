@@ -90,7 +90,7 @@ function Footer() {
               </li>
               <li>
                 <Link
-                  to="/about"
+                  to="/about-us"
                   className="font-SansRegular muted hover:text-primary text-xs sm:text-sm transition-colors"
                 >
                   درباره ما
@@ -107,7 +107,7 @@ function Footer() {
             <ul className="flex flex-col gap-2.5">
               <li>
                 <Link
-                  to="/rules"
+                  to="/policy"
                   className="font-SansRegular muted hover:text-primary text-xs sm:text-sm transition-colors"
                 >
                   قوانین و مقررات
@@ -131,10 +131,10 @@ function Footer() {
               </li>
               <li>
                 <Link
-                  to="/support"
+                  to="/contact-us"
                   className="font-SansRegular muted hover:text-primary text-xs sm:text-sm transition-colors"
                 >
-                  پشتیبانی ۲۴ ساعته
+                  ارتباط با ما
                 </Link>
               </li>
             </ul>
@@ -143,7 +143,7 @@ function Footer() {
           {/* ستون پنجم: اطلاعات تماس */}
           <div className="flex flex-col items-start">
             <h4 className="font-PeydaBold main text-sm sm:text-base mb-4">
-              ارتباط با ما
+              راه ارتباطی
             </h4>
             <ul className="flex flex-col gap-3">
               <li className="flex items-start gap-2 muted text-xs sm:text-sm">

@@ -44,8 +44,16 @@ export const STATUS_META = {
     isPrimaryAction: false,
     showTimer: false,
   },
-  cancelled_by_admin: {
+  cancelled_by_host: {
     label: "لغو شده توسط پشتیبانی",
+    badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+    dotClass: "bg-rose-400",
+    actionText: "پیگیری پشتیبانی",
+    isPrimaryAction: false,
+    showTimer: false,
+  },
+  expired: {
+    label: "پایان مهلت پرداخت",
     badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
     dotClass: "bg-rose-400",
     actionText: "پیگیری پشتیبانی",

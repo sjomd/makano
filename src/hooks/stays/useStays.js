@@ -1,55 +1,83 @@
-// src/hooks/stays/useStays.js
 import { useQuery } from "@tanstack/react-query";
-import { getStays } from "../../services/staysAPI";
 import { useSearchParams } from "react-router";
+import { getStays } from "../../services/staysAPI";
 
-export function useStays() {
-  const [searchParams] = useSearchParams();
+function parseFilterValue(value) {
+  if (Array.isArray(value)) return value;
 
-  const allParams = Object.fromEntries(searchParams.entries());
-  const { sortBy: sortByRaw = "price_per_night-asc", ...rawFilters } =
-    allParams;
+  const stringValue = String(value);
+  if (stringValue.includes(",")) {
+    return stringValue
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
 
-  const [field, direction] = sortByRaw.split("-");
-  const sortBy = { field, direction };
+  if (stringValue.trim() !== "" && !Number.isNaN(Number(stringValue))) {
+    return Number(stringValue);
+  }
 
-  const filters = Object.entries(rawFilters)
+  return value;
+}
+
+function normalizeFilters(params) {
+  return Object.entries(params)
     .filter(
       ([key, value]) =>
-        key && !key.includes(" ") && value !== "" && value !== "0",
+        key &&
+        key !== "sortBy" &&
+        value !== "" &&
+        value !== null &&
+        value !== undefined,
     )
-    .map(([key, value]) => {
-      // جدا کردن نام فیلد و اپراتور از آخرِ کلید (مثلا property_type-in میشه field: property_type و operator: in)
-      const lastDashIndex = key.lastIndexOf("-");
-      const hasOperator = lastDashIndex !== -1;
+    .map(([key, rawValue]) => {
+      const separatorIndex = key.lastIndexOf("-");
+      const hasOperator = separatorIndex > 0;
 
-      const filterField = hasOperator ? key.slice(0, lastDashIndex) : key;
-      const operator = hasOperator ? key.slice(lastDashIndex + 1) : "eq";
+      const field = hasOperator ? key.slice(0, separatorIndex) : key;
+      const operator = hasOperator ? key.slice(separatorIndex + 1) : "eq";
+      const value = parseFilterValue(rawValue);
 
-      // اگر اپراتور in بود، رشته را به آرایه تمیز تبدیل کن
-      if (operator === "in") {
-        const arrayValue = String(value)
-          .split(/,|%2C/)
-          .map((v) => v.trim())
-          .filter(Boolean);
-
-        return { field: filterField, operator: "in", value: arrayValue };
-      }
-
-      // تبدیل اعداد به تایپ Number و نگه داشتن رشته‌ها (مثل نام/اسلاگ شهر)
-      const parsedValue =
-        !isNaN(value) && value.trim() !== "" ? Number(value) : value;
-
-      return { field: filterField, operator, value: parsedValue };
+      return { field, operator, value };
     })
-    .filter((f) =>
-      Array.isArray(f.value) ? f.value.length > 0 : f.value !== undefined,
+    .filter(({ value }) =>
+      Array.isArray(value) ? value.length > 0 : value !== "",
+    )
+    .sort((a, b) =>
+      `${a.field}-${a.operator}`.localeCompare(`${b.field}-${b.operator}`),
     );
+}
 
-  const { data: stays, isLoading } = useQuery({
+export function useStays(overrides = {}) {
+  const [searchParams] = useSearchParams();
+
+  const urlParams = Object.fromEntries(searchParams.entries());
+  const urlSort = urlParams.sortBy || "price_per_night-asc";
+  const { sortBy: overrideSort, ...overrideFilters } = overrides;
+
+  // فیلترهای صریح صفحه بر فیلترهای URL اولویت دارند.
+  const mergedParams = { ...urlParams, ...overrideFilters };
+  delete mergedParams.sortBy;
+
+  const sortByRaw = overrideSort || urlSort;
+  const [field, direction] = String(sortByRaw).split("-");
+  const sortBy = {
+    field: field || "price_per_night",
+    direction: direction === "desc" ? "desc" : "asc",
+  };
+
+  const filters = normalizeFilters(mergedParams);
+
+  const {
+    data: stays,
+    isLoading,
+    isFetching,
+    error,
+  } = useQuery({
     queryKey: ["stays", filters, sortBy],
     queryFn: () => getStays({ filters, sortBy }),
+    staleTime: 60 * 1000,
   });
 
-  return { stays, isLoading };
+  return { stays: stays ?? [], isLoading, isFetching, error };
 }
