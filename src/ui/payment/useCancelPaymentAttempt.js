@@ -6,29 +6,18 @@ export function useCancelPaymentAttempt() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const userId = user?.id;
-
   const {
-    mutate: cancelAttempt,
+    mutateAsync: cancelAttemptAsync,
     isPending,
     isError,
     error,
     data,
   } = useMutation({
     mutationFn: cancelPaymentAttempt,
-
     onSuccess: (result) => {
-      queryClient.invalidateQueries({
-        queryKey: ["bookings", userId],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["booking-requests"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["bookings"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["bookings", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["booking-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["bookings"] });
 
       if (result?.booking_id) {
         queryClient.invalidateQueries({
@@ -38,11 +27,5 @@ export function useCancelPaymentAttempt() {
     },
   });
 
-  return {
-    cancelAttempt,
-    isPending,
-    isError,
-    error,
-    data,
-  };
+  return { cancelAttemptAsync, isPending, isError, error, data };
 }
