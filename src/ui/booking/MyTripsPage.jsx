@@ -1,18 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { HiOutlineBriefcase, HiArrowLeft } from "react-icons/hi";
-
 import TripsFilterBar from "./TripsFilterBar";
 import TripCard from "./TripCard";
 import { useGetUserBookings } from "./useGetUserBookings";
 import NeonSpinner from "../NeonSpinner";
 
-const PAST_STATUSES = ["completed", "cancelled_by_user", "cancelled_by_host"];
+const PAST_STATUSES = ["completed", "cancelled_by_guest", "cancelled_by_host", "expired"];
 
-const isPastTrip = (trip) =>
-  typeof trip.isPast === "boolean"
-    ? trip.isPast
-    : PAST_STATUSES.includes(trip.status);
+const isPastTrip = (trip) => PAST_STATUSES.includes(trip.status);
 
 export default function MyTripsPage() {
   const [activeTab, setActiveTab] = useState("active");
@@ -42,17 +38,10 @@ export default function MyTripsPage() {
 
   return (
     <div className="space-y-6">
-      <TripsFilterBar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        counts={counts}
-      />
-
+      <TripsFilterBar activeTab={activeTab} setActiveTab={setActiveTab} counts={counts} />
       {filteredTrips.length > 0 ? (
         <div className="space-y-4">
-          {filteredTrips.map((trip) => (
-            <TripCard key={trip.id} trip={trip} />
-          ))}
+          {filteredTrips.map((trip) => <TripCard key={trip.id} trip={trip} />)}
         </div>
       ) : (
         <div className="bg-base/60 border border-border border-dashed rounded-3xl py-14 px-4 flex flex-col items-center justify-center text-center">
@@ -60,9 +49,7 @@ export default function MyTripsPage() {
             <HiOutlineBriefcase className="text-2xl" />
           </div>
           <h3 className="text-sm font-PeydaBold text-main mb-1">
-            {activeTab === "active"
-              ? "در حال حاضر سفر فعالی ندارید!"
-              : "هنوز سفری در تاریخچه شما ثبت نشده است"}
+            {activeTab === "active" ? "در حال حاضر سفر فعالی ندارید!" : "هنوز سفری در تاریخچه شما ثبت نشده است"}
           </h3>
           <p className="text-xs text-muted font-PeydaLight max-w-xs mb-5 leading-5">
             از بین صدها ویلا و اقامتگاه لوکس، مقصد بعدی خود را انتخاب کنید.
