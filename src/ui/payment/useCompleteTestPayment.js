@@ -6,40 +6,20 @@ export function useCompleteTestPayment() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const userId = user?.id;
-
   const {
-    mutate: completePayment,
+    mutateAsync: completePaymentAsync,
     isPending,
     isError,
     error,
     data,
   } = useMutation({
     mutationFn: completeTestPayment,
-
     onSuccess: () => {
-      // به‌روزرسانی سفرهای کاربر
-      queryClient.invalidateQueries({
-        queryKey: ["bookings", userId],
-      });
-
-      // به‌روزرسانی درخواست‌های رزرو ادمین
-      queryClient.invalidateQueries({
-        queryKey: ["booking-requests"],
-      });
-
-      // به‌روزرسانی فهرست رزروهای داشبورد
-      queryClient.invalidateQueries({
-        queryKey: ["bookings"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["bookings", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["booking-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["bookings"] });
     },
   });
 
-  return {
-    completePayment,
-    isPending,
-    isError,
-    error,
-    data,
-  };
+  return { completePaymentAsync, isPending, isError, error, data };
 }

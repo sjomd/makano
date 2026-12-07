@@ -6,29 +6,20 @@ export function useCreatePaymentAttempt() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const userId = user?.id;
-
   const {
-    mutate: createAttempt,
+    mutateAsync: createAttemptAsync,
     isPending,
     isError,
     error,
     data,
   } = useMutation({
     mutationFn: createPaymentAttempt,
-
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["bookings", userId],
+        queryKey: ["bookings", user?.id],
       });
     },
   });
 
-  return {
-    createAttempt,
-    isPending,
-    isError,
-    error,
-    data,
-  };
+  return { createAttemptAsync, isPending, isError, error, data };
 }

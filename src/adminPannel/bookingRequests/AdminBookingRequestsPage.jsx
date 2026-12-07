@@ -1,66 +1,55 @@
 import { useEffect, useMemo, useState } from "react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { useGetBookingRequests } from "@/hooks/bookings/useGetBookingRequests";
-
-// import { useApproveBooking } from "@/hooks/bookings/useApproveBooking"; // هوک تایید خودت
 import StayRequestRow from "./StayRequestRow";
-
 import NeonSpinner from "@/ui/NeonSpinner";
 
 export default function AdminBookingRequestsPage() {
   const { bookingRequests = [], isLoading, error } = useGetBookingRequests();
-
   const [search, setSearch] = useState("");
   const [openStayId, setOpenStayId] = useState(null);
 
   const groups = useMemo(
     () =>
       bookingRequests.map(({ stay, requests = [] }) => ({
-        stayId: stay.id,
-        stayTitle: stay.title,
-        city: stay.cities?.name ?? "",
-        requests: requests.map((req) => ({
-          ...req,
-          id: req.id,
-          guestName: req.customer?.full_name ?? "کاربر ناشناس",
-          phone: req.customer?.phone ?? "",
-          bookingCode: req.booking_code,
+        stayId: stay?.id,
+        stayTitle: stay?.title ?? "اقامتگاه",
+        city: stay?.cities?.name ?? "",
+        requests: requests.map((request) => ({
+          ...request,
+          guestName: request.customer?.full_name ?? request.guestName ?? "مهمان",
+          phone: request.customer?.phone ?? request.phone ?? "",
+          bookingCode: request.booking_code,
         })),
       })),
     [bookingRequests],
   );
 
   const filteredGroups = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return groups;
+    const query = search.trim().toLowerCase();
+    if (!query) return groups;
 
     return groups
-      .map((g) => {
-        const stayMatch = [g.stayTitle, g.city, String(g.stayId)].some((v) =>
-          v.toLowerCase().includes(q),
-        );
-        if (stayMatch) return g;
+      .map((group) => {
+        const stayMatch = [group.stayTitle, group.city, String(group.stayId)]
+          .some((value) => value.toLowerCase().includes(query));
+        if (stayMatch) return group;
 
-        const reqs = g.requests.filter((r) =>
-          [r.guestName, r.bookingCode, String(r.id)].some((v) =>
-            String(v ?? "")
-              .toLowerCase()
-              .includes(q),
-          ),
+        const requests = group.requests.filter((request) =>
+          [request.guestName, request.bookingCode, String(request.id)]
+            .some((value) => String(value ?? "").toLowerCase().includes(query)),
         );
-        return reqs.length ? { ...g, requests: reqs } : null;
+        return requests.length ? { ...group, requests } : null;
       })
       .filter(Boolean);
   }, [groups, search]);
 
   useEffect(() => {
-    if (!openStayId && filteredGroups[0])
-      setOpenStayId(filteredGroups[0].stayId);
+    if (!openStayId && filteredGroups[0]) setOpenStayId(filteredGroups[0].stayId);
   }, [filteredGroups, openStayId]);
 
   if (isLoading) return <NeonSpinner />;
-  if (error)
-    return <p className="text-xs text-rose-400">خطا در دریافت درخواست‌ها</p>;
+  if (error) return <p className="text-xs text-rose-400">خطا در دریافت درخواست‌ها</p>;
 
   return (
     <div className="space-y-4">
@@ -70,13 +59,13 @@ export default function AdminBookingRequestsPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(event) => setSearch(event.target.value)}
             placeholder="جستجوی اقامتگاه، شهر، کد رزرو یا مسافر..."
             className="w-full bg-base border border-border focus:border-primary rounded-2xl pr-10 pl-4 py-2.5 text-xs text-main outline-none transition-all"
           />
         </div>
         <span className="text-xs text-muted font-PeydaMedium px-1">
-          {filteredGroups.length} اقامتگاه فعال
+          {filteredGroups.length} اقامتگاه
         </span>
       </div>
 
@@ -92,8 +81,8 @@ export default function AdminBookingRequestsPage() {
               group={group}
               isOpen={openStayId === group.stayId}
               onToggle={() =>
-                setOpenStayId((prev) =>
-                  prev === group.stayId ? null : group.stayId,
+                setOpenStayId((previous) =>
+                  previous === group.stayId ? null : group.stayId,
                 )
               }
             />
