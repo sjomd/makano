@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   HiOutlinePhotograph,
   HiOutlinePlus,
@@ -5,7 +6,7 @@ import {
   HiOutlineCollection,
 } from "react-icons/hi";
 
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
 export default function StayMediaManager({
@@ -15,20 +16,17 @@ export default function StayMediaManager({
   onAddGallery,
   onRemoveGallery,
 }) {
+  const [error, setError] = useState("");
+
   function validateFiles(files) {
-    const valid = [];
-    const rejected = [];
+    const valid = files.filter(
+      (file) => ACCEPTED_TYPES.includes(file.type) && file.size <= MAX_FILE_SIZE,
+    );
 
-    files.forEach((file) => {
-      if (!ACCEPTED_TYPES.includes(file.type) || file.size > MAX_FILE_SIZE) {
-        rejected.push(file.name);
-      } else {
-        valid.push(file);
-      }
-    });
-
-    if (rejected.length) {
-      window.alert("فایل نامعتبر یا بزرگ‌تر از ۱۵ مگابایت انتخاب شده است.");
+    if (valid.length !== files.length) {
+      setError("فقط تصاویر JPG، PNG و WebP تا حداکثر ۱۵ مگابایت قابل قبول هستند.");
+    } else {
+      setError("");
     }
 
     return valid;
@@ -65,7 +63,11 @@ export default function StayMediaManager({
             عکس اصلی اقامتگاه
           </span>
           {coverImage && (
-            <button type="button" onClick={() => onCoverChange(null)} className="cursor-pointer text-[11px] text-rose-400 hover:underline">
+            <button
+              type="button"
+              onClick={() => onCoverChange(null)}
+              className="cursor-pointer text-[11px] text-rose-400 hover:underline"
+            >
               حذف تصویر
             </button>
           )}
@@ -83,10 +85,10 @@ export default function StayMediaManager({
             <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-muted">
               <HiOutlinePhotograph className="text-3xl text-primary" />
               <span className="text-xs font-PeydaBold text-main">انتخاب عکس اصلی</span>
-              <span className="text-[10px]">JPG، PNG، WebP یا AVIF · حداکثر ۱۵ مگابایت</span>
+              <span className="text-[10px]">JPG، PNG یا WebP · حداکثر ۱۵ مگابایت</span>
             </div>
           )}
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={handleCoverUpload} className="hidden" />
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverUpload} className="hidden" />
         </label>
       </div>
 
@@ -99,7 +101,7 @@ export default function StayMediaManager({
           <label className="flex cursor-pointer items-center gap-x-1 text-[11px] font-PeydaBold text-primary hover:underline">
             <HiOutlinePlus className="text-sm" />
             افزودن عکس
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={handleGalleryUpload} className="hidden" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleGalleryUpload} className="hidden" />
           </label>
         </div>
 
@@ -120,10 +122,16 @@ export default function StayMediaManager({
           <label className="flex h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-base text-muted transition-all hover:border-primary/60 hover:text-primary">
             <HiOutlinePlus className="text-lg" />
             <span className="text-[10px] font-PeydaBold">آپلود</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={handleGalleryUpload} className="hidden" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleGalleryUpload} className="hidden" />
           </label>
         </div>
       </div>
+
+      {error && (
+        <p className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
