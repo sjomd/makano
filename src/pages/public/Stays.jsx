@@ -1,10 +1,10 @@
 import { useSearchParams } from "react-router";
-import { useStays } from "../../hooks/stays/useStays";
-import SatyCard from "../../ui/SatyCard"; // یا کارت مخصوص اقامتگاه‌ها
-import MakanoLoader from "../../ui/MakanoLoader"; // لودر اختصاصی شما
+import { useStays } from "@/hooks/stays/useStays";
+import SatyCard from "@/ui/SatyCard"; // یا کارت مخصوص اقامتگاه‌ها
+import MakanoLoader from "@/ui/MakanoLoader"; // لودر اختصاصی شما
 
-import SortBy from "../../ui/SortBy";
-import FilterBar from "../../ui/FilterBar";
+import SortBy from "@/ui/SortBy";
+import FilterBar from "@/ui/FilterBar";
 
 function Stays() {
   const [searchParams] = useSearchParams();

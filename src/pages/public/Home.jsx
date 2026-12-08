@@ -1,16 +1,16 @@
-import CardSection from "../../ui/CardSection";
-import StayCard from "../../ui/SatyCard";
-import CityCard from "../../ui/CityCard";
-import CategoriesSection from "../../ui/CategoriesSection";
-import SpecialOfferSection from "../../ui/SpecialOfferSection";
-import Hero from "../../ui/Hero";
-import BlogSection from "../../ui/BlogSection";
-import TrustSection from "../../ui/TrustSection";
-import SeoLinksSection from "../../ui/SeolinkSection";
-import { useRegularCities } from "../../hooks/cities/useRegularCities";
-import { useNortherncities } from "../../hooks/cities/useNorthernCities";
-import { useStays } from "../../hooks/stays/useStays";
-import { useSpecialOffer } from "../../hooks/stays/useSpecialOffer";
+import CardSection from "@/ui/CardSection";
+import StayCard from "@/ui/SatyCard";
+import CityCard from "@/ui/CityCard";
+import CategoriesSection from "@/ui/CategoriesSection";
+import SpecialOfferSection from "@/ui/SpecialOfferSection";
+import Hero from "@/ui/Hero";
+import BlogSection from "@/ui/BlogSection";
+import TrustSection from "@/ui/TrustSection";
+import SeoLinksSection from "@/ui/SeolinkSection";
+import { useRegularCities } from "@/hooks/cities/useRegularCities";
+import { useNortherncities } from "@/hooks/cities/useNorthernCities";
+import { useStays } from "@/hooks/stays/useStays";
+import { useSpecialOffer } from "@/hooks/stays/useSpecialOffer";
 
 function Home() {
   const { regularCities = [] } = useRegularCities();

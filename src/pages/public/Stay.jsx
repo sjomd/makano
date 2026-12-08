@@ -3,7 +3,7 @@ import NeonSpinner from "@/ui/NeonSpinner";
 import GalleryModal from "@/ui/stay/GalleryModal";
 import StayGallery from "@/ui/stay/StayGallery";
 import StayHeaderInfo from "@/ui/stay/StayHeaderInfo";
-import StayBookingCard from "../../ui/stay/StayBookingCard";
+import StayBookingCard from "@/ui/stay/StayBookingCard";
 import { useState } from "react";
 
 import StayDetailsContent from "@/ui/stay/StayDetailsContent";
