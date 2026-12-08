@@ -162,3 +162,33 @@ export async function rejectBooking({ bookingId, reason }) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function getBookingById(bookingId) {
+  const { data: booking, error: bookingError } = await supabase
+    .from("bookings")
+    .select(`*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`)
+    .eq("id", bookingId)
+    .single();
+
+  if (bookingError) throw new Error("اطلاعات رزرو بارگذاری نشد: " + bookingError.message);
+
+  let customer = null;
+  if (booking.user_id) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, phone, avatar_url")
+      .eq("id", booking.user_id)
+      .maybeSingle();
+
+    if (error) throw new Error("اطلاعات رزروکننده بارگذاری نشد: " + error.message);
+    customer = data;
+  }
+
+  return {
+    ...booking,
+    customer,
+    guestName: customer?.full_name || "مهمان",
+    phone: customer?.phone || "",
+    stayTitle: booking.stays?.title || "اقامتگاه",
+  };
+}
