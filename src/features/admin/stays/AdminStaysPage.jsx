@@ -1,11 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import AdminModal from "../ui/AdminModal";
 import StaysToolbar from "./StaysToolbar";
 import StaysList from "./StaysList";
-import CreateStayModal from "./CreateStayModal";
 import { useAdminStays } from "@/hooks/stays/useAdminStays";
-import { useCreateStay } from "@/hooks/stays/useCreateStay";
 import { useToggleStayStatus } from "@/hooks/stays/useToggleStayStatus";
 import NeonSpinner from "@/ui/NeonSpinner";
 import { normalizeSearch } from "./staysData";
@@ -13,7 +10,6 @@ import { normalizeSearch } from "./staysData";
 export default function AdminStaysPage() {
   const navigate = useNavigate();
   const { stays, isLoading, isError, error } = useAdminStays();
-  const { createStay, isPending: isCreating } = useCreateStay();
   const { setStayActive, isPending: isUpdatingStatus } = useToggleStayStatus();
 
   const [search, setSearch] = useState("");
@@ -44,11 +40,6 @@ export default function AdminStaysPage() {
     });
   }, [stays, search, searchBy, statusFilter]);
 
-  async function handleCreateStay(payload) {
-    const stay = await createStay(payload);
-    navigate("/admin/stays/" + stay.id);
-  }
-
   async function handleToggleStatus(stay) {
     await setStayActive({
       id: stay.id,
@@ -67,32 +58,22 @@ export default function AdminStaysPage() {
   }
 
   return (
-    <AdminModal>
-      <div className="space-y-4">
-        <AdminModal.Open opens="create-stay">
-          <StaysToolbar
-            search={search}
-            onSearchChange={setSearch}
-            searchBy={searchBy}
-            onSearchByChange={setSearchBy}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-          />
-        </AdminModal.Open>
+    <div className="space-y-4">
+      <StaysToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchBy={searchBy}
+        onSearchByChange={setSearchBy}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        onClick={() => navigate("/admin/stays/new")}
+      />
 
-        <StaysList
-          stays={filteredStays}
-          onToggleStatus={handleToggleStatus}
-          isUpdating={isUpdatingStatus}
-        />
-      </div>
-
-      <AdminModal.Window name="create-stay" title="ایجاد اقامتگاه جدید">
-        <CreateStayModal
-          onCreate={handleCreateStay}
-          isPending={isCreating}
-        />
-      </AdminModal.Window>
-    </AdminModal>
+      <StaysList
+        stays={filteredStays}
+        onToggleStatus={handleToggleStatus}
+        isUpdating={isUpdatingStatus}
+      />
+    </div>
   );
 }
