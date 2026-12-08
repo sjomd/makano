@@ -17,7 +17,7 @@ AS $$
   );
 $$;
 
-REVOKE ALL ON FUNCTION public.can_manage_stays() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.can_manage_stays() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_manage_stays() TO authenticated;
 
 GRANT SELECT, INSERT, UPDATE ON public.stays TO authenticated;
@@ -266,7 +266,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_create_stay(jsonb, integer[], integer[]) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.admin_update_stay(integer, jsonb, integer[], integer[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.admin_create_stay(jsonb, integer[], integer[]) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_update_stay(integer, jsonb, integer[], integer[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_create_stay(jsonb, integer[], integer[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_update_stay(integer, jsonb, integer[], integer[]) TO authenticated;
