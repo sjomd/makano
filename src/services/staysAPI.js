@@ -252,15 +252,20 @@ export async function saveStayMedia({
   const uploadedFiles = [];
   const insertedGalleryIds = [];
   let coverWasUpdated = false;
+  let removedRowsWereDeleted = false;
 
   try {
-    const newCover = coverFile ? await uploadStayImage(coverFile, stayId, "cover") : null;
+    const newCover = coverFile
+      ? await uploadStayImage(coverFile, stayId, "cover")
+      : null;
     if (newCover) uploadedFiles.push(newCover);
 
-    const newGallery = await Promise.all(
-      galleryFiles.map((file) => uploadStayImage(file, stayId, "gallery")),
-    );
-    uploadedFiles.push(...newGallery);
+    const newGallery = [];
+    for (const file of galleryFiles) {
+      const uploaded = await uploadStayImage(file, stayId, "gallery");
+      uploadedFiles.push(uploaded);
+      newGallery.push(uploaded);
+    }
 
     if (newGallery.length) {
       const { data: lastImage, error: orderError } = await supabase
@@ -279,7 +284,10 @@ export async function saveStayMedia({
         display_order: firstOrder + index,
       }));
 
-      const { data, error } = await supabase.from("stay_images").insert(rows).select("id");
+      const { data, error } = await supabase
+        .from("stay_images")
+        .insert(rows)
+        .select("id");
       if (error) throw error;
       insertedGalleryIds.push(...(data ?? []).map((item) => item.id));
     }
@@ -301,21 +309,41 @@ export async function saveStayMedia({
         .eq("stay_id", stayId)
         .in("id", removedIds);
       if (error) throw error;
+      removedRowsWereDeleted = true;
     }
+
+    const updatedStay = await getAdminStay(stayId);
 
     if ((newCover || removeCover) && currentCoverUrl) {
       await removeStayStorageImage(currentCoverUrl);
     }
-    await Promise.all(removedGallery.map((item) => removeStayStorageImage(item.image_url)));
+    await Promise.all(
+      removedGallery.map((item) => removeStayStorageImage(item.image_url)),
+    );
 
-    return getAdminStay(stayId);
+    return updatedStay;
   } catch (error) {
     if (coverWasUpdated) {
-      await supabase.from("stays").update({ cover_image: currentCoverUrl }).eq("id", stayId);
+      await supabase
+        .from("stays")
+        .update({ cover_image: currentCoverUrl })
+        .eq("id", stayId);
     }
+
     if (insertedGalleryIds.length) {
       await supabase.from("stay_images").delete().in("id", insertedGalleryIds);
     }
+
+    if (removedRowsWereDeleted && removedGallery.length) {
+      const restoreRows = removedGallery.map((item) => ({
+        id: item.id,
+        stay_id: Number(stayId),
+        image_url: item.image_url,
+        display_order: item.display_order ?? 0,
+      }));
+      await supabase.from("stay_images").insert(restoreRows);
+    }
+
     await Promise.all(uploadedFiles.map((file) => removeStayStorageImage(file.url)));
     throw error;
   }
