@@ -75,6 +75,7 @@ export default function AdminStayDetailPage() {
       (stay.stay_images ?? []).map((image) => ({
         id: image.id,
         image_url: image.image_url,
+        display_order: image.display_order,
         preview: image.image_url,
         isExisting: true,
       })),
@@ -184,6 +185,7 @@ export default function AdminStayDetailPage() {
         setGallery((updatedStay.stay_images ?? []).map((image) => ({
           id: image.id,
           image_url: image.image_url,
+          display_order: image.display_order,
           preview: image.image_url,
           isExisting: true,
         })));
