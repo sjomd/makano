@@ -103,16 +103,14 @@ export default function TripCard({ trip }) {
             </button>
           )}
 
-          {meta.canViewStay && (
-            <button
-              type="button"
-              onClick={() => navigate(`/stays/${trip.stay_id}`)}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-PeydaBold flex items-center justify-center gap-x-1.5 transition-all cursor-pointer bg-card hover:bg-primary/10 hover:border-primary/40 hover:text-primary text-main border border-border"
-            >
-              <span>{meta.actionText}</span>
-              <HiArrowLeft className="text-xs" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => navigate(`/profile/trips/${trip.id}`)}
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-PeydaBold flex items-center justify-center gap-x-1.5 transition-all cursor-pointer bg-card hover:bg-primary/10 hover:border-primary/40 hover:text-primary text-main border border-border"
+          >
+            <span>جزئیات رزرو</span>
+            <HiArrowLeft className="text-xs" />
+          </button>
 
           {trip.status === "pending_approval" && (
             <p className="text-[11px] text-sky-400 text-center leading-5">
