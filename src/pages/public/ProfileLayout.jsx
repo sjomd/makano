@@ -5,7 +5,7 @@ import PanelContentShell from "@/ui/PanelContentShell";
 import ProfileMobileHeader from "@/ui/ProfileMobileHeader";
 import SidebarPromoCard from "@/ui/profile/SidebarPromoCard";
 import { logout } from "@/services/authApi";
-import useUserProfile from "@/authentication/useUserProfile";
+import useUserProfile from "@/features/authentication/useUserProfile";
 
 export default function ProfileLayout({ user }) {
   const { profile, isLoading } = useUserProfile(user?.id);
