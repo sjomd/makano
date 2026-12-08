@@ -5,17 +5,13 @@ import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
 
 function toGregorianDate(date) {
-  if (!date) {
-    throw new Error("تاریخ معتبر نیست.");
-  }
+  if (!date) throw new Error("تاریخ معتبر نیست.");
 
-  return new DateObject({
-    date,
-    calendar: persian,
-  })
+  return new DateObject({ date, calendar: persian })
     .convert(gregorian)
     .format("YYYY-MM-DD");
 }
+
 export async function createBooking({ stayId, checkIn, checkOut, guestCount }) {
   const params = {
     p_stay_id: stayId,
@@ -24,60 +20,53 @@ export async function createBooking({ stayId, checkIn, checkOut, guestCount }) {
     p_guest_count: guestCount,
   };
 
-  console.log("Booking RPC params:", params);
-
   const { data, error } = await supabase.rpc("create_booking", params);
-
-  if (error) {
-    console.error("Booking error:", error);
-    throw error;
-  }
-
-  console.log("Booking RPC result:", data);
-
+  if (error) throw error;
   return data;
 }
 
 export async function getUserBookings(userId) {
   const { data, error } = await supabase
     .from("bookings")
-    .select(
-      `*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`,
-    )
-    .eq("user_id", userId);
+    .select(`*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
-  if (error) {
-    throw new Error("اطلاعات سفرهای شما بارگذاری نشد: " + error.message);
-  }
+  if (error) throw new Error("اطلاعات سفرهای شما بارگذاری نشد: " + error.message);
+  return data ?? [];
+}
 
+export async function cancelBookingByGuest(bookingId) {
+  const { data, error } = await supabase.rpc("cancel_booking_by_guest", {
+    p_booking_id: bookingId,
+  });
+  if (error) throw error;
   return data;
 }
+
+export async function manageBooking({ bookingId, action, reason = null }) {
+  const { data, error } = await supabase.rpc("admin_manage_booking", {
+    p_booking_id: bookingId,
+    p_action: action,
+    p_reason: reason,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function getBookingRequests() {
   const { data: bookings, error: bookingsError } = await supabase
     .from("bookings")
-    .select(
-      `
+    .select(`
       *,
-      stays (
-        id,
-        title,
-        cover_image,
-        city_id,
-        neighborhood,
-        cities (id, name)
-      )
-    `,
-    )
+      stays ( id, title, cover_image, city_id, neighborhood, cities (id, name))
+    `)
     .eq("status", "pending_approval");
 
   if (bookingsError) throw new Error(bookingsError.message);
+  if (!bookings?.length) return [];
 
-  if (!bookings.length) return [];
-
-  // شناسه اقامتگاه‌های دارای درخواست
   const stayIds = [...new Set(bookings.map((booking) => booking.stay_id))];
-
-  // دریافت رزروهایی که ممکن است مانع تأیید باشند
   const { data: existingBookings, error: existingError } = await supabase
     .from("bookings")
     .select("id, stay_id, check_in, check_out, status, expires_at")
@@ -87,20 +76,14 @@ export async function getBookingRequests() {
   if (existingError) throw new Error(existingError.message);
 
   const now = new Date();
-
-  const blockingBookings = existingBookings.filter((booking) => {
+  const blockingBookings = (existingBookings ?? []).filter((booking) => {
     if (booking.status === "pending_payment") {
       return booking.expires_at && new Date(booking.expires_at) > now;
     }
-
     return true;
   });
 
-  // دریافت اطلاعات مشتریان
-  const userIds = [
-    ...new Set(bookings.map((booking) => booking.user_id).filter(Boolean)),
-  ];
-
+  const userIds = [...new Set(bookings.map((booking) => booking.user_id).filter(Boolean))];
   const { data: profiles, error: profilesError } = await supabase
     .from("profiles")
     .select("id, full_name, phone, avatar_url")
@@ -108,21 +91,14 @@ export async function getBookingRequests() {
 
   if (profilesError) throw new Error(profilesError.message);
 
-  // تشخیص تداخل برای هر درخواست
   return bookings.map((booking) => {
-    const conflictingBooking = blockingBookings.find((existing) => {
-      if (existing.stay_id !== booking.stay_id) return false;
-
-      if (existing.id === booking.id) return false;
-
-      return (
-        booking.check_in < existing.check_out &&
-        booking.check_out > existing.check_in
-      );
-    });
-
-    const customer =
-      profiles.find((profile) => profile.id === booking.user_id) || null;
+    const conflictingBooking = blockingBookings.find((existing) =>
+      existing.stay_id === booking.stay_id &&
+      existing.id !== booking.id &&
+      booking.check_in < existing.check_out &&
+      booking.check_out > existing.check_in
+    );
+    const customer = profiles.find((profile) => profile.id === booking.user_id) || null;
 
     return {
       ...booking,
@@ -131,7 +107,6 @@ export async function getBookingRequests() {
       phone: customer?.phone || "",
       hasConflict: Boolean(conflictingBooking),
       note: booking.note || null,
-
       conflictReason: conflictingBooking
         ? conflictingBooking.status === "pending_payment"
           ? "این تاریخ‌ها با درخواست دیگری که در انتظار پرداخت است تداخل دارند."
@@ -140,25 +115,18 @@ export async function getBookingRequests() {
     };
   });
 }
+
 export async function getBookings() {
-  // Get pending booking requests
   const { data: bookings, error: bookingsError } = await supabase
     .from("bookings")
-    .select(
-      `*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`,
-    )
-    .neq("status", "pending_approval");
+    .select(`*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`)
+    .neq("status", "pending_approval")
+    .order("created_at", { ascending: false });
 
   if (bookingsError) throw new Error(bookingsError.message);
+  if (!bookings?.length) return [];
 
-  if (!bookings.length) return [];
-
-  // Get unique user IDs
-  const userIds = [
-    ...new Set(bookings.map((booking) => booking.user_id).filter(Boolean)),
-  ];
-
-  // Get customer profiles
+  const userIds = [...new Set(bookings.map((booking) => booking.user_id).filter(Boolean))];
   const { data: profiles, error: profilesError } = await supabase
     .from("profiles")
     .select("id, full_name, phone, avatar_url")
@@ -166,31 +134,31 @@ export async function getBookings() {
 
   if (profilesError) throw new Error(profilesError.message);
 
-  // Attach customer information to bookings
-  const bookingsWithProfiles = bookings.map((booking) => ({
-    ...booking,
-    customer:
-      profiles.find((profile) => profile.id === booking.user_id) || null,
-  }));
-
-  return bookingsWithProfiles;
+  return bookings.map((booking) => {
+    const customer = profiles.find((profile) => profile.id === booking.user_id) || null;
+    return {
+      ...booking,
+      customer,
+      guestName: customer?.full_name || "مهمان",
+      phone: customer?.phone || "",
+      stayTitle: booking.stays?.title || "اقامتگاه",
+    };
+  });
 }
+
 export async function approveBooking(bookingId) {
   const { data, error } = await supabase.rpc("approve_booking", {
     p_booking_id: bookingId,
   });
-
   if (error) throw new Error(error.message);
-
   return data;
 }
+
 export async function rejectBooking({ bookingId, reason }) {
   const { data, error } = await supabase.rpc("reject_booking", {
     p_booking_id: bookingId,
     p_reason: reason,
   });
-
   if (error) throw new Error(error.message);
-
   return data;
 }
