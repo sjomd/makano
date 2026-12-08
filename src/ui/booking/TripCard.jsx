@@ -18,6 +18,7 @@ export default function TripCard({ trip }) {
   const meta = STATUS_META[trip.status] || STATUS_META.pending_approval;
   const navigate = useNavigate();
   const { cancelBooking, isPending: isCancelling } = useCancelBooking();
+  const isPaymentExpired = trip.expires_at && new Date(trip.expires_at).getTime() <= Date.now();
 
   const handleCancel = () => {
     const confirmed = window.confirm(
@@ -93,11 +94,12 @@ export default function TripCard({ trip }) {
           {meta.canPay && (
             <button
               type="button"
+              disabled={Boolean(isPaymentExpired)}
               onClick={() => navigate(`/payment/${trip.id}`, { state: { booking: trip } })}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-PeydaBold flex items-center justify-center gap-x-1.5 transition-all cursor-pointer bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/25 active:scale-95"
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-PeydaBold flex items-center justify-center gap-x-1.5 transition-all cursor-pointer bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <HiOutlineCreditCard className="text-base" />
-              <span>{meta.actionText}</span>
+              <span>{isPaymentExpired ? "مهلت پرداخت منقضی شده" : meta.actionText}</span>
             </button>
           )}
 
