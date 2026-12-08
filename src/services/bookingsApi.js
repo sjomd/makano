@@ -163,12 +163,15 @@ export async function rejectBooking({ bookingId, reason }) {
   return data;
 }
 
-export async function getBookingById(bookingId) {
-  const { data: booking, error: bookingError } = await supabase
+export async function getBookingById(bookingId, userId = null) {
+  let bookingQuery = supabase
     .from("bookings")
     .select(`*, stays ( id, title, cover_image, city_id, neighborhood, cities(id, name))`)
-    .eq("id", bookingId)
-    .single();
+    .eq("id", bookingId);
+
+  if (userId) bookingQuery = bookingQuery.eq("user_id", userId);
+
+  const { data: booking, error: bookingError } = await bookingQuery.single();
 
   if (bookingError) throw new Error("اطلاعات رزرو بارگذاری نشد: " + bookingError.message);
 
