@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { HiArrowRight, HiCheck } from "react-icons/hi";
 import NeonSpinner from "@/ui/NeonSpinner";
 import StayMediaManager from "./StayMediaManager";
 import StayDetailsForm from "./StayDetailsForm";
 import { useAdminStay } from "@/hooks/stays/useAdminStay";
 import { useStayFormOptions } from "@/hooks/stays/useStayFormOptions";
+import { useCreateStay } from "@/hooks/stays/useCreateStay";
 import { useUpdateStay } from "@/hooks/stays/useUpdateStay";
 import { useSaveStayMedia } from "@/hooks/stays/useSaveStayMedia";
 import { useGetSettings } from "@/hooks/settings/useGetSettings";
@@ -48,9 +49,12 @@ function mapStayToForm(stay) {
 
 export default function AdminStayDetailPage() {
   const { stayId } = useParams();
-  const { stay, isLoading, isError, error } = useAdminStay(stayId);
+  const navigate = useNavigate();
+  const isCreating = stayId === "new";
+  const { stay, isLoading, isError, error } = useAdminStay(isCreating ? null : stayId);
   const { options, isLoading: isLoadingOptions, isError: optionsError } = useStayFormOptions();
   const { settings } = useGetSettings();
+  const { createStay, isPending: isCreatingStay } = useCreateStay();
   const { updateStay, isPending: isUpdating } = useUpdateStay();
   const { saveMedia, isPending: isSavingMedia } = useSaveStayMedia();
 
@@ -64,7 +68,18 @@ export default function AdminStayDetailPage() {
   const previewUrls = useRef(new Set());
 
   useEffect(() => {
-    if (!stay) return;
+    if (isCreating && options) {
+      setForm((current) => ({
+        ...current,
+        city_id: current.city_id || String(options.cities[0]?.id ?? ""),
+        property_type_id: current.property_type_id || String(options.propertyTypes[0]?.id ?? ""),
+        region_type_id: current.region_type_id || String(options.regionTypes[0]?.id ?? ""),
+      }));
+    }
+  }, [isCreating, options]);
+
+  useEffect(() => {
+    if (isCreating || !stay) return;
 
     setForm(mapStayToForm(stay));
     setAmenityIds((stay.property_amenity ?? []).map((item) => item.amenity_id));
@@ -81,7 +96,7 @@ export default function AdminStayDetailPage() {
       })),
     );
     setRemovedGallery([]);
-  }, [stay]);
+  }, [isCreating, stay]);
 
   useEffect(() => {
     return () => {
@@ -126,49 +141,73 @@ export default function AdminStayDetailPage() {
     setter(current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
-  async function handleSave(event) {
-    event.preventDefault();
-
+  function validateForm() {
     if (!form.title.trim()) {
       window.alert("عنوان اقامتگاه الزامی است.");
-      return;
+      return false;
     }
     if (!form.property_type_id || !form.region_type_id) {
       window.alert("نوع ملک و موقعیت جغرافیایی را انتخاب کنید.");
-      return;
+      return false;
     }
     if (!Number.isFinite(Number(form.price_per_night)) || Number(form.price_per_night) <= 0) {
       window.alert("قیمت پایه باید بیشتر از صفر باشد.");
-      return;
+      return false;
     }
     if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1) {
       window.alert("ظرفیت پایه باید حداقل یک نفر باشد.");
-      return;
+      return false;
     }
     if (Number(form.extra_capacity) < 0 || Number(form.rooms_count) < 0) {
       window.alert("ظرفیت اضافه و تعداد اتاق نمی‌توانند منفی باشند.");
-      return;
+      return false;
     }
     if (Number(form.discount) < 0 || Number(form.discount) > 100) {
       window.alert("درصد تخفیف باید بین صفر تا صد باشد.");
-      return;
+      return false;
     }
+    return true;
+  }
 
-    const galleryFiles = gallery.filter((image) => image.file).map((image) => image.file);
+  function getMediaPayload(targetStayId, currentCoverUrl = null) {
+    return {
+      stayId: Number(targetStayId),
+      coverFile: coverImage?.file ?? null,
+      removeCover: isCreating ? false : removeCover,
+      currentCoverUrl,
+      galleryFiles: gallery.filter((image) => image.file).map((image) => image.file),
+      removedGallery: isCreating ? [] : [...removedGallery],
+    };
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+    if (!validateForm()) return;
+
     const hasMediaChanges =
       Boolean(coverImage?.file) ||
-      removeCover ||
-      galleryFiles.length > 0 ||
-      removedGallery.length > 0;
+      (!isCreating && removeCover) ||
+      gallery.some((image) => image.file) ||
+      (!isCreating && removedGallery.length > 0);
 
-    const mediaPayload = {
-      stayId: Number(stayId),
-      coverFile: coverImage?.file ?? null,
-      removeCover,
-      currentCoverUrl: stay.cover_image,
-      galleryFiles,
-      removedGallery: [...removedGallery],
-    };
+    if (isCreating) {
+      try {
+        const createdStay = await createStay({ form, amenityIds, ruleIds });
+
+        if (hasMediaChanges) {
+          try {
+            await saveMedia(getMediaPayload(createdStay.id));
+          } catch {
+            // The stay is already created; open its detail page so media can be retried.
+          }
+        }
+
+        navigate("/admin/stays/" + createdStay.id, { replace: true });
+      } catch {
+        // Mutation hooks display the server error.
+      }
+      return;
+    }
 
     try {
       await updateStay({
@@ -179,7 +218,7 @@ export default function AdminStayDetailPage() {
       });
 
       if (hasMediaChanges) {
-        const updatedStay = await saveMedia(mediaPayload);
+        const updatedStay = await saveMedia(getMediaPayload(stayId, stay.cover_image));
 
         setCoverImage(updatedStay.cover_image ? { preview: updatedStay.cover_image, isExisting: true } : null);
         setGallery((updatedStay.stay_images ?? []).map((image) => ({
@@ -197,27 +236,29 @@ export default function AdminStayDetailPage() {
     }
   }
 
-  if (isLoading || isLoadingOptions) return <NeonSpinner />;
+  if (isLoadingOptions || (!isCreating && isLoading)) return <NeonSpinner />;
 
-  if (isError || optionsError || !stay || !options) {
+  if (optionsError || !options || (!isCreating && (isError || !stay))) {
     return (
       <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">
-        بارگذاری اطلاعات اقامتگاه ناموفق بود: {error?.message}
+        بارگذاری اطلاعات اقامتگاه ناموفق بود: {error?.message || "دریافت گزینه‌های فرم ناموفق بود."}
       </div>
     );
   }
 
-  const isSaving = isUpdating || isSavingMedia;
+  const isSaving = isCreatingStay || isUpdating || isSavingMedia;
 
   return (
     <form onSubmit={handleSave} className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-PeydaBlack text-main sm:text-base">
-            {form.title || "ویرایش اقامتگاه"}
+            {isCreating ? "ایجاد اقامتگاه جدید" : form.title || "ویرایش اقامتگاه"}
           </h2>
           <span className="font-mono text-[11px] text-muted">
-            شناسه: {stay.id} · {stay.cities?.name || "بدون شهر"}
+            {isCreating
+              ? "اطلاعات، امکانات و تصاویر اقامتگاه را تکمیل کنید."
+              : `شناسه: ${stay.id} · ${stay.cities?.name || "بدون شهر"}`}
           </span>
         </div>
 
@@ -228,7 +269,7 @@ export default function AdminStayDetailPage() {
           </Link>
           <button type="submit" disabled={isSaving} className="flex cursor-pointer items-center gap-x-1.5 rounded-2xl bg-primary px-5 py-2.5 text-xs font-PeydaBold text-white shadow-lg shadow-primary/30 transition-all hover:bg-primary-hover disabled:opacity-50">
             <HiCheck className="text-base" />
-            {isSaving ? "در حال ذخیره..." : "ذخیره تغییرات"}
+            {isSaving ? "در حال ذخیره..." : isCreating ? "ایجاد اقامتگاه" : "ذخیره تغییرات"}
           </button>
         </div>
       </div>
