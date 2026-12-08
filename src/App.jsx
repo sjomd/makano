@@ -36,6 +36,7 @@ import AdminStaysPage from "./features/admin/stays/AdminStaysPage";
 import AdminStayDetailPage from "./features/admin/stays/AdminStayDetailPage";
 import AdminBookingRequestsPage from "./features/admin/bookingRequests/AdminBookingRequestsPage";
 import AdminBookingsPage from "./features/admin/bookings/AdminBookingsPage";
+import AdminBookingDetailsPage from "./features/admin/bookings/AdminBookingDetailsPage";
 import AdminTasksPage from "./features/admin/tasks/AdminTasksPage";
 import AdminCitiesPage from "./features/admin/cities/AdminCitiesPage";
 import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
@@ -98,6 +99,7 @@ function App() {
                   element={<AdminBookingRequestsPage />}
                 />
                 <Route path="bookings" element={<AdminBookingsPage />} />
+                <Route path="bookings/:bookingId" element={<AdminBookingDetailsPage />} />
                 <Route path="tasks" element={<AdminTasksPage />} />
                 <Route path="cities" element={<AdminCitiesPage />} />
                 <Route path="articles" element={<AdminArticlesPage />} />
