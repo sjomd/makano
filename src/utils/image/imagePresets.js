@@ -10,6 +10,12 @@ const imagePresets = {
     maxSizeMB: 0.5,
     initialQuality: 0.82,
   },
+
+  city: {
+    maxWidthOrHeight: 1600,
+    maxSizeMB: 0.35,
+    initialQuality: 0.82,
+  },
 };
 
 export default imagePresets;
