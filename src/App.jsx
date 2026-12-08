@@ -1,17 +1,17 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
-import Home from "./app/pages/Home";
-import Favorites from "./app/pages/Favorites";
+import Home from "./pages/public/Home";
+import Favorites from "./pages/public/Favorites";
 
-import Tickets from "./app/pages/Tickets";
+import Tickets from "./pages/public/Tickets";
 
 import { DarkModeProvider } from "./context/DarkModecontext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import Stays from "./app/pages/Stays";
-import Stay from "./app/pages/Stay";
+import Stays from "./pages/public/Stays";
+import Stay from "./pages/public/Stay";
 
-import ProfileLayout from "./app/pages/ProfileLayout";
+import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
 import useAuth from "./hooks/auth/useAuth";
 import NeonSpinner from "./ui/NeonSpinner";
@@ -25,22 +25,22 @@ import { queryClient } from "./services/queryClient";
 import NotFoundPage from "./ui/NotFoundPage";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorFallback from "./ui/ErrorFallback";
-import AboutUsPage from "./app/pages/AboutUsPage";
-import ContactUsPage from "./app/pages/ContactUsPage";
-import FaqPage from "./app/pages/FaqPage";
-import TermsPage from "./app/pages/TermsPage";
-import PrivacyPolicyPage from "./app/pages/PrivacyPolicyPage";
-import AdminLayout from "./adminPannel/layout/AdminLayout";
-import AdminOverviewPage from "./adminPannel/overview/AdminOverviewPage";
-import AdminStaysPage from "./adminPannel/stays/AdminStaysPage";
-import AdminStayDetailPage from "./adminPannel/stays/AdminStayDetailPage";
-import AdminBookingRequestsPage from "./adminPannel/bookingRequests/AdminBookingRequestsPage";
-import AdminBookingsPage from "./adminPannel/bookings/AdminBookingsPage";
-import AdminTasksPage from "./adminPannel/tasks/AdminTasksPage";
-import AdminCitiesPage from "./adminPannel/cities/AdminCitiesPage";
-import AdminArticlesPage from "./adminPannel/articles/AdminArticlesPage";
-import PaymentPage from "./app/pages/PaymentPage";
-import AdminSettingsPage from "./adminPannel/settings/AdminSettingsPage";
+import AboutUsPage from "./pages/public/AboutUsPage";
+import ContactUsPage from "./pages/public/ContactUsPage";
+import FaqPage from "./pages/public/FaqPage";
+import TermsPage from "./pages/public/TermsPage";
+import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
+import AdminLayout from "./layouts/admin/AdminLayout";
+import AdminOverviewPage from "./features/admin/overview/AdminOverviewPage";
+import AdminStaysPage from "./features/admin/stays/AdminStaysPage";
+import AdminStayDetailPage from "./features/admin/stays/AdminStayDetailPage";
+import AdminBookingRequestsPage from "./features/admin/bookingRequests/AdminBookingRequestsPage";
+import AdminBookingsPage from "./features/admin/bookings/AdminBookingsPage";
+import AdminTasksPage from "./features/admin/tasks/AdminTasksPage";
+import AdminCitiesPage from "./features/admin/cities/AdminCitiesPage";
+import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
+import PaymentPage from "./pages/public/PaymentPage";
+import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
 
 function App() {
   const { user, isLoading } = useAuth();
