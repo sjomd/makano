@@ -1,4 +1,12 @@
-import { supabase } from "../services/supabase";
+import { supabase } from "./supabase";
+import { processImage } from "@/utils/image/proccessImage";
+
+const STAY_BUCKET = "stays-images";
+const STAY_SELECT =
+  "*, cities:city_id(id, name, slug), property_types(id, name, slug), " +
+  "region_types(id, name, slug), property_amenity(amenity_id, amenities(id, name, slug)), " +
+  "property_rule(rule_id, rules(id, name, slug)), stay_images(id, image_url, display_order)";
+
 const RELATION_MAP = {
   city: "cities.slug",
   property_type: "property_types.slug",
@@ -7,28 +15,65 @@ const RELATION_MAP = {
   rules: "property_rule.rules.slug",
 };
 
+function sortStayImages(stay) {
+  if (stay?.stay_images) {
+    stay.stay_images.sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+  }
+  return stay;
+}
+
+function getStayStoragePath(publicUrl) {
+  if (!publicUrl) return null;
+  const marker = "/storage/v1/object/public/" + STAY_BUCKET + "/";
+  const index = publicUrl.indexOf(marker);
+  if (index === -1) return null;
+
+  try {
+    return decodeURIComponent(publicUrl.slice(index + marker.length).split("?")[0]);
+  } catch {
+    return null;
+  }
+}
+
+async function uploadStayImage(file, stayId, folder) {
+  const processedFile = await processImage(file, "stay");
+  const filePath = "stays/" + stayId + "/" + folder + "/" + crypto.randomUUID() + ".webp";
+
+  const { error } = await supabase.storage.from(STAY_BUCKET).upload(filePath, processedFile, {
+    contentType: "image/webp",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (error) throw error;
+
+  const { data } = supabase.storage.from(STAY_BUCKET).getPublicUrl(filePath);
+  return { path: filePath, url: data.publicUrl };
+}
+
+async function removeStayStorageImage(publicUrl) {
+  const path = getStayStoragePath(publicUrl);
+  if (!path) return;
+
+  const { error } = await supabase.storage.from(STAY_BUCKET).remove([path]);
+  if (error) console.error("Stay image removal failed:", error);
+}
+
 export async function getStays({ filters = [], sortBy = {} }) {
-  const activeFilterFields = new Set(filters.map((f) => f.field));
-  const inner = (fieldKey) =>
-    activeFilterFields.has(fieldKey) ? "!inner" : "";
+  const activeFilterFields = new Set(filters.map((filter) => filter.field));
+  const inner = (fieldKey) => (activeFilterFields.has(fieldKey) ? "!inner" : "");
+  const selectQuery =
+    "*, cities:city_id" + inner("city") + "(id, name, slug), " +
+    "property_types" + inner("property_type") + "(id, name, slug), " +
+    "region_types" + inner("region_type") + "(id, name, slug), " +
+    "property_amenity" + inner("amenities") + "(amenities" + inner("amenities") + "(id, name, slug)), " +
+    "property_rule" + inner("rules") + "(rules" + inner("rules") + "(id, name, slug))";
 
-  const selectQuery = `
-    *,
-    cities:city_id${inner("city")}(id, name, slug),
-    property_types${inner("property_type")}(id, name, slug),
-    region_types${inner("region_type")}(id, name, slug),
-    property_amenity${inner("amenities")}(amenities${inner("amenities")}(id, name, slug)),
-    property_rule${inner("rules")}(rules${inner("rules")}(id, name, slug))
-  `;
-
-  let query = supabase.from("stays").select(selectQuery);
+  let query = supabase.from("stays").select(selectQuery).eq("is_active", true);
 
   filters.forEach(({ field, operator, value }) => {
     const targetColumn = RELATION_MAP[field] || field;
-
     if (operator === "in" || Array.isArray(value)) {
-      const arrayVal = Array.isArray(value) ? value : [value];
-      query = query.in(targetColumn, arrayVal);
+      query = query.in(targetColumn, Array.isArray(value) ? value : [value]);
     } else if (typeof query[operator] === "function") {
       query = query[operator](targetColumn, value);
     } else {
@@ -37,128 +82,258 @@ export async function getStays({ filters = [], sortBy = {} }) {
   });
 
   if (sortBy?.field && sortBy?.direction && sortBy.direction !== "undefined") {
-    query = query.order(sortBy.field, {
-      ascending: sortBy.direction === "asc",
-    });
+    query = query.order(sortBy.field, { ascending: sortBy.direction === "asc" });
   }
 
   const { data, error } = await query;
-
-  if (error) {
-    console.error("SUPABASE ERROR:", error);
-    throw new Error("Stays could be not loaded : " + error.message);
-  }
-
+  if (error) throw new Error("اقامتگاه‌ها بارگذاری نشدند: " + error.message);
   return data;
 }
+
 export async function getRandomFeaturedStay() {
   const { count, error: countError } = await supabase
     .from("stays")
-    .select("*", { count: "exact", head: true });
+    .select("*", { count: "exact", head: true })
+    .eq("is_active", true);
 
-  if (countError) {
-    throw new Error("خطا در ارتباط با دیتابیس برای شمارش");
-  }
-
-  if (!count || count === 0) {
-    return null;
-  }
+  if (countError) throw new Error("خطا در شمارش اقامتگاه‌ها: " + countError.message);
+  if (!count) return null;
 
   const randomIndex = Math.floor(Math.random() * count);
-
-  const selectQuery = `
-    *,
-    cities:city_id(id, name, slug),
-    property_types(id, name, slug),
-    region_types(id, name, slug),
-    property_amenity(amenities(id, name, slug)),
-    property_rule(rules(id, name, slug))
-  `;
-
   const { data, error } = await supabase
     .from("stays")
-    .select(selectQuery)
+    .select(STAY_SELECT)
+    .eq("is_active", true)
     .range(randomIndex, randomIndex)
     .single();
 
-  if (error) {
-    console.error("SUPABASE ERROR:", error);
-    throw new Error("خطا در دریافت اقامتگاه تصادفی: " + error.message);
-  }
+  if (error) throw new Error("اقامتگاه پیشنهادی بارگذاری نشد: " + error.message);
+  return sortStayImages(data);
+}
 
-  return data;
-}
 export async function getAmenities() {
-  const { data, error } = await supabase.from("amenities").select("*");
-  if (error) throw new Error("Amenities could not be loaded");
+  const { data, error } = await supabase.from("amenities").select("*").order("name");
+  if (error) throw error;
   return data;
 }
+
 export async function getPropertyTypes() {
-  const { data, error } = await supabase.from("property_types").select("*");
-  if (error) throw new Error("Property-types could not be loaded");
+  const { data, error } = await supabase.from("property_types").select("*").order("name");
+  if (error) throw error;
   return data;
 }
+
 export async function getRegionTypes() {
-  const { data, error } = await supabase.from("region_types").select("*");
-  if (error) throw new Error("Region-types could not be loaded");
+  const { data, error } = await supabase.from("region_types").select("*").order("name");
+  if (error) throw error;
   return data;
 }
+
 export async function getRules() {
-  const { data, error } = await supabase.from("rules").select("*");
-  if (error) throw new Error("Rules could not be loaded");
+  const { data, error } = await supabase.from("rules").select("*").order("name");
+  if (error) throw error;
   return data;
 }
 
 export async function getStay(id) {
-  const selectQuery = `
-    *,
-    cities:city_id(id, name, slug),
-    property_types(id, name, slug),
-    region_types(id, name, slug),
-    property_amenity(amenities(id, name, slug)),
-    property_rule(rules(id, name, slug)),
-    stay_images(id, image_url, display_order)
-  `;
-
   const { data, error } = await supabase
     .from("stays")
-    .select(selectQuery)
+    .select(STAY_SELECT)
+    .eq("id", id)
+    .eq("is_active", true)
+    .single();
+
+  if (error) throw new Error("اطلاعات اقامتگاه بارگذاری نشد: " + error.message);
+  return sortStayImages(data);
+}
+
+export async function getAdminStays() {
+  const { data, error } = await supabase
+    .from("stays")
+    .select(STAY_SELECT)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error("فهرست اقامتگاه‌ها بارگذاری نشد: " + error.message);
+  return (data ?? []).map(sortStayImages);
+}
+
+export async function getAdminStay(id) {
+  const { data, error } = await supabase
+    .from("stays")
+    .select(STAY_SELECT)
     .eq("id", id)
     .single();
 
-  if (error) {
-    console.error("SUPABASE ERROR:", error);
-    throw new Error("اطلاعات اقامتگاه بارگذاری نشد: " + error.message);
-  }
-
-  // مرتب‌سازی عکس‌ها بر اساس display_order
-  if (data && data.stay_images) {
-    data.stay_images.sort((a, b) => a.display_order - b.display_order);
-  }
-
-  return data;
+  if (error) throw new Error("اطلاعات اقامتگاه بارگذاری نشد: " + error.message);
+  return sortStayImages(data);
 }
-export async function getRelatedStays(currentStay) {
-  const selectQuery = `
-    *,
-    cities(id, name, slug),
-    property_types(id, name, slug),
-    region_types(id, name, slug),
-    property_amenity(amenities(id, name, slug)),
-    property_rule(rules(id, name, slug))
 
-  `;
+export async function getStayFormOptions() {
+  const [cities, propertyTypes, regionTypes, amenities, rules] = await Promise.all([
+    supabase.from("cities").select("id, name").order("name"),
+    supabase.from("property_types").select("id, name").order("name"),
+    supabase.from("region_types").select("id, name").order("name"),
+    supabase.from("amenities").select("id, name, slug").order("name"),
+    supabase.from("rules").select("id, name, slug").order("name"),
+  ]);
+
+  const failed = [cities, propertyTypes, regionTypes, amenities, rules].find((item) => item.error);
+  if (failed) throw failed.error;
+
+  return {
+    cities: cities.data ?? [],
+    propertyTypes: propertyTypes.data ?? [],
+    regionTypes: regionTypes.data ?? [],
+    amenities: amenities.data ?? [],
+    rules: rules.data ?? [],
+  };
+}
+
+function normalizeStayPayload(form) {
+  return {
+    title: form.title.trim(),
+    description: form.description?.trim() || null,
+    property_type_id: Number(form.property_type_id),
+    region_type_id: Number(form.region_type_id),
+    city_id: form.city_id ? Number(form.city_id) : null,
+    neighborhood: form.neighborhood?.trim() || null,
+    price_per_night: Number(form.price_per_night),
+    discount: Number(form.discount) || 0,
+    capacity: Number(form.capacity),
+    extra_capacity: Number(form.extra_capacity) || 0,
+    rooms_count: Number(form.rooms_count) || 0,
+    is_active: Boolean(form.is_active),
+    latitude: form.latitude === "" || form.latitude == null ? null : Number(form.latitude),
+    longitude: form.longitude === "" || form.longitude == null ? null : Number(form.longitude),
+  };
+}
+
+export async function createAdminStay({ form, amenityIds = [], ruleIds = [] }) {
+  const { data: id, error } = await supabase.rpc("admin_create_stay", {
+    p_stay: normalizeStayPayload(form),
+    p_amenity_ids: amenityIds.map(Number),
+    p_rule_ids: ruleIds.map(Number),
+  });
+  if (error) throw error;
+  return getAdminStay(id);
+}
+
+export async function updateAdminStay({ id, form, amenityIds = [], ruleIds = [] }) {
+  const { error } = await supabase.rpc("admin_update_stay", {
+    p_stay_id: Number(id),
+    p_stay: normalizeStayPayload(form),
+    p_amenity_ids: amenityIds.map(Number),
+    p_rule_ids: ruleIds.map(Number),
+  });
+  if (error) throw error;
+  return getAdminStay(id);
+}
+
+export async function setStayActive({ id, isActive }) {
   const { data, error } = await supabase
     .from("stays")
-    .select(selectQuery)
+    .update({ is_active: isActive })
+    .eq("id", id)
+    .select(STAY_SELECT)
+    .single();
+
+  if (error) throw error;
+  return sortStayImages(data);
+}
+
+export async function saveStayMedia({
+  stayId,
+  coverFile,
+  removeCover = false,
+  currentCoverUrl = null,
+  galleryFiles = [],
+  removedGallery = [],
+}) {
+  const uploadedFiles = [];
+  const insertedGalleryIds = [];
+  let coverWasUpdated = false;
+
+  try {
+    const newCover = coverFile ? await uploadStayImage(coverFile, stayId, "cover") : null;
+    if (newCover) uploadedFiles.push(newCover);
+
+    const newGallery = await Promise.all(
+      galleryFiles.map((file) => uploadStayImage(file, stayId, "gallery")),
+    );
+    uploadedFiles.push(...newGallery);
+
+    if (newGallery.length) {
+      const { data: lastImage, error: orderError } = await supabase
+        .from("stay_images")
+        .select("display_order")
+        .eq("stay_id", stayId)
+        .order("display_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (orderError) throw orderError;
+
+      const firstOrder = (lastImage?.display_order ?? -1) + 1;
+      const rows = newGallery.map((image, index) => ({
+        stay_id: Number(stayId),
+        image_url: image.url,
+        display_order: firstOrder + index,
+      }));
+
+      const { data, error } = await supabase.from("stay_images").insert(rows).select("id");
+      if (error) throw error;
+      insertedGalleryIds.push(...(data ?? []).map((item) => item.id));
+    }
+
+    if (newCover || removeCover) {
+      const { error } = await supabase
+        .from("stays")
+        .update({ cover_image: newCover?.url ?? null })
+        .eq("id", stayId);
+      if (error) throw error;
+      coverWasUpdated = true;
+    }
+
+    const removedIds = removedGallery.map((item) => item.id).filter(Boolean);
+    if (removedIds.length) {
+      const { error } = await supabase
+        .from("stay_images")
+        .delete()
+        .eq("stay_id", stayId)
+        .in("id", removedIds);
+      if (error) throw error;
+    }
+
+    if ((newCover || removeCover) && currentCoverUrl) {
+      await removeStayStorageImage(currentCoverUrl);
+    }
+    await Promise.all(removedGallery.map((item) => removeStayStorageImage(item.image_url)));
+
+    return getAdminStay(stayId);
+  } catch (error) {
+    if (coverWasUpdated) {
+      await supabase.from("stays").update({ cover_image: currentCoverUrl }).eq("id", stayId);
+    }
+    if (insertedGalleryIds.length) {
+      await supabase.from("stay_images").delete().in("id", insertedGalleryIds);
+    }
+    await Promise.all(uploadedFiles.map((file) => removeStayStorageImage(file.url)));
+    throw error;
+  }
+}
+
+export async function getRelatedStays(currentStay) {
+  const { data, error } = await supabase
+    .from("stays")
+    .select(
+      "*, cities(id, name, slug), property_types(id, name, slug), region_types(id, name, slug), " +
+      "property_amenity(amenities(id, name, slug)), property_rule(rules(id, name, slug))",
+    )
     .eq("property_type_id", currentStay.property_type_id)
     .eq("city_id", currentStay.city_id)
     .eq("is_active", true)
     .neq("id", currentStay.id)
     .limit(6);
-  if (error) {
-    console.error("SUPABASE ERROR:", error);
-    throw new Error("اطلاعات اقامتگاهای مشابه بارگذاری نشد: " + error.message);
-  }
+
+  if (error) throw new Error("اقامتگاه‌های مشابه بارگذاری نشدند: " + error.message);
   return data;
 }
