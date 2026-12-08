@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { getNorthernCities } from "../../services/citiesAPI";
+import { getNorthernCities } from "@/services/citiesAPI";
 
 export function useNortherncities() {
-  const {
-    data: northernCities,
-    isLoading,
-    error,
-  } = useQuery({
+  const query = useQuery({
     queryKey: ["northernCities"],
     queryFn: getNorthernCities,
   });
 
-  return { northernCities, isLoading, error };
+  return {
+    northernCities: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+  };
 }
