@@ -13,8 +13,8 @@ src/
 ├── layouts/
 │   └── admin/           # پوسته و اجزای اصلی پنل مدیریت
 ├── features/
-│   └── admin/           # قابلیت‌های پنل: stays, bookings, cities, ...
-├── authentication/      # ورود، ثبت‌نام و بازیابی رمز عبور
+│   ├── admin/           # قابلیت‌های پنل: stays, bookings, cities, ...
+│   └── authentication/  # ورود، ثبت‌نام و بازیابی رمز عبور
 ├── context/             # Contextهای سراسری برنامه
 ├── hooks/               # هوک‌های داده و منطق قابل استفاده مجدد
 ├── services/            # ارتباط با Supabase و لایه API
