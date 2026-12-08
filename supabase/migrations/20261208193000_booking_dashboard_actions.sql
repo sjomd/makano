@@ -120,7 +120,7 @@ BEGIN
     RAISE EXCEPTION 'Access denied';
   END IF;
 
-  IF p_action NOT IN ('cancel', 'check_in', 'complete') THEN
+  IF p_action IS NULL OR p_action NOT IN ('cancel', 'check_in', 'complete') THEN
     RAISE EXCEPTION 'عملیات نامعتبر است.';
   END IF;
 
