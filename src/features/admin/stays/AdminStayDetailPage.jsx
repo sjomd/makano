@@ -52,7 +52,7 @@ export default function AdminStayDetailPage() {
   const navigate = useNavigate();
   const isCreating = stayId === "new";
   const { stay, isLoading, isError, error } = useAdminStay(isCreating ? null : stayId);
-  const { options, isLoading: isLoadingOptions, isError: optionsError } = useStayFormOptions();
+  const { options, isLoading: isLoadingOptions, isError: optionsError, error: optionsQueryError } = useStayFormOptions();
   const { settings } = useGetSettings();
   const { createStay, isPending: isCreatingStay } = useCreateStay();
   const { updateStay, isPending: isUpdating } = useUpdateStay();
@@ -241,7 +241,7 @@ export default function AdminStayDetailPage() {
   if (optionsError || !options || (!isCreating && (isError || !stay))) {
     return (
       <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">
-        بارگذاری اطلاعات اقامتگاه ناموفق بود: {error?.message || "دریافت گزینه‌های فرم ناموفق بود."}
+        بارگذاری اطلاعات اقامتگاه ناموفق بود: {optionsQueryError?.message || error?.message || "دریافت گزینه‌های فرم ناموفق بود."}
       </div>
     );
   }
