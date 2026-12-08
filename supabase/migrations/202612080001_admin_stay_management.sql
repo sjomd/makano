@@ -122,6 +122,27 @@ BEGIN
     RAISE EXCEPTION 'اجازه ایجاد اقامتگاه را ندارید.';
   END IF;
 
+  IF NULLIF(p_stay->>'title', '') IS NULL THEN
+    RAISE EXCEPTION 'عنوان اقامتگاه الزامی است.';
+  END IF;
+  IF NULLIF(p_stay->>'property_type_id', '') IS NULL
+     OR NULLIF(p_stay->>'region_type_id', '') IS NULL THEN
+    RAISE EXCEPTION 'نوع ملک و موقعیت جغرافیایی الزامی هستند.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'price_per_night', '')::numeric, 0) <= 0 THEN
+    RAISE EXCEPTION 'قیمت پایه باید بیشتر از صفر باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'capacity', '')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'ظرفیت پایه باید حداقل یک نفر باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'discount', '')::integer, 0) NOT BETWEEN 0 AND 100 THEN
+    RAISE EXCEPTION 'درصد تخفیف باید بین صفر تا صد باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'extra_capacity', '')::integer, 0) < 0
+     OR COALESCE(NULLIF(p_stay->>'rooms_count', '')::integer, 0) < 0 THEN
+    RAISE EXCEPTION 'ظرفیت اضافه و تعداد اتاق نمی‌توانند منفی باشند.';
+  END IF;
+
   INSERT INTO public.stays (
     title,
     description,
@@ -183,6 +204,27 @@ AS $$
 BEGIN
   IF NOT public.can_manage_stays() THEN
     RAISE EXCEPTION 'اجازه ویرایش اقامتگاه را ندارید.';
+  END IF;
+
+  IF NULLIF(p_stay->>'title', '') IS NULL THEN
+    RAISE EXCEPTION 'عنوان اقامتگاه الزامی است.';
+  END IF;
+  IF NULLIF(p_stay->>'property_type_id', '') IS NULL
+     OR NULLIF(p_stay->>'region_type_id', '') IS NULL THEN
+    RAISE EXCEPTION 'نوع ملک و موقعیت جغرافیایی الزامی هستند.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'price_per_night', '')::numeric, 0) <= 0 THEN
+    RAISE EXCEPTION 'قیمت پایه باید بیشتر از صفر باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'capacity', '')::integer, 0) < 1 THEN
+    RAISE EXCEPTION 'ظرفیت پایه باید حداقل یک نفر باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'discount', '')::integer, 0) NOT BETWEEN 0 AND 100 THEN
+    RAISE EXCEPTION 'درصد تخفیف باید بین صفر تا صد باشد.';
+  END IF;
+  IF COALESCE(NULLIF(p_stay->>'extra_capacity', '')::integer, 0) < 0
+     OR COALESCE(NULLIF(p_stay->>'rooms_count', '')::integer, 0) < 0 THEN
+    RAISE EXCEPTION 'ظرفیت اضافه و تعداد اتاق نمی‌توانند منفی باشند.';
   END IF;
 
   UPDATE public.stays
