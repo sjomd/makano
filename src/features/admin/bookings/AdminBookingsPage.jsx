@@ -7,43 +7,58 @@ import BookingDetailsModal from "./BookingDetailsModal";
 import { useGetBookings } from "@/hooks/bookings/useGetBookings";
 import NeonSpinner from "@/ui/NeonSpinner";
 
-const isCancelled = (s) =>
-  ["cancelled_by_host", "cancelled_by_user", "expired"].includes(s);
+const CANCELLED_STATUSES = [
+  "cancelled_by_host",
+  "cancelled_by_guest",
+  "expired",
+  "cancelled",
+];
+
 const matchStatus = (bookingStatus, tab) =>
   tab === "all"
     ? true
     : tab === "cancelled"
-      ? isCancelled(bookingStatus)
+      ? CANCELLED_STATUSES.includes(bookingStatus)
       : bookingStatus === tab;
 
 export default function AdminBookingsPage() {
-  const { bookings, isLoading } = useGetBookings();
-
+  const { bookings = [], isLoading, error } = useGetBookings();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
 
   const counts = useMemo(() => {
-    const map = { all: bookings?.length };
+    const map = { all: bookings.length };
     BOOKING_STATUSES.forEach(({ key }) => {
-      if (key !== "all")
-        map[key] = bookings?.filter((b) => matchStatus(b.status, key)).length;
+      if (key !== "all") {
+        map[key] = bookings.filter((booking) => matchStatus(booking.status, key)).length;
+      }
     });
     return map;
   }, [bookings]);
 
   const filteredBookings = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return bookings?.filter((b) => {
-      if (!matchStatus(b.status, status)) return false;
+    return bookings.filter((booking) => {
+      if (!matchStatus(booking.status, status)) return false;
       if (!q) return true;
-      return [b.booking_code, b.guestName, b.stayTitle, b.phone].some((v) =>
-        String(v ?? "")
-          .toLowerCase()
-          .includes(q),
-      );
+      return [
+        booking.booking_code,
+        booking.guestName,
+        booking.stayTitle,
+        booking.phone,
+      ].some((value) => String(value ?? "").toLowerCase().includes(q));
     });
   }, [bookings, search, status]);
+
   if (isLoading) return <NeonSpinner />;
+  if (error) {
+    return (
+      <div className="bg-card border border-border rounded-2xl p-6 text-sm text-rose-400">
+        دریافت رزروها ناموفق بود: {error.message}
+      </div>
+    );
+  }
+
   return (
     <AdminModal>
       <div className="space-y-4">
@@ -68,7 +83,7 @@ export default function AdminBookingsPage() {
         )}
       </div>
 
-      <AdminModal.Window name="booking-details">
+      <AdminModal.Window name="booking-details" title="مدیریت رزرو">
         <BookingDetailsModal />
       </AdminModal.Window>
     </AdminModal>
