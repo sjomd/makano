@@ -76,8 +76,10 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
     booking.expires_at && new Date(booking.expires_at).getTime() <= Date.now();
   const canProceed = booking.status === "pending_payment" && !isExpired; //
   async function createPaymentAttempt() {
-    setStep("gateway");
-    createAttempt(booking.id);
+    if (!canProceed || isPending) return;
+    createAttempt(booking.id, {
+      onSuccess: () => setStep("gateway"),
+    });
   }
   return (
     <div className="container mt-30 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -215,15 +217,17 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
           </button>
           <button
             type="button"
-            disabled={isPending}
+            disabled={isPending || !canProceed}
             onClick={createPaymentAttempt}
             className="w-3/4 py-3 px-4 rounded-2xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none text-white text-xs sm:text-sm font-PeydaBold shadow-lg shadow-primary/25 transition-all cursor-pointer flex items-center justify-center gap-x-2"
           >
             <HiOutlineCreditCard className="text-base" />
             <span>
-              {isExpired
-                ? "مهلت پرداخت منقضی شده"
-                : "ورود به درگاه پرداخت آنلاین"}
+              {booking.status !== "pending_payment"
+                ? "این رزرو در انتظار پرداخت نیست"
+                : isExpired
+                  ? "مهلت پرداخت منقضی شده"
+                  : "ورود به درگاه پرداخت آنلاین"}
             </span>
           </button>
         </div>
