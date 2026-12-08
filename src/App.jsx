@@ -13,6 +13,7 @@ import Stay from "./pages/public/Stay";
 
 import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
+import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
 import useAuth from "./hooks/auth/useAuth";
 import NeonSpinner from "./ui/NeonSpinner";
 import MyFavoritesPage from "./ui/favorite/MyFavoritesPage";
@@ -79,6 +80,10 @@ function App() {
                       element={<MyAccountPage user={user} />}
                     />
                     <Route path="trips" element={<MyTripsPage user={user} />} />
+                    <Route
+                      path="trips/:bookingId"
+                      element={<UserBookingDetailsPage user={user} />}
+                    />
                     <Route path="favorites" element={<MyFavoritesPage />} />
 
                     <Route path="transactions" element={<p>تراکنش ها</p>} />
