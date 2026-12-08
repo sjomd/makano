@@ -5,6 +5,8 @@ export const INITIAL_CITIES = [
     slug: "ramsar",
     province: "مازندران",
     staysCount: 11,
+    image: "",
+    isNorthern: true,
   },
   {
     id: "CT-02",
@@ -12,6 +14,8 @@ export const INITIAL_CITIES = [
     slug: "motel-ghoo",
     province: "مازندران",
     staysCount: 8,
+    image: "",
+    isNorthern: true,
   },
   {
     id: "CT-03",
@@ -19,6 +23,8 @@ export const INITIAL_CITIES = [
     slug: "kordan",
     province: "البرز",
     staysCount: 6,
+    image: "",
+    isNorthern: false,
   },
   {
     id: "CT-04",
@@ -26,5 +32,7 @@ export const INITIAL_CITIES = [
     slug: "masal",
     province: "گیلان",
     staysCount: 3,
+    image: "",
+    isNorthern: true,
   },
 ];

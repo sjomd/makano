@@ -1,14 +1,16 @@
-import { getRegularCities } from "@/services/citiesAPI";
 import { useQuery } from "@tanstack/react-query";
+import { getRegularCities } from "@/services/citiesAPI";
 
 export function useRegularCities() {
-  const {
-    isLoading,
-    data: regularCities,
-    error,
-  } = useQuery({
+  const query = useQuery({
     queryKey: ["cities"],
     queryFn: getRegularCities,
   });
-  return { isLoading, regularCities, error };
+
+  return {
+    regularCities: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+  };
 }
