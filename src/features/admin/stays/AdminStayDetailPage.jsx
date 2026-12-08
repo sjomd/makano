@@ -136,14 +136,38 @@ export default function AdminStayDetailPage() {
       window.alert("نوع ملک و موقعیت جغرافیایی را انتخاب کنید.");
       return;
     }
-    if (Number(form.price_per_night) <= 0 || Number(form.capacity) < 1) {
-      window.alert("قیمت پایه و ظرفیت اقامتگاه معتبر نیست.");
+    if (!Number.isFinite(Number(form.price_per_night)) || Number(form.price_per_night) <= 0) {
+      window.alert("قیمت پایه باید بیشتر از صفر باشد.");
+      return;
+    }
+    if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1) {
+      window.alert("ظرفیت پایه باید حداقل یک نفر باشد.");
+      return;
+    }
+    if (Number(form.extra_capacity) < 0 || Number(form.rooms_count) < 0) {
+      window.alert("ظرفیت اضافه و تعداد اتاق نمی‌توانند منفی باشند.");
       return;
     }
     if (Number(form.discount) < 0 || Number(form.discount) > 100) {
       window.alert("درصد تخفیف باید بین صفر تا صد باشد.");
       return;
     }
+
+    const galleryFiles = gallery.filter((image) => image.file).map((image) => image.file);
+    const hasMediaChanges =
+      Boolean(coverImage?.file) ||
+      removeCover ||
+      galleryFiles.length > 0 ||
+      removedGallery.length > 0;
+
+    const mediaPayload = {
+      stayId: Number(stayId),
+      coverFile: coverImage?.file ?? null,
+      removeCover,
+      currentCoverUrl: stay.cover_image,
+      galleryFiles,
+      removedGallery: [...removedGallery],
+    };
 
     try {
       await updateStay({
@@ -153,22 +177,8 @@ export default function AdminStayDetailPage() {
         ruleIds,
       });
 
-      const galleryFiles = gallery.filter((image) => image.file).map((image) => image.file);
-      const hasMediaChanges =
-        Boolean(coverImage?.file) ||
-        removeCover ||
-        galleryFiles.length > 0 ||
-        removedGallery.length > 0;
-
       if (hasMediaChanges) {
-        const updatedStay = await saveMedia({
-          stayId: Number(stayId),
-          coverFile: coverImage?.file ?? null,
-          removeCover,
-          currentCoverUrl: stay.cover_image,
-          galleryFiles,
-          removedGallery,
-        });
+        const updatedStay = await saveMedia(mediaPayload);
 
         setCoverImage(updatedStay.cover_image ? { preview: updatedStay.cover_image, isExisting: true } : null);
         setGallery((updatedStay.stay_images ?? []).map((image) => ({
