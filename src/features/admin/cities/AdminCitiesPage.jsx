@@ -1,55 +1,92 @@
 import { useMemo, useState } from "react";
+
 import AdminModal from "../ui/AdminModal";
-import { INITIAL_CITIES } from "./citiesData";
 import CitiesToolbar from "./CitiesToolbar";
 import CityItem from "./CityItem";
 import CityFormModal from "./CityFormModal";
 import { DeleteCityConfirm } from "./DeleteCityConfirm";
 
-const norm = (v) =>
-  String(v ?? "")
+import { useAllCities } from "@/hooks/cities/useAllCities";
+import { useCreateCity } from "@/hooks/cities/useCreateCity";
+import { useUpdateCity } from "@/hooks/cities/useUpdateCity";
+import { useDeleteCity } from "@/hooks/cities/useDeleteCity";
+
+const norm = (value) =>
+  String(value ?? "")
     .trim()
     .toLowerCase()
     .replace(/ي/g, "ی")
     .replace(/ك/g, "ک");
 
 export default function AdminCitiesPage() {
-  const [cities, setCities] = useState(INITIAL_CITIES);
   const [search, setSearch] = useState("");
   const [editingCity, setEditingCity] = useState(null);
   const [deletingCity, setDeletingCity] = useState(null);
 
+  const { allCities, isLoading, isError } = useAllCities();
+
+  const { createCity, isPending: isCreating } = useCreateCity();
+
+  const { updateCity, isPending: isUpdating } = useUpdateCity();
+
+  const { deleteCity, isPending: isDeleting } = useDeleteCity();
+
   const filteredCities = useMemo(() => {
-    const q = norm(search);
-    if (!q) return cities;
-    return cities.filter((c) =>
-      [c.name, c.slug, c.province].some((v) => norm(v).includes(q)),
+    const query = norm(search);
+
+    if (!query) return allCities;
+
+    return allCities.filter((city) =>
+      [city.name, city.slug].some((value) => norm(value).includes(query)),
     );
-  }, [cities, search]);
+  }, [allCities, search]);
 
-  const handleSaveCity = (payload) => {
-    setCities((prev) => {
-      if (editingCity) {
-        return prev.map((item) =>
-          item.id === editingCity.id ? { ...item, ...payload } : item,
-        );
-      }
-      return [
-        {
-          id: `CT-${Date.now()}-${prev.length + 1}`,
-          staysCount: 0,
-          ...payload,
-        },
-        ...prev,
-      ];
-    });
+  async function handleSaveCity(payload) {
+    if (editingCity) {
+      await updateCity({
+        id: editingCity.id,
+        name: payload.name,
+        slug: payload.slug,
+        isNorthern: payload.isNorthern,
+        imageFile: payload.imageFile,
+        removeImage: payload.removeImage,
+        currentImageUrl: payload.currentImageUrl,
+      });
+    } else {
+      await createCity(payload);
+    }
+
     setEditingCity(null);
-  };
+  }
 
-  const handleDeleteCity = (target) => {
-    setCities((prev) => prev.filter((item) => item.id !== target.id));
+  async function handleDeleteCity(city) {
+    await deleteCity(city);
     setDeletingCity(null);
-  };
+  }
+
+  function handleOpenCreate() {
+    setEditingCity(null);
+  }
+
+  if (isLoading) {
+    return (
+      <AdminModal>
+        <div className="p-8 text-center text-sm text-muted">
+          در حال دریافت اطلاعات شهرها...
+        </div>
+      </AdminModal>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AdminModal>
+        <div className="p-8 text-center text-sm text-rose-400">
+          دریافت اطلاعات شهرها با مشکل مواجه شد.
+        </div>
+      </AdminModal>
+    );
+  }
 
   return (
     <AdminModal>
@@ -57,7 +94,7 @@ export default function AdminCitiesPage() {
         <CitiesToolbar
           search={search}
           onSearchChange={setSearch}
-          onOpenCreate={() => setEditingCity(null)}
+          onOpenCreate={handleOpenCreate}
         />
 
         {!filteredCities.length ? (
@@ -71,10 +108,9 @@ export default function AdminCitiesPage() {
             <div className="max-h-[calc(100vh-15rem)] overflow-y-auto overscroll-contain hide-scrollbar">
               <div className="hidden md:grid md:grid-cols-12 gap-3 px-3 pb-3 border-b border-border/70 text-[11px] text-muted font-PeydaMedium sticky top-0 bg-card z-10">
                 <span className="col-span-5">شهر</span>
-                <span className="col-span-2">استان</span>
                 <span className="col-span-3">اسلاگ</span>
-                <span className="col-span-1">اقامتگاه</span>
-                <span className="col-span-1 text-left pl-2">عملیات</span>
+                <span className="col-span-2">اقامتگاه</span>
+                <span className="col-span-2 text-left pl-2">عملیات</span>
               </div>
 
               <div className="space-y-2.5 md:space-y-0">
@@ -98,11 +134,21 @@ export default function AdminCitiesPage() {
           editingCity ? `ویرایش شهر «${editingCity.name}»` : "افزودن شهر جدید"
         }
       >
-        <CityFormModal city={editingCity} onSave={handleSaveCity} />
+        <CityFormModal
+          city={editingCity}
+          onSave={handleSaveCity}
+          onClose={() => setEditingCity(null)}
+          isPending={isCreating || isUpdating}
+        />
       </AdminModal.Window>
 
-      <AdminModal.Window name="delete-city" title="تایید حذف شهر">
-        <DeleteCityConfirm city={deletingCity} onConfirm={handleDeleteCity} />
+      <AdminModal.Window name="delete-city" title="تأیید حذف شهر">
+        <DeleteCityConfirm
+          city={deletingCity}
+          onConfirm={handleDeleteCity}
+          onClose={() => setDeletingCity(null)}
+          isPending={isDeleting}
+        />
       </AdminModal.Window>
     </AdminModal>
   );
