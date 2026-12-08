@@ -1,5 +1,5 @@
 import { HiOutlineEye } from "react-icons/hi";
-import AdminModal from "../ui/AdminModal";
+import { useNavigate } from "react-router";
 import { formatPersianDateRange } from "@/utils/dateUtils";
 import { formatToman } from "@/utils/helpers";
 
@@ -39,6 +39,7 @@ const STATUS_STYLE = {
 };
 
 export default function BookingItem({ booking }) {
+  const navigate = useNavigate();
   const badge = STATUS_STYLE[booking.status] ?? {
     label: booking.status,
     cls: "bg-base text-muted border-border",
@@ -92,15 +93,14 @@ export default function BookingItem({ booking }) {
             </span>
           </div>
 
-          <AdminModal.Open name="booking-details" payload={booking}>
-            <button
+          <button
               type="button"
+              onClick={() => navigate(`/admin/bookings/${booking.id}`)}
               className="px-3 py-2 rounded-xl bg-base hover:bg-primary/15 border border-border hover:border-primary/40 text-xs font-PeydaBold text-main hover:text-primary inline-flex items-center gap-x-1.5 transition-all cursor-pointer shrink-0"
             >
               <HiOutlineEye className="text-sm" />
               <span>جزئیات و مدیریت</span>
             </button>
-          </AdminModal.Open>
         </div>
       </div>
     </div>
