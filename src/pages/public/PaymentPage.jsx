@@ -74,7 +74,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
   const nights = calcNights(booking.check_in, booking.check_out); //
   const isExpired =
     booking.expires_at && new Date(booking.expires_at).getTime() <= Date.now();
-  const canProceed = booking.status === "pending_payment" && !isExpired; //
+  const canProceed = booking.status === "pending_payment" && Boolean(booking.expires_at) && !isExpired; //
   async function createPaymentAttempt() {
     if (!canProceed || isPending) return;
     createAttempt(booking.id, {
