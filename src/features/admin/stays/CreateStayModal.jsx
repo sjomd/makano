@@ -25,7 +25,6 @@ export default function CreateStayModal({ onCreate, onClose, isPending = false }
 
   useEffect(() => {
     if (!options) return;
-
     setForm((current) => ({
       ...current,
       city_id: current.city_id || String(options.cities[0]?.id ?? ""),
@@ -51,6 +50,12 @@ export default function CreateStayModal({ onCreate, onClose, isPending = false }
     }
     if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1) {
       return setError("ظرفیت پایه باید حداقل یک نفر باشد.");
+    }
+    if (Number(form.discount) < 0 || Number(form.discount) > 100) {
+      return setError("درصد تخفیف باید بین صفر تا صد باشد.");
+    }
+    if (Number(form.extra_capacity) < 0 || Number(form.rooms_count) < 0) {
+      return setError("ظرفیت اضافه و تعداد اتاق نمی‌توانند منفی باشند.");
     }
 
     try {
@@ -83,16 +88,10 @@ export default function CreateStayModal({ onCreate, onClose, isPending = false }
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
         <label className="block text-xs text-muted">عنوان اقامتگاه</label>
-        <input
-          value={form.title}
-          onChange={(event) => updateField("title", event.target.value)}
-          placeholder="مثلاً ویلا استخردار ساحلی رامسر"
-          className={inputClass}
-          disabled={isPending}
-        />
+        <input value={form.title} onChange={(event) => updateField("title", event.target.value)} placeholder="مثلاً ویلا استخردار ساحلی رامسر" className={inputClass} disabled={isPending} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label className="block text-xs text-muted">شهر</label>
           <select value={form.city_id} onChange={(event) => updateField("city_id", event.target.value)} className={inputClass} disabled={isPending}>
@@ -120,7 +119,7 @@ export default function CreateStayModal({ onCreate, onClose, isPending = false }
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="col-span-2 space-y-1.5">
           <label className="block text-xs text-muted">قیمت پایه هر شب (تومان)</label>
           <input type="number" min="1" value={form.price_per_night} onChange={(event) => updateField("price_per_night", event.target.value)} className={inputClass} disabled={isPending} />
