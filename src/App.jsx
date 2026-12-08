@@ -91,6 +91,7 @@ function App() {
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminOverviewPage />} />
                 <Route path="stays" element={<AdminStaysPage />} />
+                <Route path="stays/new" element={<AdminStayDetailPage />} />
                 <Route path="stays/:stayId" element={<AdminStayDetailPage />} />
                 <Route
                   path="booking-requests"
