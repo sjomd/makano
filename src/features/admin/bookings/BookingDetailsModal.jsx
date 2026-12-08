@@ -16,6 +16,10 @@ const STATUS_LABELS = {
   cancelled: "لغوشده",
 };
 
+function formatDateTime(value) {
+  return value ? new Date(value).toLocaleString("fa-IR") : "—";
+}
+
 function DetailCell({ label, children }) {
   return (
     <div className="bg-base border border-border/70 rounded-2xl p-3 space-y-1 min-w-0">
@@ -94,6 +98,7 @@ export default function BookingDetailsModal({ payload: booking, onClose }) {
           </span>
         </DetailCell>
         <DetailCell label="مبلغ کل"><span className="text-primary">{formatToman(booking.total_amount)} تومان</span></DetailCell>
+        <DetailCell label="مبلغ پایه کل">{formatToman(booking.base_amount)} تومان</DetailCell>
         <DetailCell label="قیمت پایه هر شب">{formatToman(booking.base_price_per_night)} تومان</DetailCell>
         <DetailCell label="تخفیف">{formatToman(booking.discount_amount)} تومان</DetailCell>
         <DetailCell label="افزایش آخر هفته">{formatToman(booking.weekend_markup_amount)} تومان</DetailCell>
@@ -102,6 +107,11 @@ export default function BookingDetailsModal({ payload: booking, onClose }) {
         <DetailCell label="شناسه پرداخت">
           <span className="font-mono text-[10px]">{booking.payment_reference || "پرداخت ثبت نشده"}</span>
         </DetailCell>
+        <DetailCell label="زمان ثبت درخواست">{formatDateTime(booking.created_at)}</DetailCell>
+        <DetailCell label="زمان تأیید">{formatDateTime(booking.approved_at)}</DetailCell>
+        <DetailCell label="زمان پرداخت">{formatDateTime(booking.paid_at)}</DetailCell>
+        <DetailCell label="مهلت پرداخت">{formatDateTime(booking.expires_at)}</DetailCell>
+        <DetailCell label="زمان لغو">{formatDateTime(booking.cancelled_at)}</DetailCell>
       </div>
 
       {booking.cancellation_reason && (
