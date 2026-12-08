@@ -1,160 +1,161 @@
-import { useState } from "react";
-import AdminModal from "../ui/AdminModal";
-import { STAY_CATEGORIES, STAY_CITIES } from "./staysData";
+import { useEffect, useState } from "react";
+import { useStayFormOptions } from "@/hooks/stays/useStayFormOptions";
 
-const INITIAL_STATE = {
+const EMPTY_FORM = {
   title: "",
-  city: "رامسر",
-  category: "ویلا استخردار",
-  price: "",
-  capacity: 6,
-  rooms: 2,
+  city_id: "",
+  property_type_id: "",
+  region_type_id: "",
+  neighborhood: "",
+  price_per_night: "",
+  discount: 0,
+  capacity: 4,
+  extra_capacity: 0,
+  rooms_count: 0,
+  description: "",
+  is_active: true,
+  latitude: "",
+  longitude: "",
 };
 
-export default function CreateStayModal({ isOpen, onClose, onCreate }) {
-  const [form, setForm] = useState(INITIAL_STATE);
+export default function CreateStayModal({ onCreate, onClose, isPending = false }) {
+  const { options, isLoading, isError, error: optionsError } = useStayFormOptions();
+  const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.title.trim()) return setError("عنوان اقامتگاه الزامی است.");
-    if (!Number(form.price) || Number(form.price) <= 0)
-      return setError("نرخ پایه هر شب را وارد کنید.");
+  useEffect(() => {
+    if (!options) return;
 
-    onCreate({
-      ...form,
-      title: form.title.trim(),
-      price: Number(form.price),
-      capacity: Number(form.capacity) || 1,
-      rooms: Number(form.rooms) || 1,
-      status: "active",
-    });
-    setForm(INITIAL_STATE);
+    setForm((current) => ({
+      ...current,
+      city_id: current.city_id || String(options.cities[0]?.id ?? ""),
+      property_type_id: current.property_type_id || String(options.propertyTypes[0]?.id ?? ""),
+      region_type_id: current.region_type_id || String(options.regionTypes[0]?.id ?? ""),
+    }));
+  }, [options]);
+
+  function updateField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }));
     setError("");
-    onClose?.();
-  };
+  }
 
-  const inputCls =
-    "w-full bg-base border border-border focus:border-primary rounded-2xl px-3.5 py-2.5 text-xs text-main outline-none transition-all";
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!form.title.trim()) return setError("عنوان اقامتگاه الزامی است.");
+    if (!form.city_id || !form.property_type_id || !form.region_type_id) {
+      return setError("شهر، نوع ملک و موقعیت جغرافیایی را انتخاب کنید.");
+    }
+    if (!Number.isFinite(Number(form.price_per_night)) || Number(form.price_per_night) <= 0) {
+      return setError("قیمت پایه هر شب باید بیشتر از صفر باشد.");
+    }
+    if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1) {
+      return setError("ظرفیت پایه باید حداقل یک نفر باشد.");
+    }
+
+    try {
+      await onCreate({
+        form: {
+          ...form,
+          title: form.title.trim(),
+          price_per_night: Number(form.price_per_night),
+          discount: Number(form.discount) || 0,
+          capacity: Number(form.capacity),
+          extra_capacity: Number(form.extra_capacity) || 0,
+          rooms_count: Number(form.rooms_count) || 0,
+        },
+        amenityIds: [],
+        ruleIds: [],
+      });
+      onClose?.();
+    } catch (submitError) {
+      setError(submitError.message || "ایجاد اقامتگاه ناموفق بود.");
+    }
+  }
+
+  const inputClass =
+    "w-full rounded-2xl border border-border bg-base px-3.5 py-2.5 text-xs text-main outline-none focus:border-primary";
+
+  if (isLoading) return <p className="py-8 text-center text-sm text-muted">در حال دریافت گزینه‌ها...</p>;
+  if (isError) return <p className="py-8 text-center text-sm text-rose-400">{optionsError?.message}</p>;
 
   return (
-    <AdminModal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="ساخت اقامتگاه جدید"
-      subtitle="پس از ایجاد، می‌توانید عکس اصلی، گالری و جزئیات تکمیلی را در صفحه اختصاصی آن تنظیم کنید"
-      size="md"
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-1.5">
+        <label className="block text-xs text-muted">عنوان اقامتگاه</label>
+        <input
+          value={form.title}
+          onChange={(event) => updateField("title", event.target.value)}
+          placeholder="مثلاً ویلا استخردار ساحلی رامسر"
+          className={inputClass}
+          disabled={isPending}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <label className="text-xs font-PeydaMedium text-muted block">
-            عنوان اقامتگاه
-          </label>
-          <input
-            type="text"
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="مثلاً: ویلا استخردار ساحلی رامسر"
-            className={inputCls}
-          />
+          <label className="block text-xs text-muted">شهر</label>
+          <select value={form.city_id} onChange={(event) => updateField("city_id", event.target.value)} className={inputClass} disabled={isPending}>
+            <option value="">انتخاب شهر</option>
+            {options.cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
+          </select>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <label className="text-xs font-PeydaMedium text-muted block">
-              شهر
-            </label>
-            <select
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className={inputCls}
-            >
-              {STAY_CITIES.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-PeydaMedium text-muted block">
-              دسته‌بندی
-            </label>
-            <select
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className={inputCls}
-            >
-              {STAY_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">نوع ملک</label>
+          <select value={form.property_type_id} onChange={(event) => updateField("property_type_id", event.target.value)} className={inputClass} disabled={isPending}>
+            <option value="">انتخاب نوع ملک</option>
+            {options.propertyTypes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
         </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div className="space-y-1.5 col-span-3 sm:col-span-1">
-            <label className="text-xs font-PeydaMedium text-muted block">
-              نرخ شب (تومان)
-            </label>
-            <input
-              type="number"
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-              placeholder="4500000"
-              className={`${inputCls} font-mono`}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-PeydaMedium text-muted block">
-              ظرفیت
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={form.capacity}
-              onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-              className={`${inputCls} font-mono`}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-PeydaMedium text-muted block">
-              اتاق خواب
-            </label>
-            <input
-              type="number"
-              min="0"
-              value={form.rooms}
-              onChange={(e) => setForm({ ...form, rooms: e.target.value })}
-              className={`${inputCls} font-mono`}
-            />
-          </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">موقعیت جغرافیایی</label>
+          <select value={form.region_type_id} onChange={(event) => updateField("region_type_id", event.target.value)} className={inputClass} disabled={isPending}>
+            <option value="">انتخاب موقعیت</option>
+            {options.regionTypes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
         </div>
-
-        {error && (
-          <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2">
-            {error}
-          </p>
-        )}
-
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-2xl bg-base border border-border text-xs font-PeydaBold text-muted hover:text-main cursor-pointer"
-          >
-            انصراف
-          </button>
-          <button
-            type="submit"
-            className="px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs font-PeydaBold shadow-lg shadow-primary/30 cursor-pointer"
-          >
-            ایجاد اقامتگاه
-          </button>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">محله / محدوده</label>
+          <input value={form.neighborhood} onChange={(event) => updateField("neighborhood", event.target.value)} className={inputClass} disabled={isPending} />
         </div>
-      </form>
-    </AdminModal>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="col-span-2 space-y-1.5">
+          <label className="block text-xs text-muted">قیمت پایه هر شب (تومان)</label>
+          <input type="number" min="1" value={form.price_per_night} onChange={(event) => updateField("price_per_night", event.target.value)} className={inputClass} disabled={isPending} />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">تخفیف (%)</label>
+          <input type="number" min="0" max="100" value={form.discount} onChange={(event) => updateField("discount", event.target.value)} className={inputClass} disabled={isPending} />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">اتاق خواب</label>
+          <input type="number" min="0" value={form.rooms_count} onChange={(event) => updateField("rooms_count", event.target.value)} className={inputClass} disabled={isPending} />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">ظرفیت پایه</label>
+          <input type="number" min="1" value={form.capacity} onChange={(event) => updateField("capacity", event.target.value)} className={inputClass} disabled={isPending} />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs text-muted">ظرفیت اضافه</label>
+          <input type="number" min="0" value={form.extra_capacity} onChange={(event) => updateField("extra_capacity", event.target.value)} className={inputClass} disabled={isPending} />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <label className="block text-xs text-muted">توضیحات</label>
+        <textarea rows={4} value={form.description} onChange={(event) => updateField("description", event.target.value)} className={inputClass + " resize-y leading-6"} disabled={isPending} />
+      </div>
+
+      {error && <p className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-400">{error}</p>}
+
+      <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
+        <button type="button" onClick={onClose} disabled={isPending} className="rounded-xl border border-border bg-base px-4 py-2.5 text-xs text-muted">انصراف</button>
+        <button type="submit" disabled={isPending} className="rounded-xl bg-primary px-5 py-2.5 text-xs font-PeydaBold text-white disabled:opacity-50">
+          {isPending ? "در حال ایجاد..." : "ایجاد و ادامه تکمیل"}
+        </button>
+      </div>
+    </form>
   );
 }
