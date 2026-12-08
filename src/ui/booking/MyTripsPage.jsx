@@ -7,12 +7,15 @@ import TripCard from "./TripCard";
 import { useGetUserBookings } from "./useGetUserBookings";
 import NeonSpinner from "../NeonSpinner";
 
-const PAST_STATUSES = ["completed", "cancelled_by_user", "cancelled_by_host"];
+const PAST_STATUSES = [
+  "completed",
+  "cancelled_by_guest",
+  "cancelled_by_host",
+  "expired",
+  "cancelled",
+];
 
-const isPastTrip = (trip) =>
-  typeof trip.isPast === "boolean"
-    ? trip.isPast
-    : PAST_STATUSES.includes(trip.status);
+const isPastTrip = (trip) => PAST_STATUSES.includes(trip.status);
 
 export default function MyTripsPage() {
   const [activeTab, setActiveTab] = useState("active");
