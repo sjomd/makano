@@ -70,3 +70,6 @@ export const STATUS_META = {
     showTimer: false,
   },
 };
+
+// Kept as an empty compatibility export; the dashboard now loads bookings from Supabase.
+export const MOCK_TRIPS = [];
