@@ -1,16 +1,43 @@
-# React + Vite
+# مکانو
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+وب‌سایت رزرو اقامتگاه با React، Vite و Supabase.
 
-Currently, two official plugins are available:
+## ساختار پروژه
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```text
+src/
+├── App.jsx
+├── main.jsx
+├── pages/
+│   └── public/          # صفحات قابل مشاهده برای کاربران
+├── layouts/
+│   └── admin/           # پوسته و اجزای اصلی پنل مدیریت
+├── features/
+│   ├── admin/           # قابلیت‌های پنل: stays, bookings, cities, ...
+│   └── authentication/  # ورود، ثبت‌نام و بازیابی رمز عبور
+├── context/             # Contextهای سراسری برنامه
+├── hooks/               # هوک‌های داده و منطق قابل استفاده مجدد
+├── services/            # ارتباط با Supabase و لایه API
+├── ui/                  # کامپوننت‌های رابط کاربری مشترک
+├── assets/              # تصاویر، فونت‌ها و داده‌های ثابت
+└── utils/               # توابع کمکی و ابزارهای مستقل
+```
 
-## React Compiler
+## مرزبندی مسئولیت‌ها
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **pages:** اتصال مسیرهای برنامه به صفحه‌های قابل نمایش.
+- **layouts:** ساختار مشترک و پوسته هر بخش، مانند پنل مدیریت.
+- **features:** اجزای مختص یک قابلیت یا دامنه؛ منطق هر بخش تا حد امکان کنار همان بخش نگه داشته می‌شود.
+- **services:** ارتباط با سرویس‌های بیرونی و دیتابیس؛ کامپوننت‌ها مستقیماً مسئول ارتباط دیتابیس نیستند.
+- **hooks:** منطق React قابل استفاده مجدد و مدیریت داده.
+- **ui:** اجزای عمومی رابط کاربری که وابسته به یک صفحه خاص نیستند.
+- **utils:** توابع مستقل و بدون وابستگی به چرخه عمر React.
 
-## Expanding the ESLint configuration
+## دستورات
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+```

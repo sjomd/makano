@@ -24,7 +24,18 @@ function AdminModal({ children }) {
 
 function Open({ children, opens: opensWindowName }) {
   const { open } = useContext(ModalContext);
-  return cloneElement(children, { onClick: () => open(opensWindowName) });
+
+  const handleClick = (event) => {
+    // ابتدا callback اصلی دکمه اجرا می‌شود
+    children.props.onClick?.(event);
+
+    // سپس مودال باز می‌شود
+    open(opensWindowName);
+  };
+
+  return cloneElement(children, {
+    onClick: handleClick,
+  });
 }
 
 function Window({ children, name, title, proFilter = false }) {
