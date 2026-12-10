@@ -151,7 +151,7 @@ export default function AdminTicketsPage() {
         <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineSupport className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">یک درخواست را انتخاب کنید</p><p className="mt-1 text-xs text-muted">گفتگو و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>
-          ) : isDetailLoading || !ticket ? (
+          ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات درخواست ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
             <div className="flex flex-1 items-center justify-center"><NeonSpinner /></div>
           ) : (
             <>
