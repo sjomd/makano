@@ -10,7 +10,6 @@ import {
   HiOutlineCreditCard,
   HiOutlineTicket,
   HiOutlineSupport,
-  HiOutlineMail,
   HiOutlineChatAlt2,
   HiOutlineUsers,
   HiOutlineShieldCheck,
@@ -60,17 +59,7 @@ export const ADMIN_NAV_GROUPS = [
   {
     title: "پشتیبانی و تعامل",
     items: [
-      {
-        to: "/admin/tickets",
-        label: "تیکت‌ها",
-        icon: HiOutlineSupport,
-        badge: "۲",
-      },
-      {
-        to: "/admin/contact-messages",
-        label: "پیام‌های تماس با ما",
-        icon: HiOutlineMail,
-      },
+      { to: "/admin/tickets", label: "صندوق پشتیبانی", icon: HiOutlineSupport },
       { to: "/admin/reviews", label: "نظرات", icon: HiOutlineChatAlt2 },
     ],
   },
@@ -95,8 +84,7 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/finance": "مدیریت مالی",
   "/admin/transactions": "تراکنش‌ها",
   "/admin/coupons": "کدهای تخفیف",
-  "/admin/tickets": "تیکت‌های پشتیبانی",
-
+  "/admin/tickets": "صندوق پشتیبانی",
   "/admin/reviews": "مدیریت نظرات",
   "/admin/users": "مدیریت کاربران",
   "/admin/admins": "مدیریت مدیران",

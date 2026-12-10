@@ -44,7 +44,9 @@ import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
 import AdminTransactionsPage from "./features/admin/transactions/AdminTransactionsPage";
 import AdminUsersPage from "./features/admin/users/AdminUsersPage";
 import AdminAdminsPage from "./features/admin/admins/AdminAdminsPage";
-import MyTransactionsPage from "./ui/payment/MyTransactionsPage";\nimport AdminTicketsPage from "./features/admin/tickets/AdminTicketsPage";\nimport CustomerSupportTicketsPage from "./ui/support/CustomerSupportTicketsPage";
+import MyTransactionsPage from "./ui/payment/MyTransactionsPage";
+import AdminTicketsPage from "./features/admin/tickets/AdminTicketsPage";
+import CustomerSupportTicketsPage from "./ui/support/CustomerSupportTicketsPage";
 
 function App() {
   const { user, isLoading } = useAuth();
@@ -76,7 +78,7 @@ function App() {
                     <Route path="trips/:bookingId" element={<UserBookingDetailsPage user={user} />} />
                     <Route path="favorites" element={<MyFavoritesPage />} />
                     <Route path="transactions" element={<MyTransactionsPage />} />
-                    <Route path="tickets" element={<p>تیکت ها</p>} />
+                    <Route path="tickets" element={<CustomerSupportTicketsPage />} />
                   </Route>
                 </Route>
               </Route>
@@ -96,7 +98,9 @@ function App() {
                 <Route path="reviews" element={<AdminReviewsPage />} />
                 <Route path="transactions" element={<AdminTransactionsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
-                <Route path="admins" element={<AdminAdminsPage />} />\n                <Route path="tickets" element={<AdminTicketsPage />} />\n                <Route path="contact-messages" element={<Navigate to="/admin/tickets" replace />} />
+                <Route path="admins" element={<AdminAdminsPage />} />
+                <Route path="tickets" element={<AdminTicketsPage />} />
+                <Route path="contact-messages" element={<Navigate to="/admin/tickets" replace />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
               <Route path="payment/:bookingId" element={<PaymentPage />} />
