@@ -1,99 +1,48 @@
-import {
-  HiCheck,
-  HiOutlineArrowLeft,
-  HiOutlineClock,
-  HiOutlineTrash,
-} from "react-icons/hi";
-import { PRIORITY_MAP, ROLE_BADGE_MAP } from "./tasksData";
+import { HiOutlineClock, HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
+import { PRIORITY_MAP, ROLE_BADGE_MAP, TASK_STATUS_MAP, formatTaskDate } from "./tasksData";
 
-export default function TaskItem({ task, membersMap, onToggleDone, onDelete }) {
-  const { id, title, assigneeId, creatorId, priority, due, done } = task;
-  const assignee = membersMap[assigneeId];
-  const creator = membersMap[creatorId];
-  const prio = PRIORITY_MAP[priority] || PRIORITY_MAP.medium;
-  const assigneeRole = ROLE_BADGE_MAP[assignee?.role];
-  const creatorRole = ROLE_BADGE_MAP[creator?.role];
+const STAFF_STATUSES = ["todo", "in_progress", "done"];
+
+export default function TaskItem({ task, canManage, onStatusChange, onEdit, onDelete, isUpdating }) {
+  const priority = PRIORITY_MAP[task.priority] ?? PRIORITY_MAP.medium;
+  const status = TASK_STATUS_MAP[task.status] ?? TASK_STATUS_MAP.todo;
+  const assignee = task.assignee;
+  const creator = task.creator;
+  const role = ROLE_BADGE_MAP[assignee?.role];
 
   return (
-    <div
-      className={`bg-card border rounded-2xl p-3.5 sm:px-4 sm:py-3.5 shadow-md flex items-start sm:items-center justify-between gap-3 transition-all ${
-        done
-          ? "border-border/40 opacity-65"
-          : "border-border hover:border-primary/40"
-      }`}
-    >
-      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => onToggleDone(id)}
-          aria-label="تغییر وضعیت انجام تسک"
-          className={`mt-0.5 sm:mt-0 w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-            done
-              ? "bg-emerald-500 border-emerald-500 text-white"
-              : "border-border bg-base hover:border-primary"
-          }`}
-        >
-          {done && <HiCheck className="text-xs" />}
-        </button>
-
-        <div className="min-w-0 flex-1 space-y-1.5">
+    <article className={`rounded-2xl border bg-card p-3.5 shadow-sm transition-colors sm:px-4 ${task.status === "done" ? "border-border/50 opacity-80" : "border-border hover:border-primary/30"}`}>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`text-xs sm:text-sm font-PeydaBold ${done ? "line-through text-muted" : "text-main"}`}
-            >
-              {title}
-            </span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-PeydaBold border ${prio.cls}`}
-            >
-              {prio.label}
-            </span>
+            <h3 className={`text-sm font-PeydaBold ${task.status === "done" ? "text-muted line-through" : "text-main"}`}>{task.title}</h3>
+            <span className={`rounded-full border px-2 py-0.5 text-[10px] ${priority.cls}`}>{priority.label}</span>
+            <span className={`rounded-full border px-2 py-0.5 text-[10px] ${status.cls}`}>{status.label}</span>
           </div>
-
-          {/* مسیر تسک: از فرستنده به مسئول انجام */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
-            <span>
-              از{" "}
-              <strong className="text-main font-PeydaMedium">
-                {creator?.name}
-              </strong>
-              {creatorRole && (
-                <span className="text-[10px] opacity-80">
-                  {" "}
-                  ({creatorRole.label})
-                </span>
-              )}
-            </span>
-            <HiOutlineArrowLeft className="text-primary text-xs shrink-0" />
-            <span>
-              برای{" "}
-              <strong className="text-main font-PeydaMedium">
-                {assignee?.name}
-              </strong>
-              {assigneeRole && (
-                <span
-                  className={`mr-1 px-1.5 py-0.2 rounded-md text-[10px] border ${assigneeRole.cls}`}
-                >
-                  {assigneeRole.label}
-                </span>
-              )}
-            </span>
-            <span className="inline-flex items-center gap-x-1 font-mono text-[10px] mr-auto sm:mr-2">
-              <HiOutlineClock className="text-primary text-xs" />
-              {due}
-            </span>
+          {task.description && <p className="whitespace-pre-wrap text-xs leading-6 text-muted">{task.description}</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+            <span>مسئول: <strong className="text-main">{assignee?.full_name || "کاربر بدون نام"}</strong>{role && <span className={`mr-1 rounded-md border px-1.5 py-0.5 ${role.cls}`}>{role.label}</span>}</span>
+            {canManage && creator && <span>ثبت‌کننده: <strong className="text-main">{creator.full_name || "بدون نام"}</strong></span>}
+            <span className="inline-flex items-center gap-1"><HiOutlineClock className="text-primary" />{formatTaskDate(task.due_at)}</span>
           </div>
         </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <select
+            aria-label="تغییر وضعیت تسک"
+            disabled={isUpdating || task.status === "cancelled"}
+            value={task.status}
+            onChange={(event) => onStatusChange(task.id, event.target.value)}
+            className="max-w-[118px] rounded-lg border border-border bg-base px-2 py-2 text-[10px] text-main disabled:opacity-50"
+          >
+            {STAFF_STATUSES.map((value) => <option key={value} value={value}>{TASK_STATUS_MAP[value].label}</option>)}
+            {canManage && <option value="cancelled">{TASK_STATUS_MAP.cancelled.label}</option>}
+          </select>
+          {canManage && <>
+            <button type="button" onClick={() => onEdit(task)} title="ویرایش تسک" className="rounded-lg p-2 text-muted transition-colors hover:bg-primary/10 hover:text-primary"><HiOutlinePencil /></button>
+            <button type="button" onClick={() => onDelete(task)} title="حذف تسک" className="rounded-lg p-2 text-muted transition-colors hover:bg-rose-500/10 hover:text-rose-400"><HiOutlineTrash /></button>
+          </>}
+        </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => onDelete(id)}
-        title="حذف تسک"
-        className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white transition-all cursor-pointer shrink-0"
-      >
-        <HiOutlineTrash className="text-sm" />
-      </button>
-    </div>
+    </article>
   );
 }
