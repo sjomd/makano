@@ -2,15 +2,12 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
 import Home from "./pages/public/Home";
 import Favorites from "./pages/public/Favorites";
-
 import Tickets from "./pages/public/Tickets";
-
 import { DarkModeProvider } from "./context/DarkModecontext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import Stays from "./pages/public/Stays";
 import Stay from "./pages/public/Stay";
-
 import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
 import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
@@ -46,6 +43,7 @@ import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
 import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
 import AdminTransactionsPage from "./features/admin/transactions/AdminTransactionsPage";
 import AdminUsersPage from "./features/admin/users/AdminUsersPage";
+import AdminAdminsPage from "./features/admin/admins/AdminAdminsPage";
 import MyTransactionsPage from "./ui/payment/MyTransactionsPage";
 
 function App() {
@@ -56,10 +54,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <ReactQueryDevtools initialIsOpen={false} />
         <BrowserRouter>
-          <ErrorBoundary
-            FallbackComponent={ErrorFallback}
-            onReset={() => window.location.replace("/")}
-          >
+          <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.replace("/")}>
             <Routes>
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate replace to="home" />} />
@@ -74,22 +69,12 @@ function App() {
                 <Route path="policy" element={<TermsPage />} />
                 <Route path="privacy" element={<PrivacyPolicyPage />} />
                 <Route element={<ProtectedRoute />}>
-                  <Route
-                    path="/profile"
-                    element={<ProfileLayout user={user} />}
-                  >
+                  <Route path="/profile" element={<ProfileLayout user={user} />}>
                     <Route index element={<Navigate to="trips" replace />} />
-                    <Route
-                      path="account"
-                      element={<MyAccountPage user={user} />}
-                    />
+                    <Route path="account" element={<MyAccountPage user={user} />} />
                     <Route path="trips" element={<MyTripsPage user={user} />} />
-                    <Route
-                      path="trips/:bookingId"
-                      element={<UserBookingDetailsPage user={user} />}
-                    />
+                    <Route path="trips/:bookingId" element={<UserBookingDetailsPage user={user} />} />
                     <Route path="favorites" element={<MyFavoritesPage />} />
-
                     <Route path="transactions" element={<MyTransactionsPage />} />
                     <Route path="tickets" element={<p>تیکت ها</p>} />
                   </Route>
@@ -97,16 +82,12 @@ function App() {
               </Route>
               <Route path="reset-password" element={<ResetPassword />} />
               <Route path="login" element={<AuthPage />} />
-              <Route path="*" element={<NotFoundPage />} />
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminOverviewPage />} />
                 <Route path="stays" element={<AdminStaysPage />} />
                 <Route path="stays/new" element={<AdminStayDetailPage />} />
                 <Route path="stays/:stayId" element={<AdminStayDetailPage />} />
-                <Route
-                  path="booking-requests"
-                  element={<AdminBookingRequestsPage />}
-                />
+                <Route path="booking-requests" element={<AdminBookingRequestsPage />} />
                 <Route path="bookings" element={<AdminBookingsPage />} />
                 <Route path="bookings/:bookingId" element={<AdminBookingDetailsPage />} />
                 <Route path="tasks" element={<AdminTasksPage />} />
@@ -115,29 +96,14 @@ function App() {
                 <Route path="reviews" element={<AdminReviewsPage />} />
                 <Route path="transactions" element={<AdminTransactionsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
+                <Route path="admins" element={<AdminAdminsPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
               <Route path="payment/:bookingId" element={<PaymentPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </ErrorBoundary>
-
-          <Toaster
-            position="top-center"
-            containerStyle={{ margin: "8px" }}
-            toastOptions={{
-              success: {
-                duration: 3000,
-              },
-              error: { duration: 5000 },
-              style: {
-                fontSize: "16px",
-                maxWidth: "500px",
-                padding: "16px 24px",
-                backgroundColor: "var(--color-grey-0)",
-                color: "var(--color-grey-700)",
-              },
-            }}
-          />
+          <Toaster position="top-center" containerStyle={{ margin: "8px" }} toastOptions={{ success: { duration: 3000 }, error: { duration: 5000 }, style: { fontSize: "16px", maxWidth: "500px", padding: "16px 24px", backgroundColor: "var(--color-grey-0)", color: "var(--color-grey-700)" } }} />
         </BrowserRouter>
       </QueryClientProvider>
     </DarkModeProvider>

@@ -3,28 +3,22 @@ import { supabase } from "../services/supabase";
 import { queryClient } from "../services/queryClient";
 
 const AuthContext = createContext(null);
-
-// Only user-owned queries are removed. Public stay/city/settings caches stay intact.
-const PRIVATE_QUERY_GROUPS = new Set([
-  "profile",
-  "bookings",
-  "favorites",
-  "favoriteStays",
-]);
+const PRIVATE_QUERY_GROUPS = new Set(["profile", "bookings", "favorites", "favoriteStays"]);
 
 function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [profile, setProfile] = useState(null);
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
   const previousUserId = useRef(undefined);
 
   useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      setIsLoading(false);
+      setProfile(null);
+      setIsProfileLoading(Boolean(newSession?.user?.id));
+      setIsAuthLoading(false);
     });
-
     return () => subscription.unsubscribe();
   }, []);
 
@@ -32,29 +26,52 @@ function AuthProvider({ children }) {
   const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (isLoading) return;
+    let isCurrent = true;
+    if (!userId) {
+      setProfile(null);
+      setIsProfileLoading(false);
+      return () => { isCurrent = false; };
+    }
 
-    // The first resolved session is hydration, not an account switch.
+    setIsProfileLoading(true);
+    supabase.from("profiles")
+      .select("id, role, is_active, can_manage_users, can_manage_roles")
+      .eq("id", userId)
+      .single()
+      .then(async ({ data, error }) => {
+        if (!isCurrent) return;
+        if (error || !data || !data.is_active) {
+          setProfile(null);
+          await supabase.auth.signOut();
+          return;
+        }
+        setProfile(data);
+      })
+      .finally(() => {
+        if (isCurrent) setIsProfileLoading(false);
+      });
+
+    return () => { isCurrent = false; };
+  }, [userId]);
+
+  useEffect(() => {
+    if (isAuthLoading || isProfileLoading) return;
     if (previousUserId.current === undefined) {
       previousUserId.current = userId;
       return;
     }
-
     const oldUserId = previousUserId.current;
     if (oldUserId && oldUserId !== userId) {
       queryClient.removeQueries({
-        predicate: (query) =>
-          PRIVATE_QUERY_GROUPS.has(query.queryKey[0]) &&
-          query.queryKey[1] === oldUserId,
+        predicate: (query) => PRIVATE_QUERY_GROUPS.has(query.queryKey[0]) && query.queryKey[1] === oldUserId,
       });
     }
-
     previousUserId.current = userId;
-  }, [isLoading, userId]);
+  }, [isAuthLoading, isProfileLoading, userId]);
 
   const value = useMemo(
-    () => ({ user, session, isLoading }),
-    [user, session, isLoading],
+    () => ({ user, session, profile, isLoading: isAuthLoading || isProfileLoading }),
+    [user, session, profile, isAuthLoading, isProfileLoading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
