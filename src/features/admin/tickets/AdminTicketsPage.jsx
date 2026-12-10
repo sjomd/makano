@@ -49,10 +49,10 @@ export default function AdminTicketsPage() {
 
   useEffect(() => {
     if (!selectedId && filtered[0]) setSelectedId(filtered[0].id);
-    if (selectedId && !tickets.some((ticket) => ticket.id === selectedId)) setSelectedId(filtered[0]?.id ?? null);
+    if (selectedId && !filtered.some((ticket) => ticket.id === selectedId)) setSelectedId(filtered[0]?.id ?? null);
   }, [filtered, tickets, selectedId]);
 
-  const { data: detail, isLoading: isDetailLoading } = useQuery({
+  const { data: detail, isLoading: isDetailLoading, isError: isDetailError, error: detailError } = useQuery({
     queryKey: ["supportTicketDetail", selectedId],
     queryFn: () => getSupportTicketDetail(selectedId),
     enabled: Boolean(canAccess && selectedId),

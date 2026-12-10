@@ -26,7 +26,7 @@ export default function CustomerSupportTicketsPage() {
     if (!selectedId && tickets[0]) setSelectedId(tickets[0].id);
     if (selectedId && !tickets.some((ticket) => ticket.id === selectedId)) setSelectedId(tickets[0]?.id ?? null);
   }, [tickets, selectedId]);
-  const { data: detail, isLoading: isDetailLoading } = useQuery({
+  const { data: detail, isLoading: isDetailLoading, isError: isDetailError, error: detailError } = useQuery({
     queryKey: ["supportTicketDetail", selectedId],
     queryFn: () => getSupportTicketDetail(selectedId),
     enabled: Boolean(selectedId && user?.id),
