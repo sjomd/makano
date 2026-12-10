@@ -21,7 +21,10 @@ create index if not exists tasks_due_at_idx on public.tasks(due_at);
 
 alter table public.tasks enable row level security;
 
-create or replace function public.is_active_task_staff(p_user_id uuid)
+drop policy if exists "Active staff can view permitted tasks" on public.tasks;
+drop function if exists public.is_active_task_staff(uuid);
+
+create function public.is_active_task_staff(p_user_id uuid)
 returns boolean
 language sql stable security definer
 set search_path = ''
