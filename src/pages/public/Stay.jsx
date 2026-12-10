@@ -22,7 +22,11 @@ function Stay() {
   const images = stay?.stay_images;
   const { relatedStays, isLoading: isLoading2 } = useRelatedStays(stay);
   if (isLoading || isLoading2) return <NeonSpinner />;
-  const relateStaysFilterUrl = `city-ilike=${stay.cities.slug}&property_type-in=${stay.property_types.slug}`;
+  const relatedFilters = [
+    stay?.cities?.slug ? `city-ilike=${stay.cities.slug}` : null,
+    stay?.property_types?.slug ? `property_type-in=${stay.property_types.slug}` : null,
+  ].filter(Boolean).join("&");
+  const relateStaysFilterUrl = relatedFilters ? `/stays?${relatedFilters}` : "/stays";
 
   return (
     <div className="container w-full">
@@ -52,9 +56,9 @@ function Stay() {
         </div>
       </div>
       <CardSection
-        title="اقامتگاه های متشابه"
-        subtitle="اقامتگاه هایی که ممکنه به انتخاب مدنظرتون نزدیک باشه"
-        to={`/stays?${relateStaysFilterUrl}`}
+        title="اقامتگاه‌های مشابه"
+        subtitle="گزینه‌هایی نزدیک به انتخاب شما از نظر موقعیت و ویژگی‌ها"
+        to={relateStaysFilterUrl}
         data={relatedStays}
         cardComponent={StayCard}
       />

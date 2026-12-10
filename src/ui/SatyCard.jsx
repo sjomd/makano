@@ -34,7 +34,7 @@ function StayCard({
       <div className="relative w-full aspect-4/3 overflow-hidden bg-base">
         <img
           src={cover_image}
-          alt={name}
+          alt={title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {/* دکمه لایک */}

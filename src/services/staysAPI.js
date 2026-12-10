@@ -350,18 +350,63 @@ export async function saveStayMedia({
 }
 
 export async function getRelatedStays(currentStay) {
+  if (!currentStay?.id) return [];
+
+  const conditions = [];
+  if (currentStay.city_id) conditions.push(`city_id.eq.${currentStay.city_id}`);
+  if (currentStay.property_type_id) {
+    conditions.push(`property_type_id.eq.${currentStay.property_type_id}`);
+  }
+  if (currentStay.region_type_id) {
+    conditions.push(`region_type_id.eq.${currentStay.region_type_id}`);
+  }
+
+  if (!conditions.length) return [];
+
   const { data, error } = await supabase
     .from("stays")
-    .select(
-      "*, cities(id, name, slug), property_types(id, name, slug), region_types(id, name, slug), " +
-      "property_amenity(amenities(id, name, slug)), property_rule(rules(id, name, slug))",
-    )
-    .eq("property_type_id", currentStay.property_type_id)
-    .eq("city_id", currentStay.city_id)
+    .select(STAY_SELECT)
     .eq("is_active", true)
     .neq("id", currentStay.id)
-    .limit(6);
+    .or(conditions.join(","))
+    .limit(30);
 
   if (error) throw new Error("اقامتگاه‌های مشابه بارگذاری نشدند: " + error.message);
-  return data;
+
+  const currentPrice = Number(currentStay.price_per_night) || 0;
+  const currentCapacity = Number(currentStay.capacity) || 0;
+
+  return (data ?? [])
+    .map((stay) => {
+      let score = 0;
+
+      if (currentStay.city_id && stay.city_id === currentStay.city_id) score += 5;
+      if (
+        currentStay.property_type_id &&
+        stay.property_type_id === currentStay.property_type_id
+      ) score += 4;
+      if (
+        currentStay.region_type_id &&
+        stay.region_type_id === currentStay.region_type_id
+      ) score += 2;
+
+      const price = Number(stay.price_per_night) || 0;
+      if (currentPrice && price && Math.abs(price - currentPrice) / currentPrice <= 0.3) {
+        score += 1;
+      }
+
+      const capacity = Number(stay.capacity) || 0;
+      if (currentCapacity && capacity && Math.abs(capacity - currentCapacity) <= 2) {
+        score += 1;
+      }
+
+      return { ...sortStayImages(stay), similarityScore: score };
+    })
+    .sort((a, b) => {
+      if (b.similarityScore !== a.similarityScore) {
+        return b.similarityScore - a.similarityScore;
+      }
+      return new Date(b.created_at) - new Date(a.created_at);
+    })
+    .slice(0, 8);
 }
