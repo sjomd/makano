@@ -20,6 +20,8 @@ export function useAdminStayReviews(enabled = true) {
       queryClient.invalidateQueries({ queryKey: ["stayReviews"] }),
       queryClient.invalidateQueries({ queryKey: ["stay"] }),
       queryClient.invalidateQueries({ queryKey: ["stays"] }),
+      queryClient.invalidateQueries({ queryKey: ["adminStays"] }),
+      queryClient.invalidateQueries({ queryKey: ["specialStay"] }),
     ]);
   };
 
