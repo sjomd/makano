@@ -43,6 +43,7 @@ import AdminCitiesPage from "./features/admin/cities/AdminCitiesPage";
 import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
 import PaymentPage from "./pages/public/PaymentPage";
 import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
+import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
 
 function App() {
   const { user, isLoading } = useAuth();
@@ -108,6 +109,7 @@ function App() {
                 <Route path="tasks" element={<AdminTasksPage />} />
                 <Route path="cities" element={<AdminCitiesPage />} />
                 <Route path="articles" element={<AdminArticlesPage />} />
+                <Route path="reviews" element={<AdminReviewsPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
               <Route path="payment/:bookingId" element={<PaymentPage />} />
