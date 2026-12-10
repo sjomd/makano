@@ -35,7 +35,7 @@ export default function TaskItem({ task, canManage, onStatusChange, onEdit, onDe
             className="max-w-[118px] rounded-lg border border-border bg-base px-2 py-2 text-[10px] text-main disabled:opacity-50"
           >
             {STAFF_STATUSES.map((value) => <option key={value} value={value}>{TASK_STATUS_MAP[value].label}</option>)}
-            {canManage && <option value="cancelled">{TASK_STATUS_MAP.cancelled.label}</option>}
+            {(canManage || task.status === "cancelled") && <option value="cancelled">{TASK_STATUS_MAP.cancelled.label}</option>}
           </select>
           {canManage && <>
             <button type="button" onClick={() => onEdit(task)} title="ویرایش تسک" className="rounded-lg p-2 text-muted transition-colors hover:bg-primary/10 hover:text-primary"><HiOutlinePencil /></button>
