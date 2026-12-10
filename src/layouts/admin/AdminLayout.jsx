@@ -12,11 +12,11 @@ export default function AdminLayout() {
 
   if (isLoading) return <NeonSpinner />;
   if (!user) return <Navigate to="/login" replace />;
-  if (!profile || !["owner", "admin", "developer", "blogger"].includes(profile.role)) return <Navigate to="/home" replace />;
+  if (!profile || !["owner", "admin", "developer", "blogger", "support"].includes(profile.role)) return <Navigate to="/home" replace />;
 
   return (
     <div className="min-h-screen bg-base text-main flex" dir="rtl">
-      <AdminSidebar isCollapsed={isCollapsed} isMobileOpen={isMobileOpen} onCloseMobile={() => setIsMobileOpen(false)} />
+      <AdminSidebar profile={profile} isCollapsed={isCollapsed} isMobileOpen={isMobileOpen} onCloseMobile={() => setIsMobileOpen(false)} />
       <div className="flex-1 flex flex-col min-w-0 relative">
         <div className="fixed top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <AdminTopbar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed((prev) => !prev)} onOpenMobile={() => setIsMobileOpen(true)} />

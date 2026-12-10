@@ -1,5 +1,5 @@
-function Tickets() {
-  return <div></div>;
-}
+import { Navigate } from "react-router";
 
-export default Tickets;
+export default function Tickets() {
+  return <Navigate to="/profile/tickets" replace />;
+}

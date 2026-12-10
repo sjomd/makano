@@ -96,7 +96,7 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/transactions": "تراکنش‌ها",
   "/admin/coupons": "کدهای تخفیف",
   "/admin/tickets": "تیکت‌های پشتیبانی",
-  "/admin/contact-messages": "پیام‌های تماس با ما",
+
   "/admin/reviews": "مدیریت نظرات",
   "/admin/users": "مدیریت کاربران",
   "/admin/admins": "مدیریت مدیران",
