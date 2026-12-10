@@ -18,7 +18,7 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
       <aside className={`fixed lg:sticky top-0 right-0 z-50 h-screen bg-card border-l border-border flex flex-col justify-between transition-all duration-300 ${isCollapsed ? "lg:w-20" : "lg:w-64"} ${isMobileOpen ? "translate-x-0 w-64" : "translate-x-full lg:translate-x-0"}`}>
         <div className="p-4 space-y-6 overflow-y-auto">
           <div className={`flex items-center ${isCollapsed ? "lg:justify-center" : "justify-between"} px-1`}>
-            <Link to="/admin" className="flex items-center gap-x-2.5">
+            <Link to={profile?.role === "support" ? "/admin/tickets" : "/admin"} className="flex items-center gap-x-2.5">
               <span className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/40 text-primary font-PeydaBlack text-lg flex items-center justify-center shrink-0">م</span>
               {!isCollapsed && <div><span className="text-sm font-PeydaBlack text-main block leading-none">پنل مکانو</span><span className="text-[10px] text-primary font-PeydaMedium">مدیریت مرکزی</span></div>}
             </Link>

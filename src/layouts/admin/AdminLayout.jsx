@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 import useAuth from "@/hooks/auth/useAuth";
@@ -8,11 +8,11 @@ import NeonSpinner from "@/ui/NeonSpinner";
 export default function AdminLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const { user, profile, isLoading } = useAuth();
+  const { user, profile, isLoading } = useAuth();\n  const location = useLocation();
 
   if (isLoading) return <NeonSpinner />;
   if (!user) return <Navigate to="/login" replace />;
-  if (!profile || !["owner", "admin", "developer", "blogger", "support"].includes(profile.role)) return <Navigate to="/home" replace />;
+  if (!profile || !["owner", "admin", "developer", "blogger", "support"].includes(profile.role)) return <Navigate to="/home" replace />;\n  if (profile.role === "support" && location.pathname !== "/admin/tickets") return <Navigate to="/admin/tickets" replace />;
 
   return (
     <div className="min-h-screen bg-base text-main flex" dir="rtl">
