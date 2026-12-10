@@ -22,7 +22,7 @@ const ROLE_OPTIONS = ["customer", "developer", "blogger", "support", "demo"];
 export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const isOwner = profile?.role === "owner";
   const canManageUsers = isOwner || profile?.can_manage_users;
   const canManageRoles = isOwner || profile?.can_manage_roles;
@@ -97,7 +97,7 @@ export default function AdminUsersPage() {
                     <div className="flex items-center gap-2">
                       <Link to={`/admin/transactions?userId=${encodeURIComponent(item.id)}`} className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2 text-[10px] text-primary"><HiOutlineCreditCard /> تراکنش‌ها</Link>
                       {canManageRoles && <select aria-label={`تغییر نقش ${item.email}`} value={item.role} disabled={roleMutation.isPending} onChange={(e) => roleMutation.mutate({ userId: item.id, role: e.target.value })} className="rounded-lg border border-border bg-base px-2 py-2 text-[10px] text-main">
-                        {ROLE_OPTIONS.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
+                        {(isOwner ? ["customer", "admin", "developer", "blogger", "support", "demo"] : ROLE_OPTIONS).map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
                       </select>}
                       {canManageUsers && <button type="button" disabled={activeMutation.isPending} onClick={() => activeMutation.mutate({ userId: item.id, isActive: !item.is_active })} className={`rounded-lg px-2.5 py-2 text-[10px] ${item.is_active ? "bg-rose-500/10 text-rose-500" : "bg-emerald-500/10 text-emerald-600"}`}>{item.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>}
                     </div>
