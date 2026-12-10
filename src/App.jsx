@@ -44,6 +44,9 @@ import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
 import PaymentPage from "./pages/public/PaymentPage";
 import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
 import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
+import AdminTransactionsPage from "./features/admin/transactions/AdminTransactionsPage";
+import AdminUsersPage from "./features/admin/users/AdminUsersPage";
+import MyTransactionsPage from "./ui/payment/MyTransactionsPage";
 
 function App() {
   const { user, isLoading } = useAuth();
@@ -87,7 +90,7 @@ function App() {
                     />
                     <Route path="favorites" element={<MyFavoritesPage />} />
 
-                    <Route path="transactions" element={<p>تراکنش ها</p>} />
+                    <Route path="transactions" element={<MyTransactionsPage />} />
                     <Route path="tickets" element={<p>تیکت ها</p>} />
                   </Route>
                 </Route>
@@ -110,6 +113,8 @@ function App() {
                 <Route path="cities" element={<AdminCitiesPage />} />
                 <Route path="articles" element={<AdminArticlesPage />} />
                 <Route path="reviews" element={<AdminReviewsPage />} />
+                <Route path="transactions" element={<AdminTransactionsPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
               <Route path="payment/:bookingId" element={<PaymentPage />} />
