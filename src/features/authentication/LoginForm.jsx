@@ -101,10 +101,11 @@ export default function LoginForm({ onSwitchToSignup, onForgetPassword }) {
           />
 
           <input
+            dir="ltr"
             type={showPass ? "text" : "password"}
             placeholder="••••••••"
             {...register("password", AUTH_RULES.loginPassword)}
-            className={`${inputClass(errors.password)} pl-10`}
+            className={`${inputClass(errors.password)} pl-10 text-left`}
           />
 
           <button
