@@ -8,12 +8,12 @@ import {
   updateAdminTaskStatus,
 } from "@/features/admin/tasks/tasksAPI";
 
-export function useAdminTasks(userId, canManage) {
+export function useAdminTasks(userId, canManage, isTaskStaff) {
   const queryClient = useQueryClient();
   const tasksQuery = useQuery({
     queryKey: ["adminTasks", userId],
     queryFn: getAdminTasks,
-    enabled: Boolean(userId),
+    enabled: Boolean(userId && isTaskStaff),
   });
   const teamQuery = useQuery({
     queryKey: ["taskTeamMembers", userId],

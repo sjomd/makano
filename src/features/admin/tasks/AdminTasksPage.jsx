@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
 import useUserProfile from "@/features/authentication/useUserProfile";
@@ -14,8 +13,7 @@ export default function AdminTasksPage() {
   const { profile, isLoading: isProfileLoading, isError: isProfileError, error: profileError } = useUserProfile(user?.id);
   const canManage = profile?.is_active && ["owner", "admin"].includes(profile?.role);
   const isTaskStaff = profile?.is_active && ["owner", "admin", "developer", "blogger"].includes(profile?.role);
-  const { tasks, members, isLoading, isError, error, createTask, updateTask, updateStatus, deleteTask, isMutating } = useAdminTasks(user?.id, Boolean(canManage));
-  const queryClient = useQueryClient();
+  const { tasks, members, isLoading, isError, error, createTask, updateTask, updateStatus, deleteTask, isMutating } = useAdminTasks(user?.id, Boolean(canManage), Boolean(isTaskStaff));
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
