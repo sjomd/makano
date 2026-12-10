@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+<<<<<<< HEAD
 import { HiCheck, HiArrowLeft, HiOutlineExclamationCircle } from "react-icons/hi";
 import { AUTH_RULES } from "@/authentication/authValidation";
+=======
+import { HiCheck, HiArrowLeft } from "react-icons/hi";
+import { AUTH_RULES } from "@/features/authentication/authValidation";
+>>>>>>> fa65613 (fix: correct local imports and vite configuration)
 
 export default function ContactForm({ onSubmitMessage }) {
   const [success, setSuccess] = useState(false);

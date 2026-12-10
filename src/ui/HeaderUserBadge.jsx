@@ -2,7 +2,7 @@ import { useState } from "react";
 import { HiChevronDown } from "react-icons/hi";
 import UserDropdownMenu from "./UserDropdownMenu";
 import useAuth from "@/hooks/auth/useAuth";
-import useUserProfile from "@/authentication/useUserProfile";
+import useUserProfile from "@/features/authentication/useUserProfile";
 import NeonSpinner from "./NeonSpinner";
 
 export default function HeaderUserBadge() {

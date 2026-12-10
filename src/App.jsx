@@ -87,11 +87,14 @@ function App() {
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminOverviewPage />} />
                 <Route path="stays" element={<AdminStaysPage />} />
-                <Route path="stays/new" element={<AdminStayDetailPage />} />
+                {/* <Route path="stays/new" element={<AdminStayDetailPage />} /> */}
                 <Route path="stays/:stayId" element={<AdminStayDetailPage />} />
                 <Route path="booking-requests" element={<AdminBookingRequestsPage />} />
                 <Route path="bookings" element={<AdminBookingsPage />} />
-                <Route path="bookings/:bookingId" element={<AdminBookingDetailsPage />} />
+                <Route
+                  path="bookings/:bookingId"
+                  element={<AdminBookingDetailsPage />}
+                />
                 <Route path="tasks" element={<AdminTasksPage />} />
                 <Route path="cities" element={<AdminCitiesPage />} />
                 <Route path="articles" element={<AdminArticlesPage />} />
