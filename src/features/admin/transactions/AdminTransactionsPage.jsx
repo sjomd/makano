@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { HiOutlineSearch, HiOutlineCreditCard, HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from "react-icons/hi";
+import { HiOutlineSearch, HiOutlineCreditCard, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi";
 import { getAdminTransactions } from "@/services/transactionsApi";
 import { formatToman } from "@/utils/helpers";
 import NeonSpinner from "@/ui/NeonSpinner";

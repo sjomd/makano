@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { HiOutlineCreditCard, HiOutlineReceiptTax } from "react-icons/hi";
+import { HiOutlineReceiptTax } from "react-icons/hi";
 import { formatToman } from "@/utils/helpers";
+import useAuth from "@/hooks/auth/useAuth";
 import { getMyTransactions } from "@/services/transactionsApi";
 import NeonSpinner from "@/ui/NeonSpinner";
 import { TRANSACTION_STATUS, formatTransactionDate } from "./transactionUtils";
@@ -11,9 +12,11 @@ function TransactionStatus({ status }) {
 }
 
 export default function MyTransactionsPage() {
+  const { user } = useAuth();
   const { data: transactions = [], isLoading, isError, error } = useQuery({
-    queryKey: ["myTransactions"],
+    queryKey: ["myTransactions", user?.id],
     queryFn: getMyTransactions,
+    enabled: Boolean(user?.id),
   });
 
   if (isLoading) return <NeonSpinner />;
