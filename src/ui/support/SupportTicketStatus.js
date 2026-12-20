@@ -16,7 +16,15 @@ export const TICKET_PRIORITIES = {
 
 export function formatTicketDate(value, withTime = true) {
   if (!value) return "—";
-  return new Date(value).toLocaleString("fa-IR", withTime
-    ? { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-    : { year: "numeric", month: "long", day: "numeric" });
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: withTime ? "short" : "long",
+    day: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+  }).format(date);
 }
