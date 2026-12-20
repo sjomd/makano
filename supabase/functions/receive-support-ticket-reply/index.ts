@@ -100,6 +100,44 @@ function htmlToText(html: string) {
     .trim();
 }
 
+function cleanQuotedReply(value: string) {
+  let message = value
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u0000/g, "")
+    .replace(/\u00a0/g, " ");
+
+  // Cut off quoted history introduced by common email clients.
+  const quoteMarkers = [
+    /^On .{1,240}wrote:\s*$/im,
+    /^در تاریخ .{1,240}نوشت:\s*$/im,
+    /^در .{1,240}نوشت:\s*$/im,
+    /^-+\s*Original Message\s*-+\s*$/im,
+    /^-+\s*Forwarded message\s*-+\s*$/im,
+    /^From:\s*.+$/im,
+    /^فرستنده:\s*.+$/im,
+  ];
+
+  let cutIndex = -1;
+  for (const marker of quoteMarkers) {
+    const match = marker.exec(message);
+    if (match && (cutIndex === -1 || match.index < cutIndex)) {
+      cutIndex = match.index;
+    }
+  }
+  if (cutIndex >= 0) message = message.slice(0, cutIndex);
+
+  message = message
+    .split("\n")
+    .filter((line) => !/^\s*>/.test(line))
+    .join("\n");
+
+  return message
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, 5000);
+}
+
 function getRecipientToken(recipients: unknown, domain: string) {
   if (!Array.isArray(recipients)) return null;
   for (const item of recipients) {
@@ -207,11 +245,7 @@ Deno.serve(async (req: Request) => {
         ? htmlToText(email.html)
         : "";
 
-    const message = rawMessage
-      .replace(/\r\n/g, "\n")
-      .replace(/\u0000/g, "")
-      .trim()
-      .slice(0, 5000);
+    const message = cleanQuotedReply(rawMessage);
 
     if (!message) {
       return jsonResponse({ received: true, ignored: true, reason: "empty_message" });
