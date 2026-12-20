@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: ticket, error: ticketError } = await adminClient
       .from("support_tickets")
-      .select("id, ticket_number, full_name, email, subject")
+      .select("id, ticket_number, full_name, email, subject, reply_token")
       .eq("id", ticketId)
       .maybeSingle();
 
@@ -137,6 +137,9 @@ Deno.serve(async (req: Request) => {
     const safeMessage = escapeHtml(message.message).replace(/\n/g, "<br />");
     const ticketNumber = String(ticket.ticket_number);
 
+    const inboundDomain = (Deno.env.get("RESEND_INBOUND_DOMAIN") ?? "voruerexue.resend.app").trim().toLowerCase();
+    const replyTo = `ticket-${ticket.reply_token}@${inboundDomain}`;
+
     const emailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -147,6 +150,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         from,
         to: [ticket.email],
+        reply_to: [replyTo],
         subject: `پاسخ جدید پشتیبانی مکانو - درخواست #${ticketNumber}`,
         html: `
           <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:0 auto;color:#172033;line-height:2">
