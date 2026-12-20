@@ -34,6 +34,15 @@ export function addSupportTicketMessage({ ticketId, message }) {
   });
 }
 
+export async function sendSupportTicketReplyNotification({ ticketId, messageId }) {
+  const { data, error } = await supabase.functions.invoke("send-support-ticket-reply", {
+    body: { ticketId, messageId },
+  });
+
+  if (error) throw error;
+  return data;
+}
+
 export function updateSupportTicket({ ticketId, status, priority }) {
   return callRpc("admin_update_support_ticket", {
     p_ticket_id: ticketId,
