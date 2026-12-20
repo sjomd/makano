@@ -106,15 +106,14 @@ function cleanQuotedReply(value: string) {
     .replace(/\u0000/g, "")
     .replace(/\u00a0/g, " ");
 
-  // Cut off quoted history introduced by common email clients.
+  // Email clients vary: the quoted header may have leading spaces,
+  // non-breaking spaces, or text after "wrote:" on the same line.
   const quoteMarkers = [
-    /^On .{1,240}wrote:\s*$/im,
-    /^در تاریخ .{1,240}نوشت:\s*$/im,
-    /^در .{1,240}نوشت:\s*$/im,
-    /^-+\s*Original Message\s*-+\s*$/im,
-    /^-+\s*Forwarded message\s*-+\s*$/im,
-    /^From:\s*.+$/im,
-    /^فرستنده:\s*.+$/im,
+    /^[\\t >]*(?:On|Le)\\b[^\\n]{1,500}?\\bwrote:\\s*/im,
+    /^[\\t >]*در تاریخ[^\\n]{1,500}?(?:نوشت|نوشته است):?\\s*/im,
+    /^[\\t >]*در [^\\n]{1,500}?نوشت:\\s*/im,
+    /^[\\t ]*-{2,}\\s*(?:Original Message|Forwarded message)\\s*-{2,}\\s*/im,
+    /^[\\t ]*(?:From|فرستنده):\\s*[^\\n]+/im,
   ];
 
   let cutIndex = -1;
@@ -126,14 +125,15 @@ function cleanQuotedReply(value: string) {
   }
   if (cutIndex >= 0) message = message.slice(0, cutIndex);
 
+  // Remove quoted lines and common mobile/email signatures.
   message = message
-    .split("\n")
-    .filter((line) => !/^\s*>/.test(line))
-    .join("\n");
+    .split("\\n")
+    .filter((line) => !/^\\s*>/.test(line))
+    .join("\\n");
 
   return message
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \\t]+\\n/g, "\\n")
+    .replace(/\\n{3,}/g, "\\n\\n")
     .trim()
     .slice(0, 5000);
 }
