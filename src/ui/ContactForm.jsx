@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-
 import {
   HiCheck,
   HiArrowLeft,
   HiOutlineExclamationCircle,
 } from "react-icons/hi";
-import { AUTH_RULES } from "@/authentication/authValidation";
-import { HiCheck, HiArrowLeft } from "react-icons/hi";
 import { AUTH_RULES } from "@/features/authentication/authValidation";
 
 export default function ContactForm({ onSubmitMessage }) {
