@@ -108,7 +108,7 @@ function cleanQuotedReply(value: string) {
 
   // Stop at the first common email quote header.
   const quoteMarkers = [
-    /^[\t >]*(?:On|Le)\b[^\n]{1,500}?\bwrote:\s*/im,
+    /^[\t >]*<?(?:On|Le)\b[\s\S]{1,700}?\bwrote:\s*/im,
     /^[\t >]*در تاریخ[^\n]{1,500}?(?:نوشت|نوشته است):?\s*/im,
     /^[\t >]*در [^\n]{1,500}?نوشت:\s*/im,
     /^[\t ]*-{2,}\s*(?:Original Message|Forwarded message)\s*-{2,}\s*/im,
