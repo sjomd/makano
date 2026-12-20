@@ -131,8 +131,15 @@ Deno.serve(async (req: Request) => {
       .trim()
       .toLowerCase();
 
-    if (!webhookSecret || !resendApiKey || !supabaseUrl || !secretKey) {
-      console.error("Missing inbound email function secrets.");
+    const missingSecrets = [
+      !webhookSecret && "RESEND_WEBHOOK_SECRET",
+      !resendApiKey && "RESEND_RECEIVING_API_KEY",
+      !supabaseUrl && "SUPABASE_URL",
+      !secretKey && "SUPABASE_SECRET_KEYS/default or SUPABASE_SERVICE_ROLE_KEY",
+    ].filter(Boolean);
+
+    if (missingSecrets.length) {
+      console.error("Missing inbound email function secrets:", missingSecrets);
       return jsonResponse({ error: "Inbound email is not configured." }, 500);
     }
 
