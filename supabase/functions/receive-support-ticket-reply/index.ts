@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET");
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    const resendApiKey = Deno.env.get("RESEND_RECEIVING_API_KEY");
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKeyMap = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
     const secretKey = (secretKeyMap.default
@@ -192,14 +192,6 @@ Deno.serve(async (req: Request) => {
     if (!emailResponse.ok) {
       console.error("Could not retrieve received email:", emailResponse.status);
       return jsonResponse({ error: "Could not retrieve received email." }, 502);
-    }
-
-    const auth = email.authentication ?? {};
-    const authenticated = auth.dmarc === "pass" ||
-      (auth.spf === "pass" && auth.dkim === "pass");
-    if (!authenticated) {
-      console.warn("Inbound email failed sender authentication checks.");
-      return jsonResponse({ received: true, ignored: true });
     }
 
     const rawMessage = typeof email.text === "string" && email.text.trim()
