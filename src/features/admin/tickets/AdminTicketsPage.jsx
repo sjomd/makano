@@ -6,6 +6,7 @@ import useAuth from "@/hooks/auth/useAuth";
 import NeonSpinner from "@/ui/NeonSpinner";
 import {
   addSupportTicketMessage,
+  sendSupportTicketReplyNotification,
   getAdminSupportTickets,
   getSupportTicketDetail,
   updateSupportTicket,
@@ -59,14 +60,36 @@ export default function AdminTicketsPage() {
   });
 
   const replyMutation = useMutation({
-    mutationFn: addSupportTicketMessage,
-    onSuccess: async () => {
+    mutationFn: async (payload) => {
+      const result = await addSupportTicketMessage(payload);
+
+      try {
+        const notification = await sendSupportTicketReplyNotification({
+          ticketId: payload.ticketId,
+          messageId: result?.message_id,
+        });
+
+        return { ...result, emailSent: notification?.sent === true };
+      } catch (notificationError) {
+        return {
+          ...result,
+          emailSent: false,
+          emailError: notificationError?.message,
+        };
+      }
+    },
+    onSuccess: async (result) => {
       setReply("");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["adminSupportTickets"] }),
         queryClient.invalidateQueries({ queryKey: ["supportTicketDetail", selectedId] }),
       ]);
-      toast.success("پاسخ برای مشتری ثبت شد.");
+
+      if (result?.emailSent) {
+        toast.success("پاسخ ثبت شد و ایمیل اطلاع‌رسانی ارسال شد.");
+      } else {
+        toast.error("پاسخ ثبت شد، اما ایمیل ارسال نشد. برای ارسال به مشتری باید دامنه Resend تأیید شود.");
+      }
     },
     onError: (mutationError) => toast.error(mutationError.message || "ثبت پاسخ انجام نشد."),
   });
