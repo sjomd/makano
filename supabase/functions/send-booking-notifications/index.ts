@@ -44,6 +44,7 @@ async function sendEmail(apiKey:string, from:string, to:string, event:any, booki
     ["تاریخ خروج", checkOut],
     ["تعداد مهمان", new Intl.NumberFormat("fa-IR").format(booking.guest_count)],
     ["مبلغ کل", money(booking.total_amount)],
+    ...(event.event_type === "booking_approved" && booking.expires_at ? [["مهلت پرداخت", new Intl.DateTimeFormat("fa-IR", { dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Tehran" }).format(new Date(booking.expires_at))]] : []),
     ...(reason ? [["توضیحات", reason]] : []),
   ].map(r => '<tr><td style="padding:9px 0;color:#64748b">' + r[0] + '</td><td style="padding:9px 0;text-align:left;font-weight:600">' + r[1] + '</td></tr>').join("");
   const html = '<div dir="rtl" style="background:#f8fafc;padding:32px 12px;font-family:Tahoma,Arial,sans-serif;color:#172033;line-height:2"><div style="max-width:600px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden"><div style="padding:28px 30px;background:#111827;color:#fff"><div style="font-size:13px;color:#cbd5e1">MEKANO</div><h1 style="font-size:22px;margin:10px 0 0">' + t.title + '</h1></div><div style="padding:28px 30px"><p>سلام ' + esc(customerName || "همراه مکانو") + '،</p><p>' + t.intro + '</p><div style="margin:22px 0;padding:18px 20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px"><table style="width:100%;border-collapse:collapse;font-size:14px">' + rows + '</table></div><p>با احترام،<br/>تیم مکانو</p></div></div></div>';
