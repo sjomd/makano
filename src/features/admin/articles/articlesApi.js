@@ -14,7 +14,7 @@ export async function getArticles() {
 export async function createArticle(payload, userId) {
   const { data, error } = await supabase
     .from("articles")
-    .insert({ ...payload, created_by: userId })
+    .insert({ ...payload, created_by: userId, published_at: payload.status === "published" ? new Date().toISOString() : null })
     .select(ARTICLE_FIELDS)
     .single();
   if (error) throw error;
