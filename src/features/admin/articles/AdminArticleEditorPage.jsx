@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import useAuth from "@/hooks/auth/useAuth";
 import { ARTICLE_CATEGORIES } from "./articlesData";
-import { createArticle, getArticles, updateArticle } from "./articlesApi";
+import { createArticle, getArticleById, updateArticle } from "./articlesApi";
 import ArticleEditor from "./ArticleEditor";
 
 const EMPTY_ARTICLE = {
