@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
-import Underline from "@tiptap/extension-underline";
 import { Bold, Italic, Link as LinkIcon, Image as ImageIcon, Underline as UnderlineIcon } from "lucide-react";
 import { uploadArticleImage } from "./articleImagesApi";
 
@@ -19,11 +17,13 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
   const [uploadError, setUploadError] = useState("");
 
   const editor = useEditor({
+    immediatelyRender: false,
     editable: !disabled,
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] } }),
-      Underline,
-      Link.configure({ openOnClick: false, autolink: true, defaultProtocol: "https" }),
+      StarterKit.configure({
+        heading: { levels: [2, 3] },
+        link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+      }),
       Image.configure({ allowBase64: false, inline: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: "محتوای مقاله را اینجا بنویسید..." }),
