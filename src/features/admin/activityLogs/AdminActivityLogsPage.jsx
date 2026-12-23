@@ -7,7 +7,11 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import gregorian from "react-date-object/calendars/gregorian";
 import gregorian_en from "react-date-object/locales/gregorian_en";
 import DateObject from "react-date-object";
-import { HiOutlineRefresh, HiOutlineSearch, HiOutlineClipboardList } from "react-icons/hi";
+import {
+  HiOutlineRefresh,
+  HiOutlineSearch,
+  HiOutlineClipboardList,
+} from "react-icons/hi";
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminActivityLogs } from "./adminActivityLogsApi";
 import { AdminTableSkeleton } from "@/ui/Skeletons";
@@ -79,7 +83,11 @@ function toGregorianDate(value) {
 
 function toPersianDate(value) {
   if (!value) return null;
-  return new DateObject({ date: value, calendar: gregorian, locale: gregorian_en }).convert(persian, persian_fa);
+  return new DateObject({
+    date: value,
+    calendar: gregorian,
+    locale: gregorian_en,
+  }).convert(persian, persian_fa);
 }
 
 function formatValue(value) {
@@ -92,7 +100,11 @@ function formatValue(value) {
 function ActivityDetails({ log }) {
   const fields = log.changed_fields ?? [];
   if (!fields.length) {
-    return <p className="text-xs text-muted">جزئیات تغییری برای این فعالیت ثبت نشده است.</p>;
+    return (
+      <p className="text-xs text-muted">
+        جزئیات تغییری برای این فعالیت ثبت نشده است.
+      </p>
+    );
   }
 
   return (
@@ -108,9 +120,15 @@ function ActivityDetails({ log }) {
         <tbody>
           {fields.map((field) => (
             <tr key={field} className="border-b border-border/60 last:border-0">
-              <td className="py-2 px-3 text-main font-PeydaBold">{FIELD_LABELS[field] ?? field}</td>
-              <td className="py-2 px-3 text-muted break-all">{formatValue(log.old_values?.[field])}</td>
-              <td className="py-2 px-3 text-main break-all">{formatValue(log.new_values?.[field])}</td>
+              <td className="py-2 px-3 text-main font-PeydaBold">
+                {FIELD_LABELS[field] ?? field}
+              </td>
+              <td className="py-2 px-3 text-muted break-all">
+                {formatValue(log.old_values?.[field])}
+              </td>
+              <td className="py-2 px-3 text-main break-all">
+                {formatValue(log.new_values?.[field])}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -129,7 +147,14 @@ export default function AdminActivityLogsPage() {
   const [toDate, setToDate] = useState("");
   const DatePicker = DatePickerModule?.default ?? DatePickerModule;
 
-  const { data: logs = [], isLoading, isError, error, refetch, isFetching } = useQuery({
+  const {
+    data: logs = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: ["admin-activity-logs"],
     queryFn: getAdminActivityLogs,
     refetchInterval: 5000,
@@ -138,8 +163,10 @@ export default function AdminActivityLogsPage() {
   });
 
   const actors = useMemo(
-    () => [...new Map(logs.map((log) => [log.actor_id, log.actor_name])).entries()],
-    [logs]
+    () => [
+      ...new Map(logs.map((log) => [log.actor_id, log.actor_name])).entries(),
+    ],
+    [logs],
   );
 
   const filteredLogs = useMemo(() => {
@@ -147,9 +174,17 @@ export default function AdminActivityLogsPage() {
     return logs.filter((log) => {
       const matchesSearch =
         !normalizedSearch ||
-        [log.actor_name, log.summary, log.entity, log.entity_id, ...(log.changed_fields ?? [])]
+        [
+          log.actor_name,
+          log.summary,
+          log.entity,
+          log.entity_id,
+          ...(log.changed_fields ?? []),
+        ]
           .filter(Boolean)
-          .some((value) => String(value).toLocaleLowerCase().includes(normalizedSearch));
+          .some((value) =>
+            String(value).toLocaleLowerCase().includes(normalizedSearch),
+          );
       const date = log.created_at?.slice(0, 10) ?? "";
       return (
         matchesSearch &&
@@ -175,8 +210,12 @@ export default function AdminActivityLogsPage() {
               <HiOutlineClipboardList className="text-xl" />
             </span>
             <div>
-              <h1 className="text-xl font-PeydaBlack text-main">گزارش فعالیت مدیران</h1>
-              <p className="text-xs text-muted mt-1">ردیابی تغییرات و عملیات انجام‌شده در پنل مکانو</p>
+              <h1 className="text-xl font-PeydaBlack text-main">
+                گزارش فعالیت مدیران
+              </h1>
+              <p className="text-xs text-muted mt-1">
+                ردیابی تغییرات و عملیات انجام‌شده در پنل مکانو
+              </p>
             </div>
           </div>
         </div>
@@ -202,19 +241,56 @@ export default function AdminActivityLogsPage() {
               className="w-full rounded-xl border border-border bg-base py-2.5 pr-9 pl-3 text-xs text-main outline-none focus:border-primary"
             />
           </label>
-          <select value={action} onChange={(event) => setAction(event.target.value)} className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary">
+          <select
+            value={action}
+            onChange={(event) => setAction(event.target.value)}
+            className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary"
+          >
             <option value="all">همه عملیات‌ها</option>
-            {Object.entries(ACTION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {Object.entries(ACTION_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
-          <select value={entity} onChange={(event) => setEntity(event.target.value)} className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary">
+          <select
+            value={entity}
+            onChange={(event) => setEntity(event.target.value)}
+            className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary"
+          >
             <option value="all">همه بخش‌ها</option>
-            {Object.entries(ENTITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {Object.entries(ENTITY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
-          <select value={actor} onChange={(event) => setActor(event.target.value)} className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary">
+          <select
+            value={actor}
+            onChange={(event) => setActor(event.target.value)}
+            className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main outline-none focus:border-primary"
+          >
             <option value="all">همه مدیران</option>
-            {actors.filter(([id]) => id).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            {actors
+              .filter(([id]) => id)
+              .map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
           </select>
-          <button type="button" onClick={() => { setSearch(""); setAction("all"); setEntity("all"); setActor("all"); setFromDate(""); setToDate(""); }} className="rounded-xl border border-border px-3 py-2.5 text-xs text-muted hover:text-main hover:border-primary/50">
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setAction("all");
+              setEntity("all");
+              setActor("all");
+              setFromDate("");
+              setToDate("");
+            }}
+            className="rounded-xl border border-border px-3 py-2.5 text-xs text-muted hover:text-main hover:border-primary/50"
+          >
             پاک‌کردن فیلترها
           </button>
         </div>
@@ -223,7 +299,9 @@ export default function AdminActivityLogsPage() {
             از تاریخ
             <DatePicker
               value={toPersianDate(fromDate)}
-              onChange={(date) => setFromDate(date ? toGregorianDate(date) : "")}
+              onChange={(date) =>
+                setFromDate(date ? toGregorianDate(date) : "")
+              }
               calendar={persian}
               locale={persian_fa}
               calendarPosition="bottom-right"
@@ -251,24 +329,39 @@ export default function AdminActivityLogsPage() {
               editable={false}
             />
           </label>
-          <span className="mr-auto">{filteredLogs.length.toLocaleString("fa-IR")} فعالیت</span>
+          <span className="mr-auto">
+            {filteredLogs.length.toLocaleString("fa-IR")} فعالیت
+          </span>
         </div>
       </section>
 
       <section className="rounded-2xl border border-border bg-card overflow-hidden">
         {isLoading ? (
-          <div className="p-4 sm:p-5"><AdminTableSkeleton rows={7} columns={4} /></div>
+          <div className="p-4 sm:p-5">
+            <AdminTableSkeleton rows={7} columns={4} />
+          </div>
         ) : isError ? (
           <div className="p-8 text-center space-y-3">
-            <p className="text-sm text-rose-500">دریافت گزارش‌ها با خطا مواجه شد.</p>
+            <p className="text-sm text-rose-500">
+              دریافت گزارش‌ها با خطا مواجه شد.
+            </p>
             <p className="text-xs text-muted">{error?.message}</p>
-            <button onClick={() => refetch()} className="rounded-xl bg-primary px-4 py-2 text-xs text-white">تلاش مجدد</button>
+            <button
+              onClick={() => refetch()}
+              className="rounded-xl bg-primary px-4 py-2 text-xs text-white"
+            >
+              تلاش مجدد
+            </button>
           </div>
         ) : filteredLogs.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <HiOutlineClipboardList className="mx-auto text-3xl text-muted" />
-            <p className="text-sm font-PeydaBold text-main">فعالیتی برای نمایش وجود ندارد</p>
-            <p className="text-xs text-muted">با انجام عملیات مدیریتی، گزارش آن در این بخش ثبت می‌شود.</p>
+            <p className="text-sm font-PeydaBold text-main">
+              فعالیتی برای نمایش وجود ندارد
+            </p>
+            <p className="text-xs text-muted">
+              با انجام عملیات مدیریتی، گزارش آن در این بخش ثبت می‌شود.
+            </p>
           </div>
         ) : (
           <div className="divide-y divide-border">
@@ -277,17 +370,32 @@ export default function AdminActivityLogsPage() {
                 <summary className="list-none cursor-pointer px-4 py-4 sm:px-5 hover:bg-base/60">
                   <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-center">
                     <div className="min-w-0 flex items-start gap-3">
-                      <span className="mt-0.5 rounded-xl bg-primary/10 px-2.5 py-2 text-[10px] font-PeydaBold text-primary">{ACTION_LABELS[log.action] ?? log.action}</span>
+                      <span className="mt-0.5 rounded-xl bg-primary/10 px-2.5 py-2 text-[10px] font-PeydaBold text-primary">
+                        {ACTION_LABELS[log.action] ?? log.action}
+                      </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-PeydaBold text-main">{log.summary} <span className="text-muted font-PeydaMedium">در {ENTITY_LABELS[log.entity] ?? log.entity}</span></p>
-                        <p className="mt-1 text-xs text-muted truncate">{log.actor_name} · {ROLE_LABELS[log.actor_role] ?? log.actor_role}{log.entity_id ? ` · شناسه: ${log.entity_id}` : ""}</p>
+                        <p className="text-sm font-PeydaBold text-main">
+                          {log.summary}{" "}
+                          <span className="text-muted font-PeydaMedium">
+                            در {ENTITY_LABELS[log.entity] ?? log.entity}
+                          </span>
+                        </p>
+                        <p className="mt-1 text-xs text-muted truncate">
+                          {log.actor_name} ·{" "}
+                          {ROLE_LABELS[log.actor_role] ?? log.actor_role}
+                          {log.entity_id ? ` · شناسه: ${log.entity_id}` : ""}
+                        </p>
                       </div>
                     </div>
-                    <time className="text-[11px] text-muted sm:text-left">{formatDate(log.created_at)}</time>
+                    <time className="text-[11px] text-muted sm:text-left">
+                      {formatDate(log.created_at)}
+                    </time>
                   </div>
                 </summary>
                 <div className="border-t border-border bg-base/40 px-4 py-4 sm:px-5 space-y-3">
-                  <p className="text-xs font-PeydaBold text-main">جزئیات تغییرات</p>
+                  <p className="text-xs font-PeydaBold text-main">
+                    جزئیات تغییرات
+                  </p>
                   <ActivityDetails log={log} />
                 </div>
               </details>
@@ -295,7 +403,11 @@ export default function AdminActivityLogsPage() {
           </div>
         )}
       </section>
-      <p className="text-[11px] leading-6 text-muted">گزارش‌ها فقط برای مدیران مجاز قابل مشاهده‌اند. اطلاعات حساس مانند شماره تماس، اطلاعات بانکی، محتوای پیام‌ها و متن کامل مقالات در گزارش ذخیره نمی‌شود.</p>
+      <p className="text-[11px] leading-6 text-muted">
+        گزارش‌ها فقط برای مدیران مجاز قابل مشاهده‌اند. اطلاعات حساس مانند شماره
+        تماس، اطلاعات بانکی، محتوای پیام‌ها و متن کامل مقالات در گزارش ذخیره
+        نمی‌شود.
+      </p>
     </div>
   );
 }
