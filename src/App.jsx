@@ -49,6 +49,7 @@ import AdminUsersPage from "./features/admin/users/AdminUsersPage";
 import AdminAdminsPage from "./features/admin/admins/AdminAdminsPage";
 import MyTransactionsPage from "./ui/payment/MyTransactionsPage";
 import AdminTicketsPage from "./features/admin/tickets/AdminTicketsPage";
+import AdminActivityLogsPage from "./features/admin/activityLogs/AdminActivityLogsPage";
 import CustomerSupportTicketsPage from "./ui/support/CustomerSupportTicketsPage";
 
 function App() {
@@ -109,6 +110,7 @@ function App() {
                 <Route path="transactions" element={<AdminTransactionsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="admins" element={<AdminAdminsPage />} />
+                <Route path="activity-logs" element={<AdminActivityLogsPage />} />
                 <Route path="tickets" element={<AdminTicketsPage />} />
                 <Route path="contact-messages" element={<Navigate to="/admin/tickets" replace />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
