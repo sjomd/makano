@@ -76,6 +76,11 @@ function toGregorianDate(value) {
   return value.convert(gregorian, gregorian_en).format("YYYY-MM-DD");
 }
 
+function toPersianDate(value) {
+  if (!value) return null;
+  return new DateObject({ date: value, calendar: gregorian, locale: gregorian_en }).convert(persian, persian_fa);
+}
+
 function formatValue(value) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "فعال" : "غیرفعال";
@@ -125,6 +130,9 @@ export default function AdminActivityLogsPage() {
   const { data: logs = [], isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["admin-activity-logs"],
     queryFn: getAdminActivityLogs,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 
   const actors = useMemo(
@@ -209,8 +217,36 @@ export default function AdminActivityLogsPage() {
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-          <label className="flex items-center gap-2">از تاریخ <input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className="rounded-lg border border-border bg-base px-2 py-1.5 text-main" /></label>
-          <label className="flex items-center gap-2">تا تاریخ <input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} className="rounded-lg border border-border bg-base px-2 py-1.5 text-main" /></label>
+          <label className="flex items-center gap-2">
+            از تاریخ
+            <DatePicker
+              value={toPersianDate(fromDate)}
+              onChange={(date) => setFromDate(date ? toGregorianDate(date) : "")}
+              calendar={persian}
+              locale={persian_fa}
+              calendarPosition="bottom-right"
+              format="YYYY/MM/DD"
+              placeholder="انتخاب تاریخ"
+              inputClass="w-36 rounded-lg border border-border bg-base px-3 py-2 text-xs text-main outline-none focus:border-primary"
+              containerClassName="inline-block"
+              editable={false}
+            />
+          </label>
+          <label className="flex items-center gap-2">
+            تا تاریخ
+            <DatePicker
+              value={toPersianDate(toDate)}
+              onChange={(date) => setToDate(date ? toGregorianDate(date) : "")}
+              calendar={persian}
+              locale={persian_fa}
+              calendarPosition="bottom-right"
+              format="YYYY/MM/DD"
+              placeholder="انتخاب تاریخ"
+              inputClass="w-36 rounded-lg border border-border bg-base px-3 py-2 text-xs text-main outline-none focus:border-primary"
+              containerClassName="inline-block"
+              editable={false}
+            />
+          </label>
           <span className="mr-auto">{filteredLogs.length.toLocaleString("fa-IR")} فعالیت</span>
         </div>
       </section>
