@@ -217,7 +217,7 @@ export default function AppCalendar({
 
                   {/* قیمت روز - کاملاً تفکیک شده در بخش پایینی با جهت LTR برای نمایش درست 50k */}
                   {hasPricing && priceData?.price && (
-                    <span className="day-price-tag mt-10 text-2xl" dir="ltr">
+                    <span className="day-price-tag" dir="ltr">
                       {formatCleanPrice(priceData.price)}
                     </span>
                   )}
