@@ -259,6 +259,7 @@ export default function StayBookingCard({ stay }) {
           <div className="pt-2 pb-1 animate-fadeIn">
             <div className="bg-base border border-border rounded-2xl p-2 sm:p-3 overflow-hidden shadow-inner">
               <AppCalendar
+                unavailableRanges={unavailableRanges}
                 customState={{
                   checkIn,
                   checkOut,
