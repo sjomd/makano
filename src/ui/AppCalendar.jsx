@@ -93,8 +93,26 @@ export default function AppCalendar({
     } else if (values.length >= 2) {
       const start = toEnDigits(values[0].format("YYYY/MM/DD"));
       const end = toEnDigits(values[values.length - 1].format("YYYY/MM/DD"));
+      const startGregorian = new DateObject({
+        date: start,
+        calendar: persian,
+      }).convert(gregorian).format("YYYY-MM-DD");
+      const endGregorian = new DateObject({
+        date: end,
+        calendar: persian,
+      }).convert(gregorian).format("YYYY-MM-DD");
+      const overlapsUnavailableRange = unavailableRanges.some(
+        (range) =>
+          startGregorian < range.check_out &&
+          endGregorian > range.check_in,
+      );
+
+      if (overlapsUnavailableRange) {
+        setDates(start, "");
+        return;
+      }
+
       setDates(start, start === end ? "" : end);
-      calculateNightsBreakdown(checkIn, checkOut);
     }
   };
 
