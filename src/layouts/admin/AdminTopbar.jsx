@@ -13,7 +13,9 @@ export default function AdminTopbar({
   onOpenMobile,
 }) {
   const { pathname } = useLocation();
-  const pageTitle = pathname.startsWith("/admin/articles/")\n    ? (pathname.endsWith("/new") ? "نوشتن مقاله" : "ویرایش مقاله")\n    : ADMIN_PAGE_TITLES[pathname] || "پنل مدیریت";
+  const pageTitle = pathname.startsWith("/admin/articles/")
+    ? (pathname.endsWith("/new") ? "نوشتن مقاله" : "ویرایش مقاله")
+    : ADMIN_PAGE_TITLES[pathname] || "پنل مدیریت";
 
   return (
     <header className="sticky top-0 z-30 h-18 bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4">
