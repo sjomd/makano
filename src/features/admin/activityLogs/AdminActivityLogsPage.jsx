@@ -225,6 +225,7 @@ export default function AdminActivityLogsPage() {
               calendar={persian}
               locale={persian_fa}
               calendarPosition="bottom-right"
+              className="mekano-activity-calendar"
               format="YYYY/MM/DD"
               placeholder="انتخاب تاریخ"
               inputClass="w-36 rounded-lg border border-border bg-base px-3 py-2 text-xs text-main outline-none focus:border-primary"
@@ -240,6 +241,7 @@ export default function AdminActivityLogsPage() {
               calendar={persian}
               locale={persian_fa}
               calendarPosition="bottom-right"
+              className="mekano-activity-calendar"
               format="YYYY/MM/DD"
               placeholder="انتخاب تاریخ"
               inputClass="w-36 rounded-lg border border-border bg-base px-3 py-2 text-xs text-main outline-none focus:border-primary"
