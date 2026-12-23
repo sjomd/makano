@@ -259,6 +259,21 @@ export default function StayBookingCard({ stay }) {
           <div className="pt-2 pb-1 animate-fadeIn">
             <div className="bg-base border border-border rounded-2xl p-2 sm:p-3 overflow-hidden shadow-inner">
               <AppCalendar
+                getDayPrice={(_dateStr, _date, { isWeekend, isOfficialHoliday }) => {
+                  const weekendPercent = appSettings?.weekend_markup_percent || 0;
+                  const holidayPercent = appSettings?.holiday_markup_percent || 0;
+                  const extraGuestFee = appSettings?.extraGuest_markup_percent || 0;
+                  const extraGuestsCount = Math.max(0, guests - capacity);
+                  const basePrice = isOfficialHoliday
+                    ? calculateSurcharge(finalPricePerNight, holidayPercent)
+                    : isWeekend
+                      ? calculateSurcharge(finalPricePerNight, weekendPercent)
+                      : finalPricePerNight;
+
+                  return {
+                    price: Math.round(basePrice + extraGuestsCount * extraGuestFee),
+                  };
+                }}
                 unavailableRanges={unavailableRanges}
                 customState={{
                   checkIn,
