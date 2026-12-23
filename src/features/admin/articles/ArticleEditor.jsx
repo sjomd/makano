@@ -6,13 +6,7 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
-import {
-  HiOutlineBold,
-  HiOutlineItalic,
-  HiOutlineLink,
-  HiOutlinePhotograph,
-  HiOutlineUnderline,
-} from "react-icons/hi";
+import { Bold, Italic, Link as LinkIcon, Image as ImageIcon, Underline as UnderlineIcon } from "lucide-react";
 import { uploadArticleImage } from "./articleImagesApi";
 
 const baseButton = "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50";
@@ -107,14 +101,14 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
         {tool("تیتر ۲", <span className="text-xs font-bold">H2</span>, () => editor.chain().focus().toggleHeading({ level: 2 }).run(), editor.isActive("heading", { level: 2 }))}
         {tool("تیتر ۳", <span className="text-xs font-bold">H3</span>, () => editor.chain().focus().toggleHeading({ level: 3 }).run(), editor.isActive("heading", { level: 3 }))}
         <span className="mx-1 h-6 w-px bg-border" />
-        {tool("Bold", <HiOutlineBold />, () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"))}
-        {tool("Italic", <HiOutlineItalic />, () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"))}
-        {tool("Underline", <HiOutlineUnderline />, () => editor.chain().focus().toggleUnderline().run(), editor.isActive("underline"))}
+        {tool("Bold", <Bold size={16} />, () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"))}
+        {tool("Italic", <Italic size={16} />, () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"))}
+        {tool("Underline", <UnderlineIcon size={16} />, () => editor.chain().focus().toggleUnderline().run(), editor.isActive("underline"))}
         {tool("لیست نقطه‌ای", <span className="text-xs">• لیست</span>, () => editor.chain().focus().toggleBulletList().run(), editor.isActive("bulletList"))}
         {tool("لیست شماره‌ای", <span className="text-xs">۱. لیست</span>, () => editor.chain().focus().toggleOrderedList().run(), editor.isActive("orderedList"))}
         {tool("نقل‌قول", <span className="text-xs">❞</span>, () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"))}
-        {tool("افزودن لینک", <HiOutlineLink />, addLink, editor.isActive("link"))}
-        {tool("افزودن تصویر", <HiOutlinePhotograph />, () => imageInputRef.current?.click())}
+        {tool("افزودن لینک", <LinkIcon size={16} />, addLink, editor.isActive("link"))}
+        {tool("افزودن تصویر", <ImageIcon size={16} />, () => imageInputRef.current?.click())}
         <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageChange} disabled={disabled || isUploadingImage} />
         <span className="mx-1 h-6 w-px bg-border" />
         {tool("راست‌چین", <span className="text-xs">راست</span>, () => editor.chain().focus().setTextAlign("right").run(), editor.isActive({ textAlign: "right" }))}
