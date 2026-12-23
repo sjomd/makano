@@ -25,6 +25,8 @@ import { ErrorBoundary } from "react-error-boundary";
 import ErrorFallback from "./ui/ErrorFallback";
 import AboutUsPage from "./pages/public/AboutUsPage";
 import ContactUsPage from "./pages/public/ContactUsPage";
+import BlogIndexPage from "./pages/public/BlogIndexPage";
+import BlogArticlePage from "./pages/public/BlogArticlePage";
 import FaqPage from "./pages/public/FaqPage";
 import TermsPage from "./pages/public/TermsPage";
 import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
@@ -71,6 +73,8 @@ function App() {
                 <Route path="faq" element={<FaqPage />} />
                 <Route path="policy" element={<TermsPage />} />
                 <Route path="privacy" element={<PrivacyPolicyPage />} />
+                <Route path="blog" element={<BlogIndexPage />} />
+                <Route path="blog/:slug" element={<BlogArticlePage />} />
                 <Route element={<ProtectedRoute />}>
                   <Route path="/profile" element={<ProfileLayout user={user} />}>
                     <Route index element={<Navigate to="trips" replace />} />
