@@ -883,3 +883,35 @@ html {
 .mekano-activity-calendar .rmdp-ym:hover {
   background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
 }
+
+
+/* Calendar day layout: keep date and nightly price centered and readable. */
+.clean-modern-calendar.with-price .rmdp-day {
+  height: 68px !important;
+}
+
+.clean-modern-calendar.with-price .day-content-box {
+  min-height: 68px;
+  height: 100%;
+  box-sizing: border-box;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 7px 2px 5px !important;
+}
+
+.clean-modern-calendar.with-price .day-num {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  flex: 0 0 auto;
+}
+
+.clean-modern-calendar.with-price .day-price-tag {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-weight: 600;
+  opacity: 0.95;
+  padding: 2px 4px;
+  max-width: 96%;
+  flex: 0 0 auto;
+}
