@@ -38,6 +38,7 @@ import AdminBookingDetailsPage from "./features/admin/bookings/AdminBookingDetai
 import AdminTasksPage from "./features/admin/tasks/AdminTasksPage";
 import AdminCitiesPage from "./features/admin/cities/AdminCitiesPage";
 import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
+import AdminArticleEditorPage from "./features/admin/articles/AdminArticleEditorPage";
 import PaymentPage from "./pages/public/PaymentPage";
 import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
 import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
@@ -98,6 +99,8 @@ function App() {
                 <Route path="tasks" element={<AdminTasksPage />} />
                 <Route path="cities" element={<AdminCitiesPage />} />
                 <Route path="articles" element={<AdminArticlesPage />} />
+                <Route path="articles/new" element={<AdminArticleEditorPage />} />
+                <Route path="articles/:articleId/edit" element={<AdminArticleEditorPage />} />
                 <Route path="reviews" element={<AdminReviewsPage />} />
                 <Route path="transactions" element={<AdminTransactionsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
