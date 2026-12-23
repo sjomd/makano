@@ -3,12 +3,18 @@ import { HiOutlineExternalLink, HiOutlineLogout, HiX } from "react-icons/hi";
 import { ADMIN_NAV_GROUPS } from "./adminNavItem";
 
 export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile, profile }) {
+  const canViewActivityLogs = ["owner", "admin", "developer"].includes(profile?.role);
   const groups = profile?.role === "support"
     ? ADMIN_NAV_GROUPS.filter((group) => group.title === "پشتیبانی و تعامل").map((group) => ({
         ...group,
         items: group.items.filter((item) => item.to === "/admin/tickets"),
       }))
-    : ADMIN_NAV_GROUPS;
+    : ADMIN_NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) =>
+          item.to !== "/admin/activity-logs" || canViewActivityLogs
+        ),
+      })).filter((group) => group.items.length > 0);
   const linkClass = ({ isActive }) =>
     `group relative flex items-center gap-x-3 px-3.5 py-3 rounded-2xl text-xs font-PeydaBold transition-all ${isActive ? "bg-primary text-white shadow-lg shadow-primary/30" : "text-muted hover:bg-base hover:text-main"} ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`;
 
