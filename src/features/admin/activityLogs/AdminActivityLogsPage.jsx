@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import DatePicker from "react-multi-date-picker";
+import DatePickerModule from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import gregorian from "react-date-object/calendars/gregorian";
@@ -126,6 +126,7 @@ export default function AdminActivityLogsPage() {
   const [actor, setActor] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const DatePicker = DatePickerModule?.default ?? DatePickerModule;
 
   const { data: logs = [], isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["admin-activity-logs"],
