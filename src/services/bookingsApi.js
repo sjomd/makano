@@ -25,6 +25,17 @@ export async function createBooking({ stayId, checkIn, checkOut, guestCount }) {
   return data;
 }
 
+export async function getStayUnavailableDates(stayId) {
+  if (!stayId) return [];
+
+  const { data, error } = await supabase.rpc("get_stay_unavailable_dates", {
+    p_stay_id: Number(stayId),
+  });
+
+  if (error) throw new Error("تاریخ‌های رزروشده بارگذاری نشدند: " + error.message);
+  return data ?? [];
+}
+
 export async function getUserBookings(userId) {
   const { data, error } = await supabase
     .from("bookings")
