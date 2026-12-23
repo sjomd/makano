@@ -181,7 +181,10 @@ export default function AppCalendar({
             const priceData = getDayPrice
               ? getDayPrice(dateStr, date, { isWeekend, isOfficialHoliday })
               : null;
-            const gregorianDate = date.convert(gregorian).format("YYYY-MM-DD");
+            const gregorianDate = new DateObject({
+              date: date.toDate(),
+              calendar: persian,
+            }).convert(gregorian).format("YYYY-MM-DD");
             const isUnavailable = unavailableRanges.some(
               (range) =>
                 gregorianDate >= range.check_in &&
