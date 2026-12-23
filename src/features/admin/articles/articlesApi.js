@@ -3,7 +3,7 @@ import { getArticleContentImageUrls, removeArticleImage, uploadArticleImage } fr
 
 const ARTICLE_FIELDS = "id,title,slug,category,status,excerpt,content,cover_image,views,created_by,created_at,updated_at,published_at";
 
-export async function getArticles() {
+export async function getArticleById(id) {\n  const { data, error } = await supabase\n    .from("articles")\n    .select(ARTICLE_FIELDS)\n    .eq("id", id)\n    .single();\n  if (error) throw error;\n  return data;\n}\n\nexport async function getArticles() {
   const { data, error } = await supabase
     .from("articles")
     .select(ARTICLE_FIELDS)
