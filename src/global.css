@@ -791,3 +791,83 @@ html {
   pointer-events: none;
   height: 0;
 }
+
+/* Activity log date pickers: follow Mekano light/dark theme */
+.mekano-activity-calendar.rmdp-wrapper {
+  background: var(--card) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16) !important;
+  padding: 10px !important;
+}
+
+.mekano-activity-calendar .rmdp-calendar,
+.mekano-activity-calendar .rmdp-header,
+.mekano-activity-calendar .rmdp-day-picker {
+  background: transparent !important;
+  color: var(--text-main) !important;
+}
+
+.mekano-activity-calendar .rmdp-header-values,
+.mekano-activity-calendar .rmdp-header-values span {
+  color: var(--text-main) !important;
+  font-family: "PeydaBold", sans-serif;
+}
+
+.mekano-activity-calendar .rmdp-week-day {
+  color: var(--text-muted) !important;
+}
+
+.mekano-activity-calendar .rmdp-day span {
+  color: var(--text-main);
+  border-radius: 9px;
+}
+
+.mekano-activity-calendar .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover {
+  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+}
+
+.mekano-activity-calendar .rmdp-day.rmdp-today span {
+  border: 1px solid var(--primary);
+}
+
+.mekano-activity-calendar .rmdp-day.rmdp-selected span:not(.highlight) {
+  background: var(--primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.mekano-activity-calendar .rmdp-arrow-container {
+  background: color-mix(in srgb, var(--text-main) 5%, transparent) !important;
+  box-shadow: none !important;
+}
+
+.mekano-activity-calendar .rmdp-arrow-container:hover {
+  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+}
+
+.mekano-activity-calendar .rmdp-arrow {
+  border-color: var(--text-main) !important;
+}
+
+.mekano-activity-calendar .rmdp-day.rmdp-disabled span {
+  color: var(--text-muted) !important;
+  opacity: 0.35;
+}
+
+.mekano-activity-calendar .rmdp-month-picker,
+.mekano-activity-calendar .rmdp-year-picker {
+  background: var(--card) !important;
+}
+
+.mekano-activity-calendar .rmdp-month-picker,
+.mekano-activity-calendar .rmdp-year-picker,
+.mekano-activity-calendar .rmdp-month-picker div,
+.mekano-activity-calendar .rmdp-year-picker div {
+  color: var(--text-main) !important;
+}
+
+.mekano-activity-calendar .rmdp-ym:hover {
+  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+}
