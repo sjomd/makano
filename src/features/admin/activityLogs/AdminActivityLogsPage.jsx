@@ -1,6 +1,11 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
+import DatePicker from "react-multi-date-picker";
+import persian from "react-date-object/calendars/persian";
+import persian_fa from "react-date-object/locales/persian_fa";
+import gregorian from "react-date-object/calendars/gregorian";
+import gregorian_en from "react-date-object/locales/gregorian_en";
 import { HiOutlineRefresh, HiOutlineSearch, HiOutlineClipboardList } from "react-icons/hi";
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminActivityLogs } from "./adminActivityLogsApi";
@@ -63,6 +68,11 @@ function formatDate(value) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function toGregorianDate(value) {
+  if (!value) return "";
+  return value.convert(gregorian, gregorian_en).format("YYYY-MM-DD");
 }
 
 function formatValue(value) {
