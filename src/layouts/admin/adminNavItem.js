@@ -68,6 +68,7 @@ export const ADMIN_NAV_GROUPS = [
     items: [
       { to: "/admin/users", label: "کاربران", icon: HiOutlineUsers },
       { to: "/admin/admins", label: "مدیران", icon: HiOutlineShieldCheck },
+      { to: "/admin/activity-logs", label: "گزارش فعالیت‌ها", icon: HiOutlineClipboardList },
       { to: "/admin/settings", label: "تنظیمات کلی", icon: HiOutlineCog },
     ],
   },
@@ -88,5 +89,6 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/reviews": "مدیریت نظرات",
   "/admin/users": "مدیریت کاربران",
   "/admin/admins": "مدیریت مدیران",
+  "/admin/activity-logs": "گزارش فعالیت مدیران",
   "/admin/settings": "تنظیمات کلی",
 };
