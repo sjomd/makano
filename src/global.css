@@ -664,6 +664,18 @@ html {
   color: #f43f5e;
 }
 
+/* Reserved nights are disabled but remain visually clear. */
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-content-box {
+  background: color-mix(in srgb, var(--text-muted) 9%, transparent);
+  border-color: var(--border);
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-num {
+  text-decoration: line-through;
+}
+
 /* ۸. استایل انتخاب بازه (Range) - دقیقاً هماهنگ با عکس دوم شما */
 .clean-modern-calendar .rmdp-range,
 .clean-modern-calendar .rmdp-range-hover {
