@@ -51,7 +51,7 @@ export async function updateArticle(id, payload) {
   const { coverFile, removeCover, ...articlePayload } = payload;
   const { data: previous, error: previousError } = await supabase
     .from("articles")
-    .select("cover_image,content")
+    .select("cover_image,content,published_at")
     .eq("id", id)
     .single();
   if (previousError) throw previousError;
@@ -71,6 +71,9 @@ export async function updateArticle(id, payload) {
       .update({
         ...articlePayload,
         cover_image: uploadedCover || nextCover,
+        published_at: articlePayload.status === "published"
+          ? (previous.published_at || new Date().toISOString())
+          : null,
       })
       .eq("id", id)
       .select(ARTICLE_FIELDS)
