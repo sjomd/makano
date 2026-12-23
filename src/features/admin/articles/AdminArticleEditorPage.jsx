@@ -51,10 +51,8 @@ export default function AdminArticleEditorPage() {
   useEffect(() => {
     if (!isEditing) return;
     let active = true;
-    getArticles()
-      .then((items) => {
-        const article = items.find((item) => String(item.id) === String(articleId));
-        if (!article) throw new Error("مقاله موردنظر پیدا نشد.");
+    getArticleById(articleId)
+      .then((article) => {
         if (!active) return;
         setForm({ ...EMPTY_ARTICLE, ...article });
         setCoverPreview(article.cover_image || null);
