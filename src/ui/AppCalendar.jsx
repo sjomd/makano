@@ -18,6 +18,7 @@ export default function AppCalendar({
   getDayPrice,
   numberOfMonths = 1,
   customState = null,
+  unavailableRanges = [],
 }) {
   const store = usePropertyStore();
 
@@ -164,6 +165,12 @@ export default function AppCalendar({
             const priceData = getDayPrice
               ? getDayPrice(dateStr, date, { isWeekend, isOfficialHoliday })
               : null;
+            const gregorianDate = date.convert(gregorian).format("YYYY-MM-DD");
+            const isUnavailable = unavailableRanges.some(
+              (range) =>
+                gregorianDate >= range.check_in &&
+                gregorianDate < range.check_out,
+            );
 
             let cellClassName = "";
             if (isOfficialHoliday) {
@@ -173,7 +180,8 @@ export default function AppCalendar({
             }
 
             return {
-              className: cellClassName,
+              className: `${cellClassName}${isUnavailable ? " is-booked-cell" : ""}`,
+              disabled: isUnavailable,
               children: (
                 <div className="day-content-box">
                   {/* نقطه کوچک نشانگر تعطیلی در گوشه بالا */}
