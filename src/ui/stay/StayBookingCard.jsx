@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   HiOutlineCalendar,
   HiOutlineUsers,
@@ -23,6 +24,7 @@ import { calculateNightsBreakdown, formatJalaliRange } from "@/utils/dateUtils";
 import useCreateBooking from "./useCreateBooking";
 import { useNavigate } from "react-router";
 import useAuth from "@/hooks/auth/useAuth";
+import { getStayUnavailableDates } from "@/services/bookingsApi";
 
 export default function StayBookingCard({ stay }) {
   // ۱. فراخوانی تمام هوک‌ها در بالاترین سطح (رعایت Rules of Hooks)
@@ -31,6 +33,17 @@ export default function StayBookingCard({ stay }) {
   const { settings, isLoading: isLoadingSettings } = useGetSettings();
   const navigate = useNavigate();
   const { createBooking, isPending: isBookingPending } = useCreateBooking();
+  const {
+    data: unavailableRanges = [],
+    isLoading: isLoadingUnavailableDates,
+    isError: hasUnavailableDatesError,
+  } = useQuery({
+    queryKey: ["stay-unavailable-dates", stay?.id],
+    queryFn: () => getStayUnavailableDates(stay.id),
+    enabled: Boolean(stay?.id),
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
   // استخراج ایمن مقادیر با مقادیر پیش‌فرض (جلوگیری از کرش در صورت نبودن stay)
   const {
     price_per_night = 0,
@@ -118,6 +131,7 @@ export default function StayBookingCard({ stay }) {
       return;
     }
 
+    if (isLoadingUnavailableDates || hasUnavailableDatesError) return;
     if (!invoiceData) {
       setIsCalendarOpen(true);
       return;
@@ -267,7 +281,7 @@ export default function StayBookingCard({ stay }) {
         <button
           onClick={handleBookingAction}
           type="button"
-          disabled={isBookingPending || isLoadingSettings}
+          disabled={isBookingPending || isLoadingSettings || isLoadingUnavailableDates || hasUnavailableDatesError}
           className="w-full bg-primary hover:bg-primary-hover text-white font-PeydaBold py-3.5 rounded-2xl shadow-lg shadow-primary/20 active:scale-[0.99] transition-all cursor-pointer text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isBookingPending
