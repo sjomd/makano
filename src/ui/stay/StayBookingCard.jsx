@@ -271,6 +271,16 @@ export default function StayBookingCard({ stay }) {
                   },
                 }}
               />
+              {isLoadingUnavailableDates && (
+                <p className="mt-2 text-xs text-muted" role="status">
+                  در حال بررسی تاریخ‌های رزروشده...
+                </p>
+              )}
+              {hasUnavailableDatesError && (
+                <p className="mt-2 text-xs text-red-500" role="alert">
+                  دریافت وضعیت تقویم ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -282,7 +292,12 @@ export default function StayBookingCard({ stay }) {
         <button
           onClick={handleBookingAction}
           type="button"
-          disabled={isBookingPending || isLoadingSettings || isLoadingUnavailableDates || hasUnavailableDatesError}
+          disabled={
+            isBookingPending ||
+            isLoadingSettings ||
+            isLoadingUnavailableDates ||
+            hasUnavailableDatesError
+          }
           className="w-full bg-primary hover:bg-primary-hover text-white font-PeydaBold py-3.5 rounded-2xl shadow-lg shadow-primary/20 active:scale-[0.99] transition-all cursor-pointer text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isBookingPending
