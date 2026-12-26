@@ -25,7 +25,7 @@ function AppLayout() {
       <main className={isInPannel ? "min-h-0 flex-1 overflow-hidden" : ""}>
         <Outlet />
       </main>
-      {!isInPannel && !isStayDetail && <BottomNav />}
+      {(!isStayDetail || isInPannel) && <BottomNav />}
       {!isInPannel && <Footer />}
     </div>
   );
