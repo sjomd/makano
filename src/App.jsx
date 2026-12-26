@@ -33,7 +33,6 @@ import FaqPage from "./pages/public/FaqPage";
 import TermsPage from "./pages/public/TermsPage";
 import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
 import AdminLayout from "./layouts/admin/AdminLayout";
-import AdminOverviewPage from "./features/admin/overview/AdminOverviewPage";
 import AdminAnalyticsPage from "./features/admin/analytics/AdminAnalyticsPage";
 import AdminStaysPage from "./features/admin/stays/AdminStaysPage";
 import AdminStayDetailPage from "./features/admin/stays/AdminStayDetailPage";
@@ -123,7 +122,7 @@ function App() {
               <Route path="reset-password" element={<ResetPassword />} />
               <Route path="login" element={<AuthPage />} />
               <Route path="admin" element={<AdminLayout />}>
-                <Route index element={<AdminOverviewPage />} />
+                <Route index element={<AdminAnalyticsPage mode="dashboard" />} />
                 <Route path="finance" element={<AdminAnalyticsPage mode="finance" />} />
                 <Route path="stays" element={<AdminStaysPage />} />
                 {/* <Route path="stays/new" element={<AdminStayDetailPage />} /> */}
