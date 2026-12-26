@@ -935,3 +935,41 @@ html {
   border-radius: 0 !important;
   color: inherit !important;
 }
+
+
+/* Calendar price layout: keep nested price spans in normal flow. */
+.clean-modern-calendar .day-content-box > .day-num {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  flex: 0 0 auto;
+}
+
+.clean-modern-calendar .day-content-box > .day-price-tag {
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  direction: rtl;
+  width: 100%;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.2;
+  padding: 2px 1px;
+  box-sizing: border-box;
+}
+
+.clean-modern-calendar .day-price-tag > .day-price-value,
+.clean-modern-calendar .day-price-tag > .day-price-unit {
+  position: static !important;
+  inset: auto !important;
+  display: inline !important;
+  flex: 0 0 auto;
+  font-size: inherit;
+  line-height: inherit;
+}
