@@ -34,18 +34,34 @@ function AuthProvider({ children }) {
     }
 
     setIsProfileLoading(true);
-    supabase.from("profiles")
-      .select("id, role, is_active, can_manage_users, can_manage_roles")
-      .eq("id", userId)
-      .single()
-      .then(async ({ data, error }) => {
+
+    queryClient
+      .fetchQuery({
+        queryKey: ["profile", userId],
+        queryFn: async () => {
+          const { data, error } = await supabase
+            .from("profiles")
+            .select("id, role, is_active, can_manage_users, can_manage_roles")
+            .eq("id", userId)
+            .single();
+
+          if (error) throw error;
+          if (!data || !data.is_active) {
+            throw new Error("حساب کاربری غیرفعال است.");
+          }
+
+          return data;
+        },
+        staleTime: 5 * 60 * 1000,
+        retry: false,
+      })
+      .then((data) => {
+        if (isCurrent) setProfile(data);
+      })
+      .catch(async () => {
         if (!isCurrent) return;
-        if (error || !data || !data.is_active) {
-          setProfile(null);
-          await supabase.auth.signOut();
-          return;
-        }
-        setProfile(data);
+        setProfile(null);
+        await supabase.auth.signOut();
       })
       .finally(() => {
         if (isCurrent) setIsProfileLoading(false);
