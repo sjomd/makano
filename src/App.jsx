@@ -1,58 +1,59 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+
 import AppLayout from "./ui/AppLayout";
-import Home from "./pages/public/Home";
-import Favorites from "./pages/public/Favorites";
-import Tickets from "./pages/public/Tickets";
+const Home = lazy(() => import("./pages/public/Home"));
+const Favorites = lazy(() => import("./pages/public/Favorites"));
+const Tickets = lazy(() => import("./pages/public/Tickets"));
 import { DarkModeProvider } from "./context/DarkModecontext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import Stays from "./pages/public/Stays";
-import Stay from "./pages/public/Stay";
+const Stays = lazy(() => import("./pages/public/Stays"));
+const Stay = lazy(() => import("./pages/public/Stay"));
 import ProfileLayout from "./pages/public/ProfileLayout";
-import MyTripsPage from "./ui/booking/MyTripsPage";
-import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
+const MyTripsPage = lazy(() => import("./ui/booking/MyTripsPage"));
+const UserBookingDetailsPage = lazy(() => import("./ui/booking/UserBookingDetailsPage"));
 import useAuth from "./hooks/auth/useAuth";
 import { AuthPageSkeleton, PageLoadingSkeleton, StayDetailSkeleton } from "./ui/Skeletons";
 import HomePageSkeleton from "./ui/HomePageSkeleton";
-import MyFavoritesPage from "./ui/favorite/MyFavoritesPage";
-import MyAccountPage from "./ui/account/MyAccountpage";
-import AuthPage from "./features/authentication/AuthPage";
+const MyFavoritesPage = lazy(() => import("./ui/favorite/MyFavoritesPage"));
+const MyAccountPage = lazy(() => import("./ui/account/MyAccountpage"));
+const AuthPage = lazy(() => import("./features/authentication/AuthPage"));
 import ProtectedRoute from "./features/authentication/ProtectedRoute";
-import ResetPassword from "./features/authentication/forget-password/ResetPassword";
+const ResetPassword = lazy(() => import("./features/authentication/forget-password/ResetPassword"));
 import { Toaster } from "react-hot-toast";
 import { queryClient } from "./services/queryClient";
 import NotFoundPage from "./ui/NotFoundPage";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorFallback from "./ui/ErrorFallback";
-import AboutUsPage from "./pages/public/AboutUsPage";
-import ContactUsPage from "./pages/public/ContactUsPage";
-import BlogIndexPage from "./pages/public/BlogIndexPage";
-import BlogArticlePage from "./pages/public/BlogArticlePage";
-import FaqPage from "./pages/public/FaqPage";
-import TermsPage from "./pages/public/TermsPage";
-import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
+const AboutUsPage = lazy(() => import("./pages/public/AboutUsPage"));
+const ContactUsPage = lazy(() => import("./pages/public/ContactUsPage"));
+const BlogIndexPage = lazy(() => import("./pages/public/BlogIndexPage"));
+const BlogArticlePage = lazy(() => import("./pages/public/BlogArticlePage"));
+const FaqPage = lazy(() => import("./pages/public/FaqPage"));
+const TermsPage = lazy(() => import("./pages/public/TermsPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/public/PrivacyPolicyPage"));
 import AdminLayout from "./layouts/admin/AdminLayout";
-import AdminAnalyticsPage from "./features/admin/analytics/AdminAnalyticsPage";
-import AdminStaysPage from "./features/admin/stays/AdminStaysPage";
-import AdminStayDetailPage from "./features/admin/stays/AdminStayDetailPage";
-import AdminBookingRequestsPage from "./features/admin/bookingRequests/AdminBookingRequestsPage";
-import AdminBookingsPage from "./features/admin/bookings/AdminBookingsPage";
-import AdminBookingDetailsPage from "./features/admin/bookings/AdminBookingDetailsPage";
-import AdminTasksPage from "./features/admin/tasks/AdminTasksPage";
-import AdminCitiesPage from "./features/admin/cities/AdminCitiesPage";
-import AdminArticlesPage from "./features/admin/articles/AdminArticlesPage";
-import AdminArticleEditorPage from "./features/admin/articles/AdminArticleEditorPage";
-import PaymentPage from "./pages/public/PaymentPage";
-import AdminSettingsPage from "./features/admin/settings/AdminSettingsPage";
-import AdminReviewsPage from "./features/admin/reviews/AdminReviewsPage";
-import AdminTransactionsPage from "./features/admin/transactions/AdminTransactionsPage";
-import AdminUsersPage from "./features/admin/users/AdminUsersPage";
-import AdminAdminsPage from "./features/admin/admins/AdminAdminsPage";
-import MyTransactionsPage from "./ui/payment/MyTransactionsPage";
-import AdminTicketsPage from "./features/admin/tickets/AdminTicketsPage";
-import AdminActivityLogsPage from "./features/admin/activityLogs/AdminActivityLogsPage";
-import CustomerSupportTicketsPage from "./ui/support/CustomerSupportTicketsPage";
+const AdminAnalyticsPage = lazy(() => import("./features/admin/analytics/AdminAnalyticsPage"));
+const AdminStaysPage = lazy(() => import("./features/admin/stays/AdminStaysPage"));
+const AdminStayDetailPage = lazy(() => import("./features/admin/stays/AdminStayDetailPage"));
+const AdminBookingRequestsPage = lazy(() => import("./features/admin/bookingRequests/AdminBookingRequestsPage"));
+const AdminBookingsPage = lazy(() => import("./features/admin/bookings/AdminBookingsPage"));
+const AdminBookingDetailsPage = lazy(() => import("./features/admin/bookings/AdminBookingDetailsPage"));
+const AdminTasksPage = lazy(() => import("./features/admin/tasks/AdminTasksPage"));
+const AdminCitiesPage = lazy(() => import("./features/admin/cities/AdminCitiesPage"));
+const AdminArticlesPage = lazy(() => import("./features/admin/articles/AdminArticlesPage"));
+const AdminArticleEditorPage = lazy(() => import("./features/admin/articles/AdminArticleEditorPage"));
+const PaymentPage = lazy(() => import("./pages/public/PaymentPage"));
+const AdminSettingsPage = lazy(() => import("./features/admin/settings/AdminSettingsPage"));
+const AdminReviewsPage = lazy(() => import("./features/admin/reviews/AdminReviewsPage"));
+const AdminTransactionsPage = lazy(() => import("./features/admin/transactions/AdminTransactionsPage"));
+const AdminUsersPage = lazy(() => import("./features/admin/users/AdminUsersPage"));
+const AdminAdminsPage = lazy(() => import("./features/admin/admins/AdminAdminsPage"));
+const MyTransactionsPage = lazy(() => import("./ui/payment/MyTransactionsPage"));
+const AdminTicketsPage = lazy(() => import("./features/admin/tickets/AdminTicketsPage"));
+const AdminActivityLogsPage = lazy(() => import("./features/admin/activityLogs/AdminActivityLogsPage"));
+const CustomerSupportTicketsPage = lazy(() => import("./ui/support/CustomerSupportTicketsPage"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -102,6 +103,7 @@ function App() {
         <BrowserRouter>
           <ScrollToTop />
           <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
+            <Suspense fallback={<PageLoadingSkeleton />}>
             <Routes>
               <Route element={<AppLayout />}>
                 <Route index element={<AuthRedirect />} />
@@ -160,6 +162,7 @@ function App() {
               <Route path="payment/:bookingId" element={<PaymentPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+          </Suspense>
           </ErrorBoundary>
           <Toaster position="top-center" gutter={10} containerStyle={{ margin: "12px", zIndex: 9999 }} toastOptions={{ duration: 3500, className: "mekano-toast", success: { duration: 3500, className: "mekano-toast mekano-toast-success" }, error: { duration: 5000, className: "mekano-toast mekano-toast-error" }, loading: { className: "mekano-toast mekano-toast-loading" } }} />
         </BrowserRouter>
