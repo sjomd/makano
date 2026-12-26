@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
 import useUserProfile from "@/features/authentication/useUserProfile";
-import NeonSpinner from "@/ui/NeonSpinner";
 import { useAdminTasks } from "@/hooks/tasks/useAdminTasks";
 import TasksToolbar from "./TasksToolbar";
 import TaskItem from "./TaskItem";
@@ -67,7 +67,7 @@ export default function AdminTasksPage() {
     setIsModalOpen(true);
   }
 
-  if (isProfileLoading || isLoading) return <NeonSpinner />;
+  if (isProfileLoading || isLoading) return <ListRowsSkeleton count={5} />;
   if (isProfileError || isError) {
     return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">دریافت اطلاعات تسک‌ها ناموفق بود: {profileError?.message || error?.message}</div>;
   }
