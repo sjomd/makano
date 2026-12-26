@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { HiArrowRight, HiCheck } from "react-icons/hi";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { DetailPageSkeleton } from "@/ui/Skeletons";
 import StayMediaManager from "./StayMediaManager";
 import StayDetailsForm from "./StayDetailsForm";
 import { useAdminStay } from "@/hooks/stays/useAdminStay";
@@ -236,7 +236,7 @@ export default function AdminStayDetailPage() {
     }
   }
 
-  if (isLoadingOptions || (!isCreating && isLoading)) return <NeonSpinner />;
+  if (isLoadingOptions || (!isCreating && isLoading)) return <DetailPageSkeleton />;
 
   if (optionsError || !options || (!isCreating && (isError || !stay))) {
     return (
