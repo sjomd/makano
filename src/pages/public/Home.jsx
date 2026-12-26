@@ -11,6 +11,7 @@ import { useRegularCities } from "@/hooks/cities/useRegularCities";
 import { useNortherncities } from "@/hooks/cities/useNorthernCities";
 import { useStays } from "@/hooks/stays/useStays";
 import { useSpecialOffer } from "@/hooks/stays/useSpecialOffer";
+import { SpecialOfferSkeleton } from "@/ui/Skeletons";
 
 function Home() {
   const { regularCities = [], isLoading: isLoadingCities } = useRegularCities();
@@ -27,7 +28,7 @@ function Home() {
   });
 
   const { northernCities = [], isLoading: isLoadingNorthern } = useNortherncities();
-  const { specialStay } = useSpecialOffer();
+  const { specialStay, isLoading: isLoadingSpecial } = useSpecialOffer();
 
   return (
     <>
@@ -75,7 +76,7 @@ function Home() {
           cardComponent={CityCard}
         />
 
-        {specialStay && <SpecialOfferSection {...specialStay} />}
+        {isLoadingSpecial ? <SpecialOfferSkeleton /> : specialStay ? <SpecialOfferSection {...specialStay} /> : null}
 
         <BlogSection />
         <TrustSection />
