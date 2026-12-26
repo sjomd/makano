@@ -39,7 +39,7 @@ function SeoLinksSection() {
           {seoLinks.map((link) => (
             <Link
               key={link.id}
-              to={link.url}
+              to={link.params ? `/stays?${link.params}` : "/stays"}
               className="font-SansRegular muted hover:text-primary text-[11px] sm:text-xs transition-colors whitespace-nowrap"
             >
               {link.title}
