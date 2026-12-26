@@ -20,11 +20,10 @@ export function StayCardSkeleton({ compact = false }) {
 
 export function CityCardSkeleton() {
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-      <Skeleton className="aspect-[5/4] w-full rounded-none" />
-      <div className="space-y-2 p-3">
-        <Skeleton className="mx-auto h-4 w-1/2" />
-        <Skeleton className="mx-auto h-3 w-1/3" />
+    <div className="relative flex h-70 w-50 shrink-0 flex-col overflow-hidden rounded-2xl shadow-md sm:h-80 sm:w-57.5">
+      <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
+      <div className="absolute inset-x-0 bottom-0 z-10 p-4">
+        <Skeleton className="h-5 w-2/5 bg-white/20" />
       </div>
     </div>
   );
@@ -59,11 +58,14 @@ export function StayDetailSkeleton() {
 
 export function PageLoadingSkeleton() {
   return (
-    <div className="mx-auto min-h-[55vh] w-full max-w-7xl space-y-6 px-4 py-8" dir="rtl" role="status" aria-label="در حال بارگذاری">
-      <Skeleton className="h-9 w-1/3" />
-      <Skeleton className="h-4 w-1/2" />
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, index) => <StayCardSkeleton key={index} />)}
+    <div className="min-h-screen w-full bg-base px-4 py-8 text-main" dir="rtl" role="status" aria-label="در حال بارگذاری">
+      <div className="mx-auto w-full max-w-7xl space-y-6">
+        <Skeleton className="h-14 w-full rounded-2xl" />
+        <Skeleton className="h-9 w-1/3" />
+        <Skeleton className="h-4 w-1/2" />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => <StayCardSkeleton key={index} />)}
+        </div>
       </div>
     </div>
   );
