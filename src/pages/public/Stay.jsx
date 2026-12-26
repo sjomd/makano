@@ -60,6 +60,7 @@ function Stay() {
         subtitle="گزینه‌هایی نزدیک به انتخاب شما از نظر موقعیت و ویژگی‌ها"
         to={relateStaysFilterUrl}
         data={relatedStays}
+        isLoading={isLoading2}
         cardComponent={StayCard}
       />
     </div>
