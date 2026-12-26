@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { BOOKING_STATUSES } from "./bookingsData";
 import BookingsToolbar from "./BookingsToolbar";
 import BookingItem from "./BookingItem";
 import { useGetBookings } from "@/hooks/bookings/useGetBookings";
-import NeonSpinner from "@/ui/NeonSpinner";
 
 const CANCELLED_STATUSES = [
   "cancelled_by_host",
@@ -44,7 +44,7 @@ export default function AdminBookingsPage() {
     });
   }, [bookings, search, status]);
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={6} />;
   if (error) {
     return (
       <div className="bg-card border border-border rounded-2xl p-6 text-sm text-rose-400">
