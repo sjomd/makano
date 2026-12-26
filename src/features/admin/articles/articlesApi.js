@@ -23,7 +23,7 @@ export async function getArticles() {
 }
 
 export async function createArticle(payload, userId) {
-  const { coverFile, removeCover, ...articlePayload } = payload;
+  const { coverFile, ...articlePayload } = payload;
   let uploadedCover = null;
 
   try {
