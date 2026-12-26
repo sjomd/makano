@@ -915,3 +915,23 @@ html {
   max-width: 96%;
   flex: 0 0 auto;
 }
+
+/* Fix react-multi-date-picker default today and hover circles.
+   Keep the custom .day-content-box card and range styles intact. */
+.clean-modern-calendar .rmdp-day.rmdp-today > span.sd,
+.clean-modern-calendar .rmdp-day.rmdp-today .day-num {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+}
+
+.clean-modern-calendar
+  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) .day-num:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+}
