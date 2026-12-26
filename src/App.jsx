@@ -13,7 +13,7 @@ import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
 import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
 import useAuth from "./hooks/auth/useAuth";
-import { PageLoadingSkeleton } from "./ui/Skeletons";
+import { PageLoadingSkeleton, StayDetailSkeleton } from "./ui/Skeletons";
 import HomePageSkeleton from "./ui/HomePageSkeleton";
 import MyFavoritesPage from "./ui/favorite/MyFavoritesPage";
 import MyAccountPage from "./ui/account/MyAccountpage";
@@ -67,10 +67,18 @@ function ScrollToTop() {
 function App() {
   const { user, isLoading } = useAuth();
   if (isLoading) {
-    const isHomeRoute = window.location.pathname === "/" || window.location.pathname === "/home";
+    const pathname = window.location.pathname;
+    const isHomeRoute = pathname === "/" || pathname === "/home";
+    const isStayDetailRoute = /^\\/stays\\/[^/]+\\/?$/.test(pathname);
     return (
       <DarkModeProvider>
-        {isHomeRoute ? <HomePageSkeleton /> : <PageLoadingSkeleton />}
+        {isHomeRoute ? (
+          <HomePageSkeleton />
+        ) : isStayDetailRoute ? (
+          <StayDetailSkeleton />
+        ) : (
+          <PageLoadingSkeleton />
+        )}
       </DarkModeProvider>
     );
   }
