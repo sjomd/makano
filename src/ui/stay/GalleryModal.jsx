@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { HiX, HiChevronRight, HiChevronLeft } from "react-icons/hi";
 
 function GalleryModal({
@@ -8,47 +8,51 @@ function GalleryModal({
   initialIndex = 0,
   title,
 }) {
-  const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  console.log(images);
+  const [selection, setSelection] = useState({
+    initialIndex,
+    index: initialIndex,
+  });
+  const currentIndex =
+    selection.initialIndex === initialIndex ? selection.index : initialIndex;
   const allimages = images.map((img) => img.image_url);
-  // هر بار که مودال باز می‌شود، ایندکس را روی عکس کلیک‌شده تنظیم کن
-  useEffect(() => {
-    setCurrentIndex(initialIndex);
-  }, [initialIndex]);
 
-  // بستن مودال با دکمه Esc و جابجایی با فلش‌های کیبورد
-  useEffect(() => {
-    if (!isOpen) return;
+  const nextImage = useCallback(() => {
+    setSelection({
+      initialIndex,
+      index: currentIndex === images.length - 1 ? 0 : currentIndex + 1,
+    });
+  }, [currentIndex, images.length, initialIndex]);
 
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") nextImage();
-      if (e.key === "ArrowLeft") prevImage();
+  const prevImage = useCallback(() => {
+    setSelection({
+      initialIndex,
+      index: currentIndex === 0 ? images.length - 1 : currentIndex - 1,
+    });
+  }, [currentIndex, images.length, initialIndex]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") nextImage();
+      if (event.key === "ArrowLeft") prevImage();
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    // جلوگیری از اسکرول صفحه اصلی وقتی مودال باز است
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, currentIndex]);
+  }, [isOpen, nextImage, onClose, prevImage]);
 
   if (!isOpen) return null;
 
-  const nextImage = () => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  const prevImage = () => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
   return (
     <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 lg:p-8 animate-fadeIn">
-      {/* هدر مودال: عنوان اقامتگاه، شمارنده و دکمه بستن */}
       <div className="flex items-center justify-between text-white z-10">
         <div className="flex items-center gap-x-3">
           <span className="bg-white/10 backdrop-blur-md px-3 py-1 rounded-xl text-xs font-PeydaMedium border border-white/20">
@@ -68,7 +72,6 @@ function GalleryModal({
         </button>
       </div>
 
-      {/* تصویر اصلی وسط مودال همراه با دکمه‌های ناوبری */}
       <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
         {images.length > 1 && (
           <>
@@ -91,18 +94,17 @@ function GalleryModal({
           src={allimages[currentIndex]}
           alt={`${title} - ${currentIndex + 1}`}
           className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300"
-          onError={(e) => {
-            e.currentTarget.src = "/images/placeholder-villa.jpg";
+          onError={(event) => {
+            event.currentTarget.src = "/images/placeholder-villa.jpg";
           }}
         />
       </div>
 
-      {/* نوار تصاویر بندانگشتی (Thumbnails) پایین مودال */}
       <div className="hidden sm:flex items-center justify-center gap-2 overflow-x-auto py-2 z-10 max-w-4xl mx-auto w-full">
-        {allimages.map((img, index) => (
+        {allimages.map((image, index) => (
           <button
             key={index}
-            onClick={() => setCurrentIndex(index)}
+            onClick={() => setSelection({ initialIndex, index })}
             className={`relative h-16 w-24 shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
               currentIndex === index
                 ? "border-primary scale-105 shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)]"
@@ -110,11 +112,11 @@ function GalleryModal({
             }`}
           >
             <img
-              src={img}
+              src={image}
               alt={`thumbnail-${index}`}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                e.currentTarget.src = "/images/placeholder-villa.jpg";
+              onError={(event) => {
+                event.currentTarget.src = "/images/placeholder-villa.jpg";
               }}
             />
           </button>
