@@ -33,7 +33,17 @@ export default function AdminArticlesPage() {
     }
   }, []);
 
-  useEffect(() => { loadArticles(); }, [loadArticles]);
+  useEffect(() => {
+    let active = true;
+    getArticles()
+      .then((data) => { if (active) setArticles(data); })
+      .catch((error) => {
+        console.error("Failed to load articles:", error);
+        toast.error("دریافت مقالات با خطا مواجه شد.");
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
