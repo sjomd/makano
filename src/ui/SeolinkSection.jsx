@@ -1,20 +1,20 @@
 import { Link } from "react-router";
 
 const seoLinks = [
-  { id: 1, title: "اجاره ویلا در رامسر", url: "/s/ramsar-villa" },
-  { id: 2, title: "اقامتگاه بوم‌گردی قشم", url: "/s/qeshm-ecolodge" },
-  { id: 3, title: "اجاره روزانه خانه در تهران", url: "/s/tehran-house" },
-  { id: 4, title: "اجاره کلبه جنگلی در ماسال", url: "/s/masal-cabin" },
-  { id: 5, title: "اجاره ویلا استخردار کردان", url: "/s/kordan-pool-villa" },
-  { id: 6, title: "سوئیت ارزان در مشهد", url: "/s/mashhad-suite" },
-  { id: 7, title: "اجاره آپارتمان مبله در کیش", url: "/s/kish-apartment" },
-  { id: 8, title: "ویلا ساحلی متل قو", url: "/s/motel-qoo-villa" },
-  { id: 9, title: "اقامتگاه سنتی کاشان", url: "/s/kashan-traditional" },
-  { id: 10, title: "اجاره کلبه چوبی شمال", url: "/s/shomal-wooden-cabin" },
-  { id: 11, title: "رزرو اقامتگاه در اصفهان", url: "/s/isfahan-stays" },
-  { id: 12, title: "اجاره ویلا لوکس لواسان", url: "/s/lavasan-luxury-villa" },
-  { id: 13, title: "ویلا با میز بیلیارد", url: "/s/billiard-villa" },
-  { id: 14, title: "اجاره ویلا برای تولد", url: "/s/birthday-villa" },
+  { id: 1, title: "اجاره ویلا در رامسر", params: "city-ilike=ramsar" },
+  { id: 2, title: "اقامتگاه در قشم", params: "city-ilike=qeshm" },
+  { id: 3, title: "اجاره اقامتگاه در تهران", params: "city-ilike=tehran" },
+  { id: 4, title: "اجاره کلبه در ماسال", params: "city-ilike=masal" },
+  { id: 5, title: "اقامتگاه استخردار", params: "amenities-in=pool" },
+  { id: 6, title: "اقامتگاه اقتصادی", params: "price_per_night-lte=2500000" },
+  { id: 7, title: "اقامتگاه در کیش", params: "city-ilike=kish" },
+  { id: 8, title: "اقامتگاه در متل قو", params: "city-ilike=motaleghoo" },
+  { id: 9, title: "اقامتگاه در کاشان", params: "city-ilike=kashan" },
+  { id: 10, title: "اقامتگاه در شمال ایران", params: "city-ilike=rasht" },
+  { id: 11, title: "اقامتگاه در اصفهان", params: "city-ilike=isfahan" },
+  { id: 12, title: "اقامتگاه لوکس", params: "sortBy=price_per_night-desc" },
+  { id: 13, title: "اقامتگاه‌های مناسب خانواده", params: "capacity-gte=4" },
+  { id: 14, title: "همه اقامتگاه‌های مکانو", params: "" },
 ];
 
 function SeoLinksSection() {
@@ -27,13 +27,10 @@ function SeoLinksSection() {
         {/* عنوان و توضیحات کوتاه سئویی */}
         <div className="mb-6">
           <h3 className="font-PeydaBlack main text-sm sm:text-base mb-2">
-            از شمال تا جنوب ایران، با مکانو جورِ جوره
+            اقامتگاه مناسب سفرت را در مکانو پیدا کن
           </h3>
           <p className="font-SansRegular muted text-[11px] sm:text-xs leading-relaxed max-w-4xl">
-            سفر همیشه با خودش یک حال خوب دارد. چه به دنبال اجاره ویلا ساحلی در
-            شمال باشید، چه رزرو یک اقامتگاه بوم‌گردی در دل کویر، مکانو بهترین
-            گزینه‌ها را با تضمین کیفیت برای شما فراهم کرده است. با چند کلیک،
-            اقامتگاه رویایی خود را پیدا کنید.
+            برای پیدا کردن اقامتگاه، مقصد و امکانات موردنظرت را انتخاب کن و گزینه‌های موجود را بر اساس قیمت و ویژگی‌ها مقایسه کن. جزئیات هر اقامتگاه و شرایط رزرو پیش از ثبت درخواست در دسترس توست.
           </p>
         </div>
 
