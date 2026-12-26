@@ -19,7 +19,7 @@ function Stays() {
   }
 
   return (
-    <div className="w-full pt-2 lg:pt-23 pb-8">
+    <div className="w-full pt-2 pb-8">
       <div className="max-w-[1570px] mx-auto px-4 sm:px-6 lg:px-8">
         <FilterBar />
 
