@@ -16,6 +16,7 @@ export default function CustomerSupportTicketsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState(null);
+  const [showConversation, setShowConversation] = useState(false);
   const [reply, setReply] = useState("");
   const { data: tickets = [], isLoading, isError, error } = useQuery({
     queryKey: ["mySupportTickets", user?.id],
@@ -62,9 +63,9 @@ export default function CustomerSupportTicketsPage() {
         <p className="mt-1 text-xs text-muted">درخواست‌های ثبت‌شده و پاسخ کارشناسان مکانو را از این قسمت پیگیری کنید.</p>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
-        <aside className="min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-3">
+        <aside className={`${showConversation ? "hidden" : "block"} lg:block min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-3`}>
           {tickets.map((item) => (
-            <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
+            <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-[10px] text-primary" dir="ltr">#{item.ticket_number}</span><StatusBadge status={item.status} /></div>
               <p className="mt-2 truncate text-xs font-PeydaBold text-main">{item.subject}</p>
               <p className="mt-1 line-clamp-2 text-[10px] leading-5 text-muted">{item.last_message}</p>
@@ -74,7 +75,8 @@ export default function CustomerSupportTicketsPage() {
           {!tickets.length && <div className="py-10 text-center"><HiOutlineChatAlt2 className="mx-auto mb-3 text-3xl text-muted" /><p className="text-xs font-PeydaBold text-main">هنوز درخواستی ثبت نکرده‌اید.</p><p className="mt-1 text-[10px] leading-5 text-muted">از صفحه تماس با ما درخواست جدیدی برای پشتیبانی ارسال کنید.</p></div>}
         </aside>
 
-        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className={`${showConversation ? "flex" : "hidden"} lg:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <button type="button" onClick={() => setShowConversation(false)} className="mx-3 mt-3 inline-flex w-fit rounded-lg border border-border bg-base px-3 py-2 text-xs text-main lg:hidden">بازگشت به فهرست تیکت‌ها</button>
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineChatAlt2 className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">گفتگویی برای نمایش وجود ندارد</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات گفتگو ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
