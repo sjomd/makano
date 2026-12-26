@@ -5,7 +5,7 @@ import { HiOutlineBriefcase, HiArrowLeft } from "react-icons/hi";
 import TripsFilterBar from "./TripsFilterBar";
 import TripCard from "./TripCard";
 import { useGetUserBookings } from "./useGetUserBookings";
-import NeonSpinner from "../NeonSpinner";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 
 const PAST_STATUSES = [
   "completed",
@@ -41,7 +41,7 @@ export default function MyTripsPage() {
     [userBookings, activeTab],
   );
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={4} />;
 
   return (
     <div className="space-y-6">
