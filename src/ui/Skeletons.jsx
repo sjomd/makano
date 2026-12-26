@@ -70,3 +70,27 @@ export function PageLoadingSkeleton() {
     </div>
   );
 }
+
+
+export function SpecialOfferSkeleton() {
+  return (
+    <section className="w-full py-8">
+      <div className="mx-auto max-w-[1570px] px-4 sm:px-6 lg:px-8">
+        <div className="grid overflow-hidden rounded-4xl border border-border bg-card lg:grid-cols-12">
+          <Skeleton className="aspect-[16/10] w-full rounded-none sm:aspect-[16/9] lg:col-span-6 lg:aspect-auto lg:min-h-110" />
+          <div className="flex flex-col justify-between space-y-5 p-6 sm:p-8 lg:col-span-6 lg:p-9">
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-8 w-4/5" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+              <div className="flex gap-3"><Skeleton className="h-10 w-28 rounded-xl" /><Skeleton className="h-10 w-32 rounded-xl" /></div>
+              <div className="grid grid-cols-1 gap-4 border-t border-border/50 pt-5 sm:grid-cols-2"><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-16 w-full rounded-xl" /></div>
+            </div>
+            <div className="flex items-end justify-between gap-4 border-t border-border/60 pt-5"><Skeleton className="h-8 w-1/3" /><Skeleton className="h-12 w-44 rounded-xl" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
