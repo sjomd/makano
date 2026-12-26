@@ -10,6 +10,7 @@ import DateObject from "react-date-object";
 import { HiOutlineRefresh, HiOutlineSearch, HiOutlineClipboardList } from "react-icons/hi";
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminActivityLogs } from "./adminActivityLogsApi";
+import { AdminTableSkeleton } from "@/ui/Skeletons";
 
 const ACTION_LABELS = {
   create: "ایجاد",
@@ -256,7 +257,7 @@ export default function AdminActivityLogsPage() {
 
       <section className="rounded-2xl border border-border bg-card overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-sm text-muted">در حال دریافت گزارش فعالیت‌ها...</div>
+          <div className="p-4 sm:p-5"><AdminTableSkeleton rows={7} columns={4} /></div>
         ) : isError ? (
           <div className="p-8 text-center space-y-3">
             <p className="text-sm text-rose-500">دریافت گزارش‌ها با خطا مواجه شد.</p>
