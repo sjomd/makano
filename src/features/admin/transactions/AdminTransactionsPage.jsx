@@ -47,7 +47,6 @@ export default function AdminTransactionsPage() {
 
   const succeeded = transactions.filter((item) => item.status === "succeeded");
   const pending = transactions.filter((item) => item.status === "pending");
-  const failed = transactions.filter((item) => ["failed", "cancelled"].includes(item.status));
   const totalPaid = succeeded.reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
   return (

@@ -43,7 +43,7 @@ function Open({ children, opens, name, payload }) {
   return cloneElement(children, { onClick: handleClick });
 }
 
-function Window({ children, name, title, proFilter = false }) {
+function Window({ children, name, title }) {
   const { openName, payload, close } = useContext(ModalContext);
   const isOpen = name === openName;
 

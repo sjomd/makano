@@ -8,7 +8,7 @@ import { logout } from "@/services/authApi";
 import useUserProfile from "@/features/authentication/useUserProfile";
 
 export default function ProfileLayout({ user }) {
-  const { profile, isLoading } = useUserProfile(user?.id);
+  const { profile } = useUserProfile(user?.id);
   const navigate = useNavigate();
   function handleLogout() {
     logout?.();
