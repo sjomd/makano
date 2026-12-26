@@ -11,6 +11,7 @@ import {
 import { useGetSettings } from "@/hooks/settings/useGetSettings";
 import { useUpdateAutoBookingStatus } from "./useUpdateAutoBookingStatus";
 import { useUpdateSettings } from "./useUpdateSettings";
+import { AdminSettingsSkeleton } from "@/ui/Skeletons";
 
 const DEFAULT_SETTINGS = {
   weekend_markup_percent: 0,
@@ -74,7 +75,7 @@ export default function AdminSettingsPage() {
   const isAutoBookingEnabled = settings?.auto_booking_enabled ?? false;
 
   if (isLoading) {
-    return <p className="text-sm text-muted">در حال دریافت تنظیمات...</p>;
+    return <AdminSettingsSkeleton />;
   }
 
   if (getSettingsError) {
