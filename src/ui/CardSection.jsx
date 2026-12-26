@@ -46,12 +46,12 @@ function CardSection({
           <div className="flex gap-4 sm:gap-5 py-2">
             {isLoading
               ? Array.from({ length: 4 }, (_, index) => (
-                  <div key={index} className="w-65 sm:w-70 flex shrink-0">
+                  <div key={index} className={skeletonType === "city" ? "w-50 sm:w-57.5 flex shrink-0" : "w-65 sm:w-70 flex shrink-0"}>
                     {skeletonType === "city" ? <CityCardSkeleton /> : <StayCardSkeleton />}
                   </div>
                 ))
               : data.map((item) => (
-                  <div key={item.id} className="w-65 sm:w-70 flex shrink-0">
+                  <div key={item.id} className={skeletonType === "city" ? "w-50 sm:w-57.5 flex shrink-0" : "w-65 sm:w-70 flex shrink-0"}>
                     <CardComponent {...item} />
                   </div>
                 ))}
