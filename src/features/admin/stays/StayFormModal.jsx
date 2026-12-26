@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { HiX } from "react-icons/hi";
 import { STAY_AMENITIES, STAY_CATEGORIES, STAY_CITIES } from "./staysData";
 
@@ -14,20 +14,14 @@ const EMPTY_FORM = {
   amenities: [],
 };
 
-export default function StayFormModal({
+function StayFormModalContent({
   isOpen,
   initialStay,
   onClose,
   onSave,
 }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => initialStay ? { ...EMPTY_FORM, ...initialStay } : EMPTY_FORM);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (initialStay) setForm({ ...EMPTY_FORM, ...initialStay });
-    else setForm(EMPTY_FORM);
-    setError("");
-  }, [initialStay, isOpen]);
 
   if (!isOpen) return null;
 
@@ -245,4 +239,9 @@ export default function StayFormModal({
       </div>
     </div>
   );
+}
+
+export default function StayFormModal(props) {
+  const key = `${props.isOpen}-${props.initialStay?.id ?? "new"}`;
+  return <StayFormModalContent key={key} {...props} />;
 }
