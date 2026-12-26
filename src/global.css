@@ -1151,3 +1151,57 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .mekano-skeleton::after { animation: none; }
 }
+
+
+/* Mekano premium toast notifications */
+.mekano-toast {
+  direction: rtl !important;
+  text-align: right !important;
+  width: min(440px, calc(100vw - 28px)) !important;
+  max-width: calc(100vw - 28px) !important;
+  min-height: 66px !important;
+  padding: 15px 18px !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  border-radius: 18px !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 18px 55px rgba(2, 6, 23, 0.28), 0 3px 12px rgba(2, 6, 23, 0.12) !important;
+  font-family: "PeydaMedium", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.9 !important;
+  letter-spacing: -0.01em !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+.mekano-toast-success {
+  border-color: rgba(16, 185, 129, 0.38) !important;
+  background: linear-gradient(135deg, #102b28 0%, #111827 72%) !important;
+}
+
+.mekano-toast-error {
+  border-color: rgba(244, 63, 94, 0.42) !important;
+  background: linear-gradient(135deg, #351b27 0%, #111827 72%) !important;
+}
+
+.mekano-toast-loading {
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  background: linear-gradient(135deg, #172b49 0%, #111827 72%) !important;
+}
+
+.mekano-toast [role="status"],
+.mekano-toast [role="alert"] {
+  color: #f8fafc !important;
+  font-family: "PeydaMedium", sans-serif !important;
+}
+
+@media (max-width: 640px) {
+  .mekano-toast {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-height: 60px !important;
+    padding: 13px 15px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+  }
+}
