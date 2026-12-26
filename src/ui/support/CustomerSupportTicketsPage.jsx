@@ -75,7 +75,7 @@ export default function CustomerSupportTicketsPage() {
           {!tickets.length && <div className="py-10 text-center"><HiOutlineChatAlt2 className="mx-auto mb-3 text-3xl text-muted" /><p className="text-xs font-PeydaBold text-main">هنوز درخواستی ثبت نکرده‌اید.</p><p className="mt-1 text-[10px] leading-5 text-muted">از صفحه تماس با ما درخواست جدیدی برای پشتیبانی ارسال کنید.</p></div>}
         </aside>
 
-        <div className={`${showConversation ? "flex" : "hidden"} lg:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className={`${showConversation ? "flex" : "hidden"} lg:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
           <button type="button" onClick={() => setShowConversation(false)} className="mx-3 mt-3 inline-flex w-fit rounded-lg border border-border bg-base px-3 py-2 text-xs text-main lg:hidden">بازگشت به فهرست تیکت‌ها</button>
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineChatAlt2 className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">گفتگویی برای نمایش وجود ندارد</p></div>
