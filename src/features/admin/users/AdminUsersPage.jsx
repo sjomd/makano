@@ -56,6 +56,7 @@ export default function AdminUsersPage() {
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-400">دریافت کاربران ناموفق بود: {error?.message}</div>;
 
   async function handleRoleChange(item, nextRole, event) {
+    const selectElement = event.currentTarget;
     const previousRole = item.role;
     const confirmed = await confirm({
       title: "تغییر سطح دسترسی",
@@ -64,7 +65,7 @@ export default function AdminUsersPage() {
       danger: true,
     });
     if (!confirmed) {
-      event.target.value = previousRole;
+      selectElement.value = previousRole;
       return;
     }
     roleMutation.mutate({ userId: item.id, role: nextRole });
