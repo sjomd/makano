@@ -9,7 +9,7 @@ import {
 import { getBookingById } from "@/services/bookingsApi";
 import { formatPersianDateRange } from "@/utils/dateUtils";
 import { formatToman } from "@/utils/helpers";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { DetailPageSkeleton } from "@/ui/Skeletons";
 
 const STATUS_LABELS = {
   pending_approval: "در انتظار تأیید میزبان",
@@ -54,7 +54,7 @@ export default function UserBookingDetailsPage({ user }) {
     enabled: Boolean(bookingId && user?.id),
   });
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <DetailPageSkeleton />;
 
   if (error || !booking) {
     return (
