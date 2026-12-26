@@ -64,6 +64,16 @@ function ScrollToTop() {
   return null;
 }
 
+const ADMIN_ROLES = ["owner", "admin", "developer", "blogger", "support"];
+
+function AuthRedirect() {
+  const { profile, isLoading } = useAuth();
+
+  if (isLoading) return <PageLoadingSkeleton />;
+
+  return <Navigate replace to={ADMIN_ROLES.includes(profile?.role) ? "/admin" : "/home"} />;
+}
+
 function App() {
   const { user, isLoading } = useAuth();
   if (isLoading) {
@@ -94,7 +104,7 @@ function App() {
           <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
             <Routes>
               <Route element={<AppLayout />}>
-                <Route index element={<Navigate replace to="home" />} />
+                <Route index element={<AuthRedirect />} />
                 <Route path="home" element={<Home />} />
                 <Route path="stays" element={<Stays />} />
                 <Route path="/stays/:id" element={<Stay />} />
