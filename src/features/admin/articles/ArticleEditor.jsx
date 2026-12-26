@@ -75,10 +75,6 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
     }
   }
 
-  function handleImageButtonClick() {
-    imageInputRef.current?.click();
-  }
-
   function addLink() {
     if (!editor) return;
     const previous = editor.getAttributes("link").href || "";
@@ -180,7 +176,7 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
           addLink,
           editor.isActive("link"),
         )}
-        {tool("افزودن تصویر", <ImageIcon size={16} />, handleImageButtonClick)}
+        {tool("افزودن تصویر", <ImageIcon size={16} />, () => imageInputRef.current?.click())}
         <input
           ref={imageInputRef}
           type="file"

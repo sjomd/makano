@@ -70,6 +70,8 @@ export function ConfirmProvider({ children }) {
   );
 }
 
+// Context modules intentionally export a provider and its matching hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useConfirm() {
   const context = useContext(ConfirmContext);
   if (!context) throw new Error("useConfirm must be used within ConfirmProvider");
