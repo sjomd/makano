@@ -28,14 +28,14 @@ function StayCard({
     // block و w-full باعث می‌شوند کارت در موبایل عرض کامل بگیرد
     <Link
       to={`/stays/${id}`}
-      className=" w-full h-full bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-md transition-all flex flex-col relative group"
+      className="w-full h-full bg-card rounded-[1.35rem] overflow-hidden border border-border/70 shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col relative group"
     >
       {/* بخش تصویر */}
-      <div className="relative w-full aspect-4/3 overflow-hidden bg-base">
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-base">
         <img
           src={cover_image}
           alt={title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
         {/* دکمه لایک */}
         <FavoriteButton
@@ -61,7 +61,7 @@ function StayCard({
         )}
       </div>
       {/* بخش اطلاعات */}
-      <div className="p-4 flex flex-col grow">
+      <div className="p-4 sm:p-[1.125rem] flex flex-col grow">
         <h3 className="font-PeydaBlack main text-sm sm:text-base mb-2 line-clamp-1">
           {title}
         </h3>
