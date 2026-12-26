@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import {
   HiOutlineSearch,
   HiOutlineEye,
@@ -11,7 +12,6 @@ import {
 import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
 import useUserProfile from "@/features/authentication/useUserProfile";
-import NeonSpinner from "@/ui/NeonSpinner";
 import { useAdminStayReviews } from "@/hooks/stays/useAdminStayReviews";
 
 function formatDate(value) {
@@ -127,7 +127,7 @@ export default function AdminReviewsPage() {
     }
   }
 
-  if (isProfileLoading || (canManage && isLoading)) return <NeonSpinner />;
+  if (isProfileLoading || (canManage && isLoading)) return <ListRowsSkeleton count={5} />;
   if (isProfileError || isError) {
     return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">دریافت نظرات ناموفق بود: {error?.message || "خطا در دریافت اطلاعات کاربر"}</div>;
   }
