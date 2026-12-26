@@ -165,6 +165,7 @@ export default function AppCalendar({
           weekDays={weekDays}
           range
           rangeHover
+          highlightToday={false}
           numberOfMonths={numberOfMonths}
           minDate={new DateObject({ calendar: persian })}
           value={calendarValue}
