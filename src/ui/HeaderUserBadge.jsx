@@ -3,13 +3,21 @@ import { HiChevronDown } from "react-icons/hi";
 import UserDropdownMenu from "./UserDropdownMenu";
 import useAuth from "@/hooks/auth/useAuth";
 import useUserProfile from "@/features/authentication/useUserProfile";
-import NeonSpinner from "./NeonSpinner";
+import { Skeleton } from "@/ui/Skeletons";
 
 export default function HeaderUserBadge() {
   const [isOpen, setIsOpen] = useState(false);
   const { user } = useAuth();
   const { profile, isLoading } = useUserProfile(user?.id);
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-x-2.5 rounded-2xl border border-border bg-card py-1.5 pl-3 pr-1.5" role="status" aria-label="در حال بارگذاری پروفایل">
+        <Skeleton className="h-8 w-8 rounded-xl" />
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-4 w-4 rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="relative" dir="rtl">
@@ -32,7 +40,7 @@ export default function HeaderUserBadge() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              profile.full_name.charAt(0)
+              profile?.full_name?.charAt(0) || " "
             )}
           </div>
           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-card" />
@@ -51,8 +59,8 @@ export default function HeaderUserBadge() {
 
       {isOpen && (
         <UserDropdownMenu
-          phone={profile.phone}
-          role={profile.role}
+          phone={profile?.phone}
+          role={profile?.role}
           onClose={() => setIsOpen(false)}
         />
       )}
