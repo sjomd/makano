@@ -13,7 +13,7 @@ import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
 import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
 import useAuth from "./hooks/auth/useAuth";
-import NeonSpinner from "./ui/NeonSpinner";
+import { PageLoadingSkeleton } from "./ui/Skeletons";
 import MyFavoritesPage from "./ui/favorite/MyFavoritesPage";
 import MyAccountPage from "./ui/account/MyAccountpage";
 import AuthPage from "./features/authentication/AuthPage";
@@ -65,7 +65,7 @@ function ScrollToTop() {
 
 function App() {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <PageLoadingSkeleton />;
   return (
     <DarkModeProvider>
       <QueryClientProvider client={queryClient}>
