@@ -34,6 +34,7 @@ import TermsPage from "./pages/public/TermsPage";
 import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
 import AdminLayout from "./layouts/admin/AdminLayout";
 import AdminOverviewPage from "./features/admin/overview/AdminOverviewPage";
+import AdminAnalyticsPage from "./features/admin/analytics/AdminAnalyticsPage";
 import AdminStaysPage from "./features/admin/stays/AdminStaysPage";
 import AdminStayDetailPage from "./features/admin/stays/AdminStayDetailPage";
 import AdminBookingRequestsPage from "./features/admin/bookingRequests/AdminBookingRequestsPage";
@@ -123,6 +124,7 @@ function App() {
               <Route path="login" element={<AuthPage />} />
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminOverviewPage />} />
+                <Route path="finance" element={<AdminAnalyticsPage mode="finance" />} />
                 <Route path="stays" element={<AdminStaysPage />} />
                 {/* <Route path="stays/new" element={<AdminStayDetailPage />} /> */}
                 <Route path="stays/:stayId" element={<AdminStayDetailPage />} />
