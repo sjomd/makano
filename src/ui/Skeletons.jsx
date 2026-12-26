@@ -170,3 +170,38 @@ export function SupportPageSkeleton() {
     </div>
   );
 }
+
+
+export function AuthPageSkeleton() {
+  return (
+    <main className="flex min-h-[80vh] items-center justify-center px-4 py-10" dir="rtl" role="status" aria-label="در حال بارگذاری فرم ورود">
+      <section className="relative w-full max-w-md overflow-hidden rounded-[32px] border border-border bg-card p-6 shadow-2xl sm:p-8">
+        <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-border bg-base p-1.5">
+          <Skeleton className="h-10 rounded-xl" />
+          <Skeleton className="h-10 rounded-xl" />
+        </div>
+        <div className="mb-7 flex flex-col items-center gap-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-3 w-64 max-w-full" />
+        </div>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-12 w-full rounded-2xl" />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            <Skeleton className="h-12 w-full rounded-2xl" />
+          </div>
+          <Skeleton className="mt-2 h-12 w-full rounded-2xl" />
+          <div className="border-t border-border/60 pt-5">
+            <Skeleton className="mx-auto h-3 w-44" />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
