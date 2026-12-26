@@ -129,7 +129,7 @@ export default function AdminTicketsPage() {
   }
 
   return (
-    <section className="space-y-5" dir="rtl">
+    <section className="flex h-full min-h-0 flex-col gap-5 overflow-hidden" dir="rtl">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-lg font-PeydaBlack text-main">صندوق پشتیبانی</h1>
@@ -145,8 +145,8 @@ export default function AdminTicketsPage() {
         <div className="rounded-2xl border border-border bg-card p-4"><p className="text-[11px] text-muted">بسته‌شده</p><p className="mt-2 text-2xl font-PeydaBlack text-main">{tickets.filter((item) => item.status === "closed").length.toLocaleString("fa-IR")}</p></div>
       </div>
 
-      <div className="grid min-h-[620px] grid-cols-1 gap-4 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
-        <aside className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
+        <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3">
           <div className="relative">
             <HiOutlineSearch className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="جستجوی نام، ایمیل، کد یا موضوع..." className="w-full rounded-xl border border-border bg-base py-3 pr-10 pl-3 text-xs text-main outline-none focus:border-primary" />
@@ -154,7 +154,7 @@ export default function AdminTicketsPage() {
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {STATUS_FILTERS.map(([value, label]) => <button key={value} type="button" onClick={() => setStatusFilter(value)} className={`shrink-0 rounded-lg border px-2.5 py-2 text-[10px] transition-colors ${statusFilter === value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted hover:text-main"}`}>{label}</button>)}
           </div>
-          <div className="space-y-2">
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {filtered.map((item) => (
               <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
                 <div className="flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ export default function AdminTicketsPage() {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineSupport className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">یک درخواست را انتخاب کنید</p><p className="mt-1 text-xs text-muted">گفتگو و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات درخواست ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
