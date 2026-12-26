@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { HiOutlineSearch } from "react-icons/hi";
 import { useGetBookingRequests } from "@/hooks/bookings/useGetBookingRequests";
@@ -53,10 +53,7 @@ export default function AdminBookingRequestsPage() {
       .filter(Boolean);
   }, [groups, search]);
 
-  useEffect(() => {
-    if (!openStayId && filteredGroups[0])
-      setOpenStayId(filteredGroups[0].stayId);
-  }, [filteredGroups, openStayId]);
+  const activeOpenStayId = openStayId ?? filteredGroups[0]?.stayId ?? null;
 
   if (isLoading) return <ListRowsSkeleton count={5} />;
   if (error)
@@ -90,7 +87,7 @@ export default function AdminBookingRequestsPage() {
             <StayRequestRow
               key={group.stayId}
               group={group}
-              isOpen={openStayId === group.stayId}
+              isOpen={activeOpenStayId === group.stayId}
               onToggle={() =>
                 setOpenStayId((prev) =>
                   prev === group.stayId ? null : group.stayId,
