@@ -3,7 +3,7 @@ import { HiOutlineReceiptTax } from "react-icons/hi";
 import { formatToman } from "@/utils/helpers";
 import useAuth from "@/hooks/auth/useAuth";
 import { getMyTransactions } from "@/services/transactionsApi";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { TransactionPageSkeleton } from "@/ui/Skeletons";
 import { TRANSACTION_STATUS, formatTransactionDate } from "./transactionUtils";
 
 function TransactionStatus({ status }) {
@@ -19,7 +19,7 @@ export default function MyTransactionsPage() {
     enabled: Boolean(user?.id),
   });
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <TransactionPageSkeleton />;
 
   const successful = transactions.filter((item) => item.status === "succeeded");
   const totalPaid = successful.reduce((sum, item) => sum + Number(item.amount || 0), 0);
