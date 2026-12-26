@@ -16,20 +16,12 @@ const EMPTY_ARTICLE = {
 
 const toSlug = (str) => str.trim().toLowerCase().replace(/\\s+/g, "-").replace(/[^a-z0-9\\u0600-\\u06FF-]/g, "");
 
-export default function ArticleFormModal({ isOpen, initialArticle, onClose, onSave, isSaving = false }) {
-  const [form, setForm] = useState(EMPTY_ARTICLE);
+function ArticleFormModalContent({ isOpen, initialArticle, onClose, onSave, isSaving = false }) {
+  const [form, setForm] = useState(() => initialArticle ? { ...EMPTY_ARTICLE, ...initialArticle } : EMPTY_ARTICLE);
   const [coverFile, setCoverFile] = useState(null);
-  const [coverPreview, setCoverPreview] = useState(null);
+  const [coverPreview, setCoverPreview] = useState(initialArticle?.cover_image || null);
   const [removeCover, setRemoveCover] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setForm(initialArticle ? { ...EMPTY_ARTICLE, ...initialArticle } : EMPTY_ARTICLE);
-    setCoverFile(null);
-    setCoverPreview(initialArticle?.cover_image || null);
-    setRemoveCover(false);
-    setError("");
-  }, [initialArticle, isOpen]);
 
   useEffect(() => () => {
     if (coverPreview?.startsWith("blob:")) URL.revokeObjectURL(coverPreview);
@@ -182,4 +174,9 @@ export default function ArticleFormModal({ isOpen, initialArticle, onClose, onSa
       </form>
     </AdminModal>
   );
+}
+
+export default function ArticleFormModal(props) {
+  const key = `${props.isOpen}-${props.initialArticle?.id ?? "new"}`;
+  return <ArticleFormModalContent key={key} {...props} />;
 }

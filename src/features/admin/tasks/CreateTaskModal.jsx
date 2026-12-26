@@ -1,24 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PRIORITY_MAP, TASK_PRIORITIES, TASK_STATUS_MAP, TASK_STATUSES, toDateTimeLocal } from "./tasksData";
 
 const EMPTY_FORM = { title: "", description: "", assignedTo: "", priority: "medium", dueAt: "", status: "todo" };
 
-export default function CreateTaskModal({ isOpen, onClose, onSubmit, members, task, isSaving }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+function CreateTaskModalContent({ isOpen, onClose, onSubmit, members, task, isSaving }) {
+  const [form, setForm] = useState(() => task ? {
+    title: task.title ?? "",
+    description: task.description ?? "",
+    assignedTo: task.assigned_to ?? "",
+    priority: task.priority ?? "medium",
+    dueAt: toDateTimeLocal(task.due_at),
+    status: task.status ?? "todo",
+  } : { ...EMPTY_FORM, assignedTo: members[0]?.id ?? "" });
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setForm(task ? {
-      title: task.title ?? "",
-      description: task.description ?? "",
-      assignedTo: task.assigned_to ?? "",
-      priority: task.priority ?? "medium",
-      dueAt: toDateTimeLocal(task.due_at),
-      status: task.status ?? "todo",
-    } : { ...EMPTY_FORM, assignedTo: members[0]?.id ?? "" });
-    setError("");
-  }, [isOpen, task, members]);
 
   if (!isOpen) return null;
 
@@ -93,4 +87,9 @@ export default function CreateTaskModal({ isOpen, onClose, onSubmit, members, ta
       </form>
     </div>
   );
+}
+
+export default function CreateTaskModal(props) {
+  const key = `${props.isOpen}-${props.task?.id ?? "new"}-${props.members[0]?.id ?? ""}`;
+  return <CreateTaskModalContent key={key} {...props} />;
 }

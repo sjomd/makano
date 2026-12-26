@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineChatAlt2, HiOutlinePaperAirplane } from "react-icons/hi";
 import toast from "react-hot-toast";
@@ -23,14 +23,13 @@ export default function CustomerSupportTicketsPage() {
     queryFn: getMySupportTickets,
     enabled: Boolean(user?.id),
   });
-  useEffect(() => {
-    if (!selectedId && tickets[0]) setSelectedId(tickets[0].id);
-    if (selectedId && !tickets.some((ticket) => ticket.id === selectedId)) setSelectedId(tickets[0]?.id ?? null);
-  }, [tickets, selectedId]);
+  const activeSelectedId = tickets.some((ticket) => ticket.id === selectedId)
+    ? selectedId
+    : tickets[0]?.id ?? null;
   const { data: detail, isLoading: isDetailLoading, isError: isDetailError, error: detailError } = useQuery({
-    queryKey: ["supportTicketDetail", selectedId],
-    queryFn: () => getSupportTicketDetail(selectedId),
-    enabled: Boolean(selectedId && user?.id),
+    queryKey: ["supportTicketDetail", activeSelectedId],
+    queryFn: () => getSupportTicketDetail(activeSelectedId),
+    enabled: Boolean(activeSelectedId && user?.id),
   });
   const mutation = useMutation({
     mutationFn: addSupportTicketMessage,
@@ -38,7 +37,7 @@ export default function CustomerSupportTicketsPage() {
       setReply("");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["mySupportTickets", user?.id] }),
-        queryClient.invalidateQueries({ queryKey: ["supportTicketDetail", selectedId] }),
+        queryClient.invalidateQueries({ queryKey: ["supportTicketDetail", activeSelectedId] }),
       ]);
       toast.success("پیام شما برای پشتیبانی ارسال شد.");
     },
@@ -52,8 +51,8 @@ export default function CustomerSupportTicketsPage() {
   const messages = detail?.messages ?? [];
   function sendReply(event) {
     event.preventDefault();
-    if (!reply.trim() || !selectedId) return;
-    mutation.mutate({ ticketId: selectedId, message: reply.trim() });
+    if (!reply.trim() || !activeSelectedId) return;
+    mutation.mutate({ ticketId: activeSelectedId, message: reply.trim() });
   }
 
   return (
@@ -65,7 +64,7 @@ export default function CustomerSupportTicketsPage() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
         <aside className={`${showConversation ? "hidden" : "block"} lg:block min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-3`}>
           {tickets.map((item) => (
-            <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
+            <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${activeSelectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-[10px] text-primary" dir="ltr">#{item.ticket_number}</span><StatusBadge status={item.status} /></div>
               <p className="mt-2 truncate text-xs font-PeydaBold text-main">{item.subject}</p>
               <p className="mt-1 line-clamp-2 text-[10px] leading-5 text-muted">{item.last_message}</p>
@@ -77,7 +76,7 @@ export default function CustomerSupportTicketsPage() {
 
         <div className={`${showConversation ? "flex" : "hidden"} lg:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
           <button type="button" onClick={() => setShowConversation(false)} className="mx-3 mt-3 inline-flex w-fit rounded-lg border border-border bg-base px-3 py-2 text-xs text-main lg:hidden">بازگشت به فهرست تیکت‌ها</button>
-          {!selectedId ? (
+          {!activeSelectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineChatAlt2 className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">گفتگویی برای نمایش وجود ندارد</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات گفتگو ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
             <div className="flex flex-1 flex-col gap-4 p-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-3/4" /><Skeleton className="h-20 w-2/3" /><Skeleton className="mt-auto h-20 w-full" /></div>

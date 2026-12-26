@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -14,7 +14,7 @@ const idleButton =
   "border-border bg-base text-muted hover:border-primary/40 hover:text-main";
 
 export default function ArticleEditor({ value, onChange, disabled = false }) {
-  const imageInputRef = useRef(null);
+  const imageInputId = useId();
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState("");
 
@@ -54,7 +54,7 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
   }, [disabled, editor]);
 
   function handleImageButtonClick() {
-    imageInputRef.current?.click();
+    document.getElementById(imageInputId)?.click();
   }
 
   async function handleImageChange(event) {
@@ -182,7 +182,7 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
         )}
         {tool("افزودن تصویر", <ImageIcon size={16} />, handleImageButtonClick)}
         <input
-          ref={imageInputRef}
+          id={imageInputId}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="hidden"

@@ -47,8 +47,7 @@ function mapStayToForm(stay) {
   };
 }
 
-export default function AdminStayDetailPage() {
-  const { stayId } = useParams();
+function AdminStayDetailPageContent({ stayId }) {
   const navigate = useNavigate();
   const isCreating = stayId === "new";
   const { stay, isLoading, isError, error } = useAdminStay(isCreating ? null : stayId);
@@ -58,50 +57,45 @@ export default function AdminStayDetailPage() {
   const { updateStay, isPending: isUpdating } = useUpdateStay();
   const { saveMedia, isPending: isSavingMedia } = useSaveStayMedia();
 
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [amenityIds, setAmenityIds] = useState([]);
-  const [ruleIds, setRuleIds] = useState([]);
-  const [coverImage, setCoverImage] = useState(null);
+  const [formOverrides, setFormOverrides] = useState({});
+  const form = {
+    ...(stay ? mapStayToForm(stay) : EMPTY_FORM),
+    ...(isCreating && options ? {
+      city_id: String(options.cities[0]?.id ?? ""),
+      property_type_id: String(options.propertyTypes[0]?.id ?? ""),
+      region_type_id: String(options.regionTypes[0]?.id ?? ""),
+    } : {}),
+    ...formOverrides,
+  };
+  const [amenityIdsOverride, setAmenityIdsOverride] = useState(null);
+  const [ruleIdsOverride, setRuleIdsOverride] = useState(null);
+  const amenityIds = amenityIdsOverride ?? (stay?.property_amenity ?? []).map((item) => item.amenity_id);
+  const ruleIds = ruleIdsOverride ?? (stay?.property_rule ?? []).map((item) => item.rule_id);
+  const setAmenityIds = setAmenityIdsOverride;
+  const setRuleIds = setRuleIdsOverride;
+  const [coverImageOverride, setCoverImageOverride] = useState(undefined);
+  const coverImage = coverImageOverride === undefined
+    ? (stay?.cover_image ? { preview: stay.cover_image, isExisting: true } : null)
+    : coverImageOverride;
+  const setCoverImage = setCoverImageOverride;
   const [removeCover, setRemoveCover] = useState(false);
-  const [gallery, setGallery] = useState([]);
+  const [galleryOverride, setGalleryOverride] = useState(undefined);
+  const gallery = galleryOverride ?? (stay?.stay_images ?? []).map((image) => ({
+    id: image.id,
+    image_url: image.image_url,
+    display_order: image.display_order,
+    preview: image.image_url,
+    isExisting: true,
+  }));
+  const setGallery = setGalleryOverride;
   const [removedGallery, setRemovedGallery] = useState([]);
   const previewUrls = useRef(new Set());
 
   useEffect(() => {
-    if (isCreating && options) {
-      setForm((current) => ({
-        ...current,
-        city_id: current.city_id || String(options.cities[0]?.id ?? ""),
-        property_type_id: current.property_type_id || String(options.propertyTypes[0]?.id ?? ""),
-        region_type_id: current.region_type_id || String(options.regionTypes[0]?.id ?? ""),
-      }));
-    }
-  }, [isCreating, options]);
-
-  useEffect(() => {
-    if (isCreating || !stay) return;
-
-    setForm(mapStayToForm(stay));
-    setAmenityIds((stay.property_amenity ?? []).map((item) => item.amenity_id));
-    setRuleIds((stay.property_rule ?? []).map((item) => item.rule_id));
-    setCoverImage(stay.cover_image ? { preview: stay.cover_image, isExisting: true } : null);
-    setRemoveCover(false);
-    setGallery(
-      (stay.stay_images ?? []).map((image) => ({
-        id: image.id,
-        image_url: image.image_url,
-        display_order: image.display_order,
-        preview: image.image_url,
-        isExisting: true,
-      })),
-    );
-    setRemovedGallery([]);
-  }, [isCreating, stay]);
-
-  useEffect(() => {
+    const urls = previewUrls.current;
     return () => {
-      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
-      previewUrls.current.clear();
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
     };
   }, []);
 
@@ -134,7 +128,7 @@ export default function AdminStayDetailPage() {
   }
 
   function handleChange(field, value) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setFormOverrides((current) => ({ ...current, [field]: value }));
   }
 
   function toggleId(current, setter, id) {
@@ -299,4 +293,9 @@ export default function AdminStayDetailPage() {
       </div>
     </form>
   );
+}
+
+export default function AdminStayDetailPage() {
+  const { stayId } = useParams();
+  return <AdminStayDetailPageContent key={stayId} stayId={stayId} />;
 }

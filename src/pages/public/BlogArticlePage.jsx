@@ -8,23 +8,22 @@ export default function BlogArticlePage() {
   const [article, setArticle] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadedSlug, setLoadedSlug] = useState(null);
 
   useEffect(() => {
     let active = true;
-    setIsLoading(true);
-    setArticle(null);
-    setNotFound(false);
     getPublishedArticleBySlug(slug)
       .then((item) => {
         if (!active) return;
-        if (!item) setNotFound(true);
-        else setArticle(item);
+        setArticle(item || null);
+        setNotFound(!item);
+        setLoadedSlug(slug);
       })
       .catch((error) => {
         console.error("Failed to load article:", error);
-        if (active) setNotFound(true);
+        if (active) { setNotFound(true); setArticle(null); setLoadedSlug(slug); }
       })
-      .finally(() => active && setIsLoading(false));
+      .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, [slug]);
 
@@ -45,7 +44,7 @@ export default function BlogArticlePage() {
     };
   }, [article]);
 
-  if (isLoading) return <div className="min-h-[60vh] animate-pulse bg-base" />;
+  if (isLoading || loadedSlug !== slug) return <div className="min-h-[60vh] animate-pulse bg-base" />;
   if (notFound || !article) {
     return <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center px-4 text-center" dir="rtl">
       <h1 className="font-PeydaBold text-xl text-main">مقاله پیدا نشد</h1>
