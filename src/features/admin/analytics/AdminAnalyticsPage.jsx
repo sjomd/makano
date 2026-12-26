@@ -115,7 +115,7 @@ function makeChart(transactions, range) {
   return [...groups.values()];
 }
 
-function getOccupancy(stays, bookings, range) {
+function getOccupancy(stays, bookings, transactions, range) {
   const bounds = getRange(range);
   const from = asDate(bounds.start);
   const to = addDays(asDate(bounds.end), 1);
@@ -125,14 +125,19 @@ function getOccupancy(stays, bookings, range) {
   let occupied = 0;
   const rows = activeStays.map((stay) => {
     const occupiedDates = new Set();
-    bookings.filter((booking) => booking.stay_id === stay.id && activeBooking(booking) && overlaps(dateOnly(booking.check_in), dateOnly(booking.check_out), bounds.start, toISODate(to))).forEach((booking) => {
+    const stayBookings = bookings.filter((booking) => booking.stay_id === stay.id && activeBooking(booking) && overlaps(dateOnly(booking.check_in), dateOnly(booking.check_out), bounds.start, toISODate(to)));
+    stayBookings.forEach((booking) => {
       const start = asDate(dateOnly(booking.check_in)) < from ? from : asDate(dateOnly(booking.check_in));
       const end = asDate(dateOnly(booking.check_out)) > to ? to : asDate(dateOnly(booking.check_out));
       for (let day = new Date(start); day < end; day = addDays(day, 1)) occupiedDates.add(toISODate(day));
     });
     const nights = occupiedDates.size;
     occupied += nights;
-    return { ...stay, nights, capacity: totalNights, rate: totalNights ? nights / totalNights * 100 : 0 };
+    const bookingIds = new Set(stayBookings.map((booking) => booking.id));
+    const periodRevenue = transactions
+      .filter((item) => item.status === "succeeded" && bookingIds.has(item.booking_id) && dateOnly(item.completed_at || item.created_at) >= bounds.start && dateOnly(item.completed_at || item.created_at) <= bounds.end)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    return { ...stay, nights, bookingCount: stayBookings.length, revenue: periodRevenue, capacity: totalNights, rate: totalNights ? nights / totalNights * 100 : 0 };
   }).sort((a, b) => b.rate - a.rate);
   return { capacity, occupied, available: Math.max(0, capacity - occupied), rate: capacity ? occupied / capacity * 100 : 0, rows };
 }
@@ -159,7 +164,7 @@ export default function AdminAnalyticsPage({ mode = "finance" }) {
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-500">دریافت اطلاعات مدیریتی ناموفق بود: {error?.message}</div>;
 
   const { bookings, stays, transactions } = data;
-  const occupancy = getOccupancy(stays, bookings, range);
+  const occupancy = getOccupancy(stays, bookings, transactions, range);
   const revenue = getPeriodRevenue(transactions, range);
   const commission = Math.round(revenue * COMMISSION_RATE / 100);
   const paidTransactions = transactions.filter((item) => item.status === "succeeded");
@@ -207,7 +212,7 @@ export default function AdminAnalyticsPage({ mode = "finance" }) {
         <div className="mt-2 flex justify-between text-[10px] text-muted"><span>اشغال {occupancy.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span><span>خالی {(100 - occupancy.rate).toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div>
       </Panel>
       <Panel title="عملکرد اقامتگاه‌ها" subtitle="رتبه‌بندی بر اساس درصد اشغال در بازه انتخابی">
-        <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-right text-xs"><thead className="border-b border-border text-[10px] text-muted"><tr><th className="pb-3">اقامتگاه</th><th className="pb-3">شب رزروشده</th><th className="pb-3">شب خالی</th><th className="pb-3">ضریب اشغال</th><th className="pb-3">وضعیت</th></tr></thead><tbody className="divide-y divide-border/70">{occupancy.rows.map((stay) => <tr key={stay.id}><td className="py-3 font-PeydaBold text-main">{stay.title}</td><td className="py-3">{number(stay.nights)}</td><td className="py-3">{number(Math.max(0, stay.capacity - stay.nights))}</td><td className="py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-base"><div className="h-full rounded-full bg-primary" style={{ width: stay.rate + "%" }} /></div><span>{stay.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div></td><td className="py-3"><span className={`rounded-lg px-2 py-1 text-[10px] ${stay.is_active ? "bg-emerald-500/10 text-emerald-500" : "bg-base text-muted"}`}>{stay.is_active ? "فعال" : "غیرفعال"}</span></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-right text-xs"><thead className="border-b border-border text-[10px] text-muted"><tr><th className="pb-3">اقامتگاه</th><th className="pb-3">شب رزروشده</th><th className="pb-3">شب خالی</th><th className="pb-3">تعداد رزرو</th><th className="pb-3">فروش</th><th className="pb-3">ضریب اشغال</th><th className="pb-3">وضعیت</th></tr></thead><tbody className="divide-y divide-border/70">{occupancy.rows.map((stay) => <tr key={stay.id}><td className="py-3 font-PeydaBold text-main">{stay.title}</td><td className="py-3">{number(stay.nights)}</td><td className="py-3">{number(Math.max(0, stay.capacity - stay.nights))}</td><td className="py-3">{number(stay.bookingCount)}</td><td className="py-3 whitespace-nowrap font-PeydaBold text-main">{money(stay.revenue)} تومان</td><td className="py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-base"><div className="h-full rounded-full bg-primary" style={{ width: stay.rate + "%" }} /></div><span>{stay.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div></td><td className="py-3"><span className={`rounded-lg px-2 py-1 text-[10px] ${stay.is_active ? "bg-emerald-500/10 text-emerald-500" : "bg-base text-muted"}`}>{stay.is_active ? "فعال" : "غیرفعال"}</span></td></tr>)}</tbody></table></div>
         {!occupancy.rows.length && <p className="py-8 text-center text-xs text-muted">اقامتگاه فعالی برای گزارش وجود ندارد.</p>}
       </Panel>
       <Panel title="وضعیت تراکنش‌ها" subtitle="آمار کلی تراکنش‌های ثبت‌شده">
