@@ -37,7 +37,6 @@ function MobileSearchContent({ onClose }) {
   const handleApplyFilters = () => {
     const rawParams = getUrlParams();
     const queryParams = new URLSearchParams(rawParams);
-    console.log(queryParams.toString());
     navigate(`/stays?${queryParams.toString()}`);
     if (onClose) onClose();
   };
@@ -55,7 +54,7 @@ function MobileSearchContent({ onClose }) {
       >
         <AccordionItem value="city" className="border-b border-border pb-2">
           <AccordionTrigger className="text-sm font-PeydaMedium text-main hover:text-primary transition-colors py-3">
-            {city ? findName.name : "مقصد"}
+            {city ? (findName?.name || "مقصد انتخاب‌شده") : "مقصد"}
           </AccordionTrigger>
           <AccordionContent className="pt-2 pb-3">
             <CityField />
