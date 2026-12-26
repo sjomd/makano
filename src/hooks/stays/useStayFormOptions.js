@@ -1,4 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
+import { getStayFormCities } from "@/services/citiesAPI";
 import {
   getAmenities,
   getPropertyTypes,
@@ -12,11 +13,8 @@ export function useStayFormOptions() {
   const [cities, propertyTypes, regionTypes, amenities, rules] = useQueries({
     queries: [
       {
-        queryKey: ["allCities"],
-        queryFn: async () => {
-          const { getAllCities } = await import("@/services/citiesAPI");
-          return getAllCities();
-        },
+        queryKey: ["stayFormCities"],
+        queryFn: getStayFormCities,
         staleTime: REFERENCE_DATA_STALE_TIME,
       },
       {
