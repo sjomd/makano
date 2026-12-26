@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 import { useStays } from "@/hooks/stays/useStays";
 import SatyCard from "@/ui/SatyCard"; // یا کارت مخصوص اقامتگاه‌ها
-import MakanoLoader from "@/ui/MakanoLoader"; // لودر اختصاصی شما
+import { Skeleton, StayCardSkeleton } from "@/ui/Skeletons";
 
 import SortBy from "@/ui/SortBy";
 import FilterBar from "@/ui/FilterBar";
@@ -10,14 +10,6 @@ function Stays() {
   const [searchParams] = useSearchParams();
   const currentFilter = Object.fromEntries(searchParams.entries());
   const { stays, isLoading } = useStays(currentFilter);
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-[60vh]">
-        <MakanoLoader />
-      </div>
-    );
-  }
-
   return (
     <div className="w-full pt-2 pb-8">
       <div className="max-w-[1570px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -29,7 +21,7 @@ function Stays() {
               اقامتگاه‌های مکانو
             </h1>
             <span className="text-sm sm:text-[16px] lg:text-lg muted font-SansRegular">
-              {stays?.length} اقامتگاه
+              {isLoading ? <Skeleton className="mt-1 h-3 w-20" /> : `${stays?.length} اقامتگاه`}
             </span>
           </div>
 
@@ -44,11 +36,13 @@ function Stays() {
           />
         </div>
 
-        {stays && stays.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="در حال بارگذاری اقامتگاه‌ها">
+            {Array.from({ length: 8 }, (_, index) => <StayCardSkeleton key={index} />)}
+          </div>
+        ) : stays.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {stays.map((stay) => (
-              <SatyCard key={stay.id} {...stay} />
-            ))}
+            {stays.map((stay) => <SatyCard key={stay.id} {...stay} />)}
           </div>
         ) : (
           <div className="text-center py-16 bg-card border border-border rounded-2xl">
