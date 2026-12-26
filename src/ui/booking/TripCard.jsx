@@ -6,6 +6,7 @@ import {
   HiOutlineCreditCard,
   HiOutlineX,
 } from "react-icons/hi";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { STATUS_META } from "./tripsConfig";
 import { formatToman } from "@/utils/helpers";
@@ -20,7 +21,14 @@ export default function TripCard({ trip }) {
   const navigate = useNavigate();
   const { cancelBooking, isPending: isCancelling } = useCancelBooking();
   const confirm = useConfirm();
-  const isPaymentExpired = trip.expires_at && new Date(trip.expires_at).getTime() <= Date.now();
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!trip.expires_at) return undefined;
+    const timerId = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, [trip.expires_at]);
+  const isPaymentExpired = trip.expires_at && new Date(trip.expires_at).getTime() <= currentTime;
 
   const handleCancel = async () => {
     const confirmed = await confirm({
