@@ -29,4 +29,6 @@ function useDarkMode() {
   return context;
 }
 
+// Context modules intentionally export a provider and its matching hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export { DarkModeProvider, useDarkMode };
