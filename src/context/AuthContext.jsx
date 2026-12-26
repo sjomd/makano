@@ -32,8 +32,6 @@ function AuthProvider({ children }) {
       return () => { isCurrent = false; };
     }
 
-    setIsProfileLoading(true);
-
     queryClient
       .fetchQuery({
         queryKey: ["profile", userId],

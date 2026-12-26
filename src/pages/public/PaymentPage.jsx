@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DetailPageSkeleton } from "@/ui/Skeletons";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
@@ -32,6 +32,12 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
   const naviagte = useNavigate();
   const [step, setStep] = useState("review"); // review | gateway | receipt
   const [receipt, setReceipt] = useState(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, []);
 
   const booking =
     state?.booking ??
@@ -73,7 +79,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
 
   const nights = calcNights(booking.check_in, booking.check_out); //
   const isExpired =
-    booking.expires_at && new Date(booking.expires_at).getTime() <= Date.now();
+    booking.expires_at && new Date(booking.expires_at).getTime() <= currentTime;
   const canProceed = booking.status === "pending_payment" && Boolean(booking.expires_at) && !isExpired; //
   async function createPaymentAttempt() {
     if (!canProceed || isPending) return;

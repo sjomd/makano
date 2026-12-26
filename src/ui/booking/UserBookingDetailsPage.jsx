@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router";
 import {
@@ -43,6 +44,12 @@ function DetailItem({ label, children }) {
 export default function UserBookingDetailsPage({ user }) {
   const { bookingId } = useParams();
   const navigate = useNavigate();
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, []);
 
   const {
     data: booking,
@@ -75,7 +82,7 @@ export default function UserBookingDetailsPage({ user }) {
 
   const stay = booking.stays;
   const paymentExpired =
-    booking.expires_at && new Date(booking.expires_at).getTime() <= Date.now();
+    booking.expires_at && new Date(booking.expires_at).getTime() <= currentTime;
 
   return (
     <section className="max-w-4xl mx-auto space-y-5">
