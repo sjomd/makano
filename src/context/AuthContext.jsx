@@ -28,8 +28,7 @@ function AuthProvider({ children }) {
   useEffect(() => {
     let isCurrent = true;
     if (!userId) {
-      setProfile(null);
-      setIsProfileLoading(false);
+      // The auth-state listener already clears the profile and loading state.
       return () => { isCurrent = false; };
     }
 
@@ -93,4 +92,6 @@ function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// Context modules intentionally export both the provider and its context object.
+// eslint-disable-next-line react-refresh/only-export-components
 export { AuthContext, AuthProvider };
