@@ -13,7 +13,7 @@ import ProfileLayout from "./pages/public/ProfileLayout";
 import MyTripsPage from "./ui/booking/MyTripsPage";
 import UserBookingDetailsPage from "./ui/booking/UserBookingDetailsPage";
 import useAuth from "./hooks/auth/useAuth";
-import { PageLoadingSkeleton, StayDetailSkeleton } from "./ui/Skeletons";
+import { AuthPageSkeleton, PageLoadingSkeleton, StayDetailSkeleton } from "./ui/Skeletons";
 import HomePageSkeleton from "./ui/HomePageSkeleton";
 import MyFavoritesPage from "./ui/favorite/MyFavoritesPage";
 import MyAccountPage from "./ui/account/MyAccountpage";
@@ -70,10 +70,13 @@ function App() {
     const pathname = window.location.pathname;
     const isHomeRoute = pathname === "/" || pathname === "/home";
     const isStayDetailRoute = pathname.startsWith("/stays/") && pathname.split("/").filter(Boolean).length === 2;
+    const isAuthRoute = pathname === "/login";
     return (
       <DarkModeProvider>
         {isHomeRoute ? (
           <HomePageSkeleton />
+        ) : isAuthRoute ? (
+          <AuthPageSkeleton />
         ) : isStayDetailRoute ? (
           <StayDetailSkeleton />
         ) : (
