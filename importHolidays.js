@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import process from "node:process";
 import moment from "moment-jalaali";
 import dotenv from "dotenv";
 import { createClient } from "@supabase/supabase-js";
@@ -52,8 +53,6 @@ function jalaliToGregorian(jalaliDate) {
   }
 
   const gregorianDate = parsedDate.format("YYYY-MM-DD");
-
-  // اعتبارسنجی مجدد تاریخ میلادی خروجی
   const roundTrip = moment(gregorianDate, "YYYY-MM-DD", true);
 
   if (
