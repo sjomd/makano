@@ -6,9 +6,11 @@ import { useAdminStays } from "@/hooks/stays/useAdminStays";
 import { useToggleStayStatus } from "@/hooks/stays/useToggleStayStatus";
 import { StayGridSkeleton } from "@/ui/Skeletons";
 import { normalizeSearch } from "./staysData";
+import { useConfirm } from "@/context/ConfirmContext";
 
 export default function AdminStaysPage() {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const { stays, isLoading, isError, error } = useAdminStays();
   const { setStayActive, isPending: isUpdatingStatus } = useToggleStayStatus();
 
@@ -41,10 +43,17 @@ export default function AdminStaysPage() {
   }, [stays, search, searchBy, statusFilter]);
 
   async function handleToggleStatus(stay) {
-    await setStayActive({
-      id: stay.id,
-      isActive: !stay.is_active,
+    const nextActive = !stay.is_active;
+    const confirmed = await confirm({
+      title: nextActive ? "فعال‌سازی اقامتگاه" : "غیرفعال‌سازی اقامتگاه",
+      message: nextActive
+        ? `اقامتگاه «${stay.title}» دوباره در سایت نمایش داده شود؟`
+        : `اقامتگاه «${stay.title}» از نمایش در سایت خارج شود؟`,
+      confirmText: nextActive ? "بله، فعال شود" : "بله، غیرفعال شود",
+      danger: !nextActive,
     });
+    if (!confirmed) return;
+    await setStayActive({ id: stay.id, isActive: nextActive });
   }
 
   if (isLoading) return <StayGridSkeleton count={8} />;
