@@ -45,7 +45,7 @@ function Stay() {
         initialIndex={modalInitialState}
         onClose={() => setisModalOpen(false)}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:mt-30 lg:mt-28">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6 lg:mt-8">
         <div className="lg:col-span-8">
           <StayHeaderInfo data={stay} isLoading={isLoading} />
           <StayDetailsContent stay={stay} />
