@@ -15,7 +15,10 @@ export default function ProfileLayout({ user }) {
   }
   if (!user) navigate("/");
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-base text-main" dir="rtl">
+    <div
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-base text-main "
+      dir="rtl"
+    >
       {/* هدر مخصوص موبایل و تبلت (تا 1024px) */}
       <ProfileMobileHeader
         user={profile}
