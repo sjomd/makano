@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import {
   HiOutlineCurrencyDollar, HiOutlineHome, HiOutlineCalendar,
   HiOutlineChartBar, HiOutlineClipboardList, HiOutlineArrowUpRight,
-  HiOutlineArrowDownRight, HiOutlineRefresh, HiOutlineCreditCard,
+  HiOutlineArrowDownRight, HiOutlineRefresh, HiOutlineCreditCard, HiOutlineSearch,
 } from "react-icons/hi";
 import { getAdminAnalyticsData } from "./adminAnalyticsApi";
 import { formatToman } from "@/utils/helpers";
@@ -80,15 +80,78 @@ function RangeTabs({ value, onChange }) {
 function RevenueBars({ items, unit = "تومان" }) {
   const max = Math.max(...items.map((item) => item.value), 1);
   if (!items.length) return <div className="py-12 text-center text-xs text-muted">در این بازه داده‌ای برای نمایش وجود ندارد.</div>;
-  return <div className="flex h-56 items-end gap-2 border-b border-border/70 pb-2 pt-5 sm:gap-3">
-    {items.map((item) => <div key={item.label} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-      <span className="max-w-full truncate text-[9px] text-muted opacity-0 transition-opacity group-hover:opacity-100">{unit === "تومان" ? money(item.value) : number(item.value)}</span>
-      <div className="flex h-full w-full max-w-12 items-end overflow-hidden rounded-t-xl bg-base p-1">
-        <div title={unit === "تومان" ? money(item.value) + " تومان" : number(item.value)} style={{ height: Math.max(3, item.value / max * 100) + "%" }} className="w-full rounded-t-lg bg-primary/80 transition-all group-hover:bg-primary" />
+  const chartMinWidth = items.length > 10 ? `${items.length * 30}px` : "100%";
+  return (
+    <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:thin]">
+      <div className="flex h-56 items-end gap-2 border-b border-border/70 pb-2 pt-5 sm:gap-3" style={{ minWidth: chartMinWidth }}>
+        {items.map((item, index) => <div key={item.label + index} className="group flex h-full min-w-[24px] flex-1 flex-col items-center justify-end gap-2">
+          <span className="max-w-full truncate text-[9px] text-muted opacity-0 transition-opacity group-hover:opacity-100">{unit === "تومان" ? money(item.value) : number(item.value)}</span>
+          <div className="flex h-full w-full max-w-12 items-end overflow-hidden rounded-t-xl bg-base p-1">
+            <div title={unit === "تومان" ? money(item.value) + " تومان" : number(item.value)} style={{ height: Math.max(3, item.value / max * 100) + "%" }} className="w-full rounded-t-lg bg-primary/80 transition-all group-hover:bg-primary" />
+          </div>
+          <span className="max-w-full truncate whitespace-nowrap text-[9px] text-muted sm:text-[10px]">{item.label}</span>
+        </div>)}
       </div>
-      <span className="max-w-full truncate text-[9px] text-muted sm:text-[10px]">{item.label}</span>
-    </div>)}
-  </div>;
+    </div>
+  );
+}
+
+function StayPerformanceTable({ rows }) {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("rate");
+  const filteredRows = useMemo(() => rows
+    .filter((stay) => stay.title.toLowerCase().includes(search.trim().toLowerCase()))
+    .filter((stay) => status === "all" || (status === "active" ? stay.is_active : !stay.is_active))
+    .sort((a, b) => {
+      if (sort === "revenue") return b.revenue - a.revenue;
+      if (sort === "bookings") return b.bookingCount - a.bookingCount;
+      if (sort === "rate-asc") return a.rate - b.rate;
+      return b.rate - a.rate;
+    }), [rows, search, status, sort]);
+
+  return <>
+    <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+      <label className="relative min-w-0 flex-1">
+        <HiOutlineSearch className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-base text-muted" />
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="جست‌وجوی نام اقامتگاه..." className="h-10 w-full rounded-xl border border-border bg-base pr-9 pl-3 text-xs text-main outline-none transition focus:border-primary" />
+      </label>
+      <select value={status} onChange={(event) => setStatus(event.target.value)} className="h-10 rounded-xl border border-border bg-base px-3 text-xs text-main outline-none focus:border-primary">
+        <option value="all">همه اقامتگاه‌ها</option>
+        <option value="active">فقط فعال‌ها</option>
+        <option value="inactive">فقط غیرفعال‌ها</option>
+      </select>
+      <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-10 rounded-xl border border-border bg-base px-3 text-xs text-main outline-none focus:border-primary">
+        <option value="rate">بیشترین ضریب اشغال</option>
+        <option value="rate-asc">کمترین ضریب اشغال</option>
+        <option value="revenue">بیشترین فروش</option>
+        <option value="bookings">بیشترین تعداد رزرو</option>
+      </select>
+    </div>
+    <div className="mb-2 flex items-center justify-between text-[10px] text-muted">
+      <span>{number(filteredRows.length)} اقامتگاه</span>
+      <span>برای دیدن موارد بیشتر، داخل جدول اسکرول کنید.</span>
+    </div>
+    <div className="max-h-[480px] overflow-auto rounded-xl border border-border [scrollbar-width:thin]">
+      <table className="w-full min-w-[650px] text-right text-xs">
+        <thead className="sticky top-0 z-10 border-b border-border bg-card text-[10px] text-muted">
+          <tr><th className="px-3 py-3">اقامتگاه</th><th className="py-3">شب رزروشده</th><th className="py-3">شب خالی</th><th className="py-3">تعداد رزرو</th><th className="py-3">فروش</th><th className="py-3">ضریب اشغال</th><th className="py-3">وضعیت</th></tr>
+        </thead>
+        <tbody className="divide-y divide-border/70">
+          {filteredRows.map((stay) => <tr key={stay.id}>
+            <td className="px-3 py-3 font-PeydaBold text-main">{stay.title}</td>
+            <td className="py-3">{number(stay.nights)}</td>
+            <td className="py-3">{number(Math.max(0, stay.capacity - stay.nights))}</td>
+            <td className="py-3">{number(stay.bookingCount)}</td>
+            <td className="whitespace-nowrap py-3 font-PeydaBold text-main">{money(stay.revenue)} تومان</td>
+            <td className="py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-base"><div className="h-full rounded-full bg-primary" style={{ width: stay.rate + "%" }} /></div><span>{stay.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div></td>
+            <td className="py-3"><span className={`rounded-lg px-2 py-1 text-[10px] ${stay.is_active ? "bg-emerald-500/10 text-emerald-500" : "bg-base text-muted"}`}>{stay.is_active ? "فعال" : "غیرفعال"}</span></td>
+          </tr>)}
+          {!filteredRows.length && <tr><td colSpan="7" className="py-10 text-center text-xs text-muted">اقامتگاهی با این فیلتر پیدا نشد.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </>;
 }
 
 function makeChart(transactions, range) {
@@ -211,9 +274,8 @@ export default function AdminAnalyticsPage({ mode = "finance" }) {
         <div className="h-3 overflow-hidden rounded-full bg-base"><div className="h-full rounded-full bg-primary transition-all" style={{ width: occupancy.rate + "%" }} /></div>
         <div className="mt-2 flex justify-between text-[10px] text-muted"><span>اشغال {occupancy.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span><span>خالی {(100 - occupancy.rate).toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div>
       </Panel>
-      <Panel title="عملکرد اقامتگاه‌ها" subtitle="رتبه‌بندی بر اساس درصد اشغال در بازه انتخابی">
-        <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-right text-xs"><thead className="border-b border-border text-[10px] text-muted"><tr><th className="pb-3">اقامتگاه</th><th className="pb-3">شب رزروشده</th><th className="pb-3">شب خالی</th><th className="pb-3">تعداد رزرو</th><th className="pb-3">فروش</th><th className="pb-3">ضریب اشغال</th><th className="pb-3">وضعیت</th></tr></thead><tbody className="divide-y divide-border/70">{occupancy.rows.map((stay) => <tr key={stay.id}><td className="py-3 font-PeydaBold text-main">{stay.title}</td><td className="py-3">{number(stay.nights)}</td><td className="py-3">{number(Math.max(0, stay.capacity - stay.nights))}</td><td className="py-3">{number(stay.bookingCount)}</td><td className="py-3 whitespace-nowrap font-PeydaBold text-main">{money(stay.revenue)} تومان</td><td className="py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-base"><div className="h-full rounded-full bg-primary" style={{ width: stay.rate + "%" }} /></div><span>{stay.rate.toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</span></div></td><td className="py-3"><span className={`rounded-lg px-2 py-1 text-[10px] ${stay.is_active ? "bg-emerald-500/10 text-emerald-500" : "bg-base text-muted"}`}>{stay.is_active ? "فعال" : "غیرفعال"}</span></td></tr>)}</tbody></table></div>
-        {!occupancy.rows.length && <p className="py-8 text-center text-xs text-muted">اقامتگاه فعالی برای گزارش وجود ندارد.</p>}
+      <Panel title="عملکرد اقامتگاه‌ها" subtitle="رتبه‌بندی و جست‌وجوی اقامتگاه‌ها بر اساس عملکرد در بازه انتخابی">
+        <StayPerformanceTable rows={occupancy.rows} />
       </Panel>
       <Panel title="وضعیت تراکنش‌ها" subtitle="آمار کلی تراکنش‌های ثبت‌شده">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-border p-4"><p className="text-[11px] text-muted">پرداخت موفق</p><strong className="mt-2 block text-xl text-emerald-500">{number(paidTransactions.length)}</strong></div><div className="rounded-2xl border border-border p-4"><p className="text-[11px] text-muted">در انتظار</p><strong className="mt-2 block text-xl text-amber-500">{number(pendingTransactions.length)}</strong></div><div className="rounded-2xl border border-border p-4"><p className="text-[11px] text-muted">ناموفق / لغوشده</p><strong className="mt-2 block text-xl text-main">{number(failedTransactions.length)}</strong></div></div>
