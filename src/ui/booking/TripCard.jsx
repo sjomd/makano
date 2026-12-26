@@ -13,17 +13,21 @@ import TripCardHeader from "./TripCardHeader";
 import TripPaymentTimer from "./TripPaymentTimer";
 import { calcNights, formatPersianDateRange } from "@/utils/dateUtils";
 import { useCancelBooking } from "./useCancelBooking";
+import { useConfirm } from "@/context/ConfirmContext";
 
 export default function TripCard({ trip }) {
   const meta = STATUS_META[trip.status] || STATUS_META.pending_approval;
   const navigate = useNavigate();
   const { cancelBooking, isPending: isCancelling } = useCancelBooking();
+  const confirm = useConfirm();
   const isPaymentExpired = trip.expires_at && new Date(trip.expires_at).getTime() <= Date.now();
 
-  const handleCancel = () => {
-    const confirmed = window.confirm(
-      "از لغو این درخواست رزرو مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
-    );
+  const handleCancel = async () => {
+    const confirmed = await confirm({
+      title: "لغو درخواست رزرو",
+      message: "از لغو این درخواست رزرو مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
+      confirmText: "بله، لغو رزرو",
+    });
     if (confirmed) cancelBooking(trip.id);
   };
 
