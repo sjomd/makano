@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { useEffect } from "react-router";
 import AppLayout from "./ui/AppLayout";
 import Home from "./pages/public/Home";
 import Favorites from "./pages/public/Favorites";
@@ -52,6 +53,16 @@ import AdminTicketsPage from "./features/admin/tickets/AdminTicketsPage";
 import AdminActivityLogsPage from "./features/admin/activityLogs/AdminActivityLogsPage";
 import CustomerSupportTicketsPage from "./ui/support/CustomerSupportTicketsPage";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   const { user, isLoading } = useAuth();
   if (isLoading) return <NeonSpinner />;
@@ -60,6 +71,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <ReactQueryDevtools initialIsOpen={false} />
         <BrowserRouter>
+          <ScrollToTop />
           <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
             <Routes>
               <Route element={<AppLayout />}>
