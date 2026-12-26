@@ -973,3 +973,156 @@ html {
   font-size: inherit;
   line-height: inherit;
 }
+
+
+/* MEKANO CALENDAR — refined theme-aware visual system */
+/* Theme-aware base colors: never inherit the library's default black text. */
+.clean-modern-calendar .rmdp-header-values,
+.clean-modern-calendar .rmdp-day .day-content-box > .day-num {
+  color: var(--text-main) !important;
+}
+
+.clean-modern-calendar .rmdp-week-day {
+  color: var(--text-muted) !important;
+  font-family: "SansMedium", sans-serif;
+  letter-spacing: 0;
+}
+
+/* Refined day card */
+.clean-modern-calendar.with-price .rmdp-day {
+  height: 72px !important;
+}
+
+.clean-modern-calendar.with-price .day-content-box {
+  min-height: 72px;
+  padding: 7px 3px 6px;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 19%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text-main) 2.5%, var(--card));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.clean-modern-calendar.with-price .day-num {
+  color: var(--text-main) !important;
+  font-family: "PeydaBold", sans-serif;
+  font-size: 14px !important;
+  line-height: 1.15 !important;
+  font-weight: 700;
+  text-shadow: none !important;
+}
+
+.clean-modern-calendar.with-price .day-price-tag {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: auto;
+  max-width: calc(100% - 4px);
+  min-height: 21px;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 13%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text-muted) 9%, var(--card)) !important;
+  color: var(--text-main) !important;
+  font-family: "SansMedium", sans-serif;
+  font-size: 9.5px !important;
+  font-weight: 600;
+  line-height: 1.2 !important;
+  letter-spacing: -0.15px;
+  opacity: 1;
+  white-space: nowrap;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  box-shadow: none;
+}
+
+.clean-modern-calendar .day-price-value,
+.clean-modern-calendar .day-price-unit {
+  color: inherit !important;
+  font: inherit !important;
+  text-shadow: none !important;
+}
+
+/* Weekend: date and price share the same warm accent. */
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-num,
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
+  color: #d97706 !important;
+}
+
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
+  background: color-mix(in srgb, #f59e0b 12%, var(--card)) !important;
+  border-color: color-mix(in srgb, #f59e0b 24%, transparent);
+}
+
+/* Official holiday: date and price share the same restrained red. */
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-num,
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
+  color: #e11d48 !important;
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
+  background: color-mix(in srgb, #f43f5e 11%, var(--card)) !important;
+  border-color: color-mix(in srgb, #f43f5e 23%, transparent);
+}
+
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-content-box {
+  border-color: color-mix(in srgb, #f59e0b 20%, var(--border));
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-content-box {
+  background: color-mix(in srgb, #f43f5e 3.5%, var(--card));
+  border-color: color-mix(in srgb, #f43f5e 25%, var(--border));
+}
+
+/* Subtle hover without changing the selected-range behavior. */
+.clean-modern-calendar
+  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden):hover
+  .day-content-box {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+
+/* Selected days always take priority over weekend/holiday colors. */
+.clean-modern-calendar .rmdp-range.start .day-content-box,
+.clean-modern-calendar .rmdp-range.end .day-content-box {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 24%, transparent) !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-num,
+.clean-modern-calendar .rmdp-range.end .day-num,
+.clean-modern-calendar .rmdp-range.start .day-price-tag,
+.clean-modern-calendar .rmdp-range.end .day-price-tag,
+.clean-modern-calendar .rmdp-range.start .day-price-value,
+.clean-modern-calendar .rmdp-range.end .day-price-value,
+.clean-modern-calendar .rmdp-range.start .day-price-unit,
+.clean-modern-calendar .rmdp-range.end .day-price-unit {
+  color: #ffffff !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-price-tag,
+.clean-modern-calendar .rmdp-range.end .day-price-tag {
+  background: rgba(255, 255, 255, 0.17) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-num,
+.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-num {
+  color: var(--primary) !important;
+}
+
+.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-price-tag,
+.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-price-tag {
+  color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
+  border-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
