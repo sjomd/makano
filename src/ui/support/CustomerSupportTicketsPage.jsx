@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineChatAlt2, HiOutlinePaperAirplane } from "react-icons/hi";
 import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { SupportPageSkeleton, Skeleton } from "@/ui/Skeletons";
 import { addSupportTicketMessage, getMySupportTickets, getSupportTicketDetail } from "@/services/supportTicketsApi";
 import { TICKET_STATUSES, formatTicketDate } from "@/ui/support/SupportTicketStatus";
 
@@ -44,7 +44,7 @@ export default function CustomerSupportTicketsPage() {
     onError: (mutationError) => toast.error(mutationError.message || "ارسال پاسخ انجام نشد."),
   });
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <SupportPageSkeleton />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">دریافت تیکت‌ها ناموفق بود: {error?.message}</div>;
 
   const ticket = detail?.ticket;
@@ -78,7 +78,7 @@ export default function CustomerSupportTicketsPage() {
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineChatAlt2 className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">گفتگویی برای نمایش وجود ندارد</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات گفتگو ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
-            <div className="flex flex-1 items-center justify-center"><NeonSpinner /></div>
+            <div className="flex flex-1 flex-col gap-4 p-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-3/4" /><Skeleton className="h-20 w-2/3" /><Skeleton className="mt-auto h-20 w-full" /></div>
           ) : (
             <>
               <div className="border-b border-border p-4"><p className="text-[10px] font-mono text-primary" dir="ltr">TICKET #{ticket.ticket_number}</p><h2 className="mt-1 text-sm font-PeydaBold text-main">{ticket.subject}</h2><div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge status={ticket.status} /><span className="text-[10px] text-muted">ثبت: {formatTicketDate(ticket.created_at)}</span></div></div>
