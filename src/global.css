@@ -1126,3 +1126,28 @@ html {
   background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
   border-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
 }
+
+
+/* Mekano content skeletons */
+.mekano-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--text-muted) 10%, var(--card));
+  isolation: isolate;
+}
+.mekano-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(100%);
+  background: linear-gradient(105deg, transparent 20%, color-mix(in srgb, var(--text-main) 8%, transparent) 45%, color-mix(in srgb, var(--text-main) 13%, transparent) 50%, transparent 75%);
+  animation: mekano-shimmer 1.55s ease-in-out infinite;
+}
+[dir="rtl"] .mekano-skeleton::after { transform: translateX(-100%); animation-name: mekano-shimmer-rtl; }
+@keyframes mekano-shimmer { 100% { transform: translateX(-100%); } }
+@keyframes mekano-shimmer-rtl { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mekano-skeleton::after { animation: none; }
+}
