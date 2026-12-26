@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { DetailPageSkeleton } from "@/ui/Skeletons";
 import { useNavigate, useParams } from "react-router";
 import { HiArrowRight } from "react-icons/hi";
 import { getBookingById } from "@/services/bookingsApi";
 import BookingDetailsModal from "./BookingDetailsModal";
-import NeonSpinner from "@/ui/NeonSpinner";
 
 export default function AdminBookingDetailsPage() {
   const { bookingId } = useParams();
@@ -19,7 +19,7 @@ export default function AdminBookingDetailsPage() {
     enabled: Boolean(bookingId),
   });
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <DetailPageSkeleton />;
 
   if (error || !booking) {
     return (
