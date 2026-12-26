@@ -8,20 +8,21 @@ import {
 
 export default function StayRules({ stayRules }) {
   const { rules, isLoading } = useRules();
-  const { settings } = useGetSettings();
-  if (isLoading || !stayRules) return null;
-  const appSettings = settings?.[0] || {};
+  const { settings, isLoading: isSettingsLoading } = useGetSettings();
+  if (isLoading || isSettingsLoading || !stayRules) return null;
+  // getSettings() returns one settings row (object), not an array.
+  const appSettings = settings || {};
   const cabinRules = stayRules.map((item) => item.rules.slug);
 
   const times = [
     {
       label: "ساعت ورود",
-      val: `${appSettings.default_check_in} به بعد`,
+      val: `${appSettings.default_check_in || "14:00"} به بعد`,
       color: "text-emerald-400 bg-emerald-500/10",
     },
     {
       label: "ساعت خروج",
-      val: ` تا ${appSettings.default_check_out} ظهر`,
+      val: `تا ${appSettings.default_check_out || "12:00"} ظهر`,
       color: "text-rose-400 bg-rose-500/10",
     },
   ];
