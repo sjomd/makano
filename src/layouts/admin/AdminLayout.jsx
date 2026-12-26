@@ -21,7 +21,7 @@ export default function AdminLayout() {
       <AdminSidebar profile={profile} isCollapsed={isCollapsed} isMobileOpen={isMobileOpen} onCloseMobile={() => setIsMobileOpen(false)} />
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="fixed top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <AdminTopbar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed((prev) => !prev)} onOpenMobile={() => setIsMobileOpen(true)} />
+        <AdminTopbar user={user} profile={profile} isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed((prev) => !prev)} onOpenMobile={() => setIsMobileOpen(true)} />
         <main className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
     </div>
