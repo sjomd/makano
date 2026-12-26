@@ -151,7 +151,7 @@ function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </ErrorBoundary>
-          <Toaster position="top-center" containerStyle={{ margin: "8px" }} toastOptions={{ success: { duration: 3000 }, error: { duration: 5000 }, style: { fontSize: "16px", maxWidth: "500px", padding: "16px 24px", backgroundColor: "var(--color-grey-0)", color: "var(--color-grey-700)" } }} />
+          <Toaster position="top-center" gutter={10} containerStyle={{ margin: "12px", zIndex: 9999 }} toastOptions={{ duration: 3500, className: "mekano-toast", success: { duration: 3500, className: "mekano-toast mekano-toast-success" }, error: { duration: 5000, className: "mekano-toast mekano-toast-error" }, loading: { className: "mekano-toast mekano-toast-loading" } }} />
         </BrowserRouter>
       </QueryClientProvider>
     </DarkModeProvider>
