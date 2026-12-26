@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   HiOutlineCurrencyDollar,
   HiOutlineClock,
@@ -32,25 +32,17 @@ export default function AdminSettingsPage() {
     error: automationError,
   } = useUpdateAutoBookingStatus();
   const { updateSettings, isPending } = useUpdateSettings();
-  const [form, setForm] = useState(DEFAULT_SETTINGS);
+  const [formOverrides, setFormOverrides] = useState({});
+  const form = { ...DEFAULT_SETTINGS, ...settings, ...formOverrides };
   const [savedNotice, setSavedNotice] = useState(false);
   const isDisabled = isPending || isLoading;
-  useEffect(() => {
-    if (settings) {
-      setForm({
-        ...DEFAULT_SETTINGS,
-        ...settings,
-      });
-    }
-  }, [settings]);
-
   const handleChange = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setFormOverrides((prev) => ({ ...prev, [key]: value }));
     setSavedNotice(false);
   };
 
   const handleReset = () => {
-    if (settings) setForm({ ...DEFAULT_SETTINGS, ...settings });
+    setFormOverrides({});
     setSavedNotice(false);
   };
   const handleSubmit = (e) => {
