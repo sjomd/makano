@@ -96,3 +96,77 @@ export function SpecialOfferSkeleton() {
     </section>
   );
 }
+
+export function ListRowsSkeleton({ count = 4 }) {
+  return (
+    <div className="space-y-4" role="status" aria-label="در حال بارگذاری">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-5 w-1/3" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </div>
+          <Skeleton className="mt-4 h-3 w-2/3" />
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function StayGridSkeleton({ count = 6 }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="در حال بارگذاری">
+      {Array.from({ length: count }, (_, index) => <StayCardSkeleton key={index} />)}
+    </div>
+  );
+}
+
+export function DetailPageSkeleton() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-5" role="status" aria-label="در حال بارگذاری">
+      <Skeleton className="h-5 w-32" />
+      <div className="space-y-5 rounded-3xl border border-border bg-card p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="space-y-2"><Skeleton className="h-3 w-24" /><Skeleton className="h-6 w-52" /></div>
+          <Skeleton className="h-7 w-32 rounded-full" />
+        </div>
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-24 w-32 shrink-0 rounded-2xl" />
+          <div className="flex-1 space-y-3"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-3 w-1/2" /><Skeleton className="h-3 w-28" /></div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {Array.from({ length: 10 }, (_, index) => <Skeleton key={index} className="h-16 rounded-2xl" />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TransactionPageSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="در حال بارگذاری">
+      <div className="space-y-2"><Skeleton className="h-6 w-44" /><Skeleton className="h-3 w-72 max-w-full" /></div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-24 rounded-2xl" />)}
+      </div>
+      <div className="space-y-3">{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-20 rounded-2xl" />)}</div>
+    </div>
+  );
+}
+
+export function SupportPageSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="در حال بارگذاری">
+      <div className="space-y-2"><Skeleton className="h-6 w-48" /><Skeleton className="h-3 w-80 max-w-full" /></div>
+      <div className="grid min-h-[540px] grid-cols-1 gap-4 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-4"><Skeleton className="h-12 w-2/3" /><Skeleton className="h-24 w-3/4 self-start rounded-2xl" /><Skeleton className="h-20 w-2/3 rounded-2xl" /><Skeleton className="mt-auto h-24 w-full rounded-xl" /></div>
+      </div>
+    </div>
+  );
+}
