@@ -1205,3 +1205,47 @@ html {
     font-size: 13px !important;
   }
 }
+
+
+/* Mekano scrollbar — subtle, modern and theme-aware */
+:root {
+  scrollbar-color: rgba(37, 99, 235, 0.55) transparent;
+  scrollbar-width: thin;
+}
+.dark {
+  scrollbar-color: rgba(56, 189, 248, 0.58) transparent;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 99, 235, 0.48) transparent;
+}
+.dark * {
+  scrollbar-color: rgba(56, 189, 248, 0.52) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #67e8f9 0%, #3b82f6 100%);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@media (max-width: 640px) {
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+}
