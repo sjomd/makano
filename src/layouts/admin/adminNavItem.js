@@ -8,7 +8,6 @@ import {
   HiOutlineDocumentText,
   HiOutlineChartPie,
   HiOutlineCreditCard,
-  HiOutlineTicket,
   HiOutlineSupport,
   HiOutlineChatAlt2,
   HiOutlineUsers,
@@ -53,7 +52,6 @@ export const ADMIN_NAV_GROUPS = [
         label: "تراکنش‌ها",
         icon: HiOutlineCreditCard,
       },
-      { to: "/admin/coupons", label: "کدهای تخفیف", icon: HiOutlineTicket },
     ],
   },
   {
@@ -84,7 +82,6 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/articles": "مدیریت مقالات",
   "/admin/finance": "مدیریت مالی",
   "/admin/transactions": "تراکنش‌ها",
-  "/admin/coupons": "کدهای تخفیف",
   "/admin/tickets": "صندوق پشتیبانی",
   "/admin/reviews": "مدیریت نظرات",
   "/admin/users": "مدیریت کاربران",
