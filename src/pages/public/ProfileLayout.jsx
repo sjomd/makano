@@ -24,7 +24,7 @@ export default function ProfileLayout({ user }) {
       />
 
       {/* گرید دسکتاپ: سایدبار ریوزبل + قاب دورگرد محتوا */}
-      <div className="container mx-auto min-h-0 w-full flex-1 overflow-hidden px-4 py-3 sm:px-6 lg:px-8 lg:py-4">
+      <div className="container mx-auto min-h-0 w-full flex-1 overflow-hidden px-4 pt-3 pb-20 sm:px-6 lg:px-8 lg:py-4 lg:pb-6">
         <div className="grid h-full min-h-0 grid-cols-1 items-stretch gap-6 overflow-hidden lg:grid-cols-12">
           <AppSidebar
             user={profile}
