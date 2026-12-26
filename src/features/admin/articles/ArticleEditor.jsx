@@ -53,6 +53,10 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
     editor?.setEditable(!disabled);
   }, [disabled, editor]);
 
+  function handleImageButtonClick() {
+    imageInputRef.current?.click();
+  }
+
   async function handleImageChange(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -176,7 +180,7 @@ export default function ArticleEditor({ value, onChange, disabled = false }) {
           addLink,
           editor.isActive("link"),
         )}
-        {tool("افزودن تصویر", <ImageIcon size={16} />, () => imageInputRef.current?.click())}
+        {tool("افزودن تصویر", <ImageIcon size={16} />, handleImageButtonClick)}
         <input
           ref={imageInputRef}
           type="file"
