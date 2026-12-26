@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineSearch, HiOutlineShieldCheck } from "react-icons/hi";
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminUserDirectory, updateAdminUserRole, updateAdminUserPermissions, setAdminUserActive } from "@/services/adminUsersApi";
-import NeonSpinner from "@/ui/NeonSpinner";
 import notify from "@/utils/toast";
 
 const ROLE_LABELS = { owner: "مالک", admin: "مدیر", developer: "توسعه‌دهنده", blogger: "نویسنده", support: "پشتیبانی", demo: "دمو", customer: "مشتری" };
@@ -27,7 +27,7 @@ export default function AdminAdminsPage() {
     return users.filter((item) => item.role !== "customer" && (!q || [item.email, item.full_name, item.phone].some((value) => String(value ?? "").toLocaleLowerCase().includes(q))));
   }, [users, search]);
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={4} />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-400">دریافت اعضای تیم ناموفق بود: {error?.message}</div>;
 
   return (
