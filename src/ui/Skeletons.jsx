@@ -6,12 +6,14 @@ export function StayCardSkeleton({ compact = false }) {
   return (
     <div className={`min-w-0 overflow-hidden rounded-2xl border border-border bg-card ${compact ? "w-65 sm:w-70 shrink-0" : ""}`}>
       <Skeleton className="aspect-[4/3] w-full rounded-none" />
-      <div className="space-y-3 p-4">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-        <div className="flex items-center justify-between pt-2">
-          <Skeleton className="h-4 w-1/3" />
-          <Skeleton className="h-8 w-20 rounded-lg" />
+      <div className="flex grow flex-col p-4 sm:p-[1.125rem]">
+        <Skeleton className="mb-2 h-4 w-3/4" />
+        <Skeleton className="mb-1.5 h-3 w-11/12" />
+        <div className="mt-auto flex flex-col items-end pt-4">
+          <div className="flex w-full items-baseline justify-between gap-2">
+            <Skeleton className="h-3 w-12" />
+            <Skeleton className="h-4 w-2/5" />
+          </div>
         </div>
       </div>
     </div>
