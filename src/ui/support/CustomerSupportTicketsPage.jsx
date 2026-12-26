@@ -56,13 +56,13 @@ export default function CustomerSupportTicketsPage() {
   }
 
   return (
-    <section className="space-y-5" dir="rtl">
+    <section className="flex h-full min-h-0 flex-col gap-5 overflow-hidden" dir="rtl">
       <header>
         <h1 className="text-lg font-PeydaBlack text-main">تیکت‌های پشتیبانی</h1>
         <p className="mt-1 text-xs text-muted">درخواست‌های ثبت‌شده و پاسخ کارشناسان مکانو را از این قسمت پیگیری کنید.</p>
       </header>
-      <div className="grid min-h-[540px] grid-cols-1 gap-4 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
-        <aside className="space-y-2 rounded-2xl border border-border bg-card p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
+        <aside className="min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-3">
           {tickets.map((item) => (
             <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-[10px] text-primary" dir="ltr">#{item.ticket_number}</span><StatusBadge status={item.status} /></div>
@@ -74,7 +74,7 @@ export default function CustomerSupportTicketsPage() {
           {!tickets.length && <div className="py-10 text-center"><HiOutlineChatAlt2 className="mx-auto mb-3 text-3xl text-muted" /><p className="text-xs font-PeydaBold text-main">هنوز درخواستی ثبت نکرده‌اید.</p><p className="mt-1 text-[10px] leading-5 text-muted">از صفحه تماس با ما درخواست جدیدی برای پشتیبانی ارسال کنید.</p></div>}
         </aside>
 
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineChatAlt2 className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">گفتگویی برای نمایش وجود ندارد</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات گفتگو ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
@@ -82,7 +82,7 @@ export default function CustomerSupportTicketsPage() {
           ) : (
             <>
               <div className="border-b border-border p-4"><p className="text-[10px] font-mono text-primary" dir="ltr">TICKET #{ticket.ticket_number}</p><h2 className="mt-1 text-sm font-PeydaBold text-main">{ticket.subject}</h2><div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge status={ticket.status} /><span className="text-[10px] text-muted">ثبت: {formatTicketDate(ticket.created_at)}</span></div></div>
-              <div className="flex-1 space-y-3 overflow-y-auto bg-base/40 p-4">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-base/40 p-4">
                 {messages.map((message) => <div key={message.id} className={`flex ${message.sender_type === "staff" ? "justify-start" : "justify-end"}`}><article className={`max-w-[90%] rounded-2xl border p-3 ${message.sender_type === "staff" ? "border-primary/20 bg-primary/5" : "border-border bg-card"}`}><div className="mb-2 flex items-center justify-between gap-4"><span className="text-[10px] font-PeydaBold text-main">{message.sender_type === "staff" ? "پشتیبانی مکانو" : "شما"}</span><time className="text-[9px] text-muted">{formatTicketDate(message.created_at)}</time></div><p className="whitespace-pre-wrap break-words text-xs leading-7 text-main">{message.message}</p></article></div>)}
               </div>
               {["resolved", "closed"].includes(ticket.status) ? (
