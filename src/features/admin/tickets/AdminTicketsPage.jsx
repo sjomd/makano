@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { SupportPageSkeleton, Skeleton } from "@/ui/Skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineSearch, HiOutlineSupport, HiOutlineRefresh, HiOutlinePaperAirplane } from "react-icons/hi";
@@ -49,15 +49,14 @@ export default function AdminTicketsPage() {
     });
   }, [tickets, search, statusFilter]);
 
-  useEffect(() => {
-    if (!selectedId && filtered[0]) setSelectedId(filtered[0].id);
-    if (selectedId && !filtered.some((ticket) => ticket.id === selectedId)) setSelectedId(filtered[0]?.id ?? null);
-  }, [filtered, tickets, selectedId]);
+  const activeSelectedId = filtered.some((ticket) => ticket.id === selectedId)
+    ? selectedId
+    : filtered[0]?.id ?? null;
 
   const { data: detail, isLoading: isDetailLoading, isError: isDetailError, error: detailError } = useQuery({
-    queryKey: ["supportTicketDetail", selectedId],
-    queryFn: () => getSupportTicketDetail(selectedId),
-    enabled: Boolean(canAccess && selectedId),
+    queryKey: ["supportTicketDetail", activeSelectedId],
+    queryFn: () => getSupportTicketDetail(activeSelectedId),
+    enabled: Boolean(canAccess && activeSelectedId),
   });
 
   const replyMutation = useMutation({
@@ -83,7 +82,7 @@ export default function AdminTicketsPage() {
       setReply("");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["adminSupportTickets"] }),
-        queryClient.invalidateQueries({ queryKey: ["supportTicketDetail", selectedId] }),
+        queryClient.invalidateQueries({ queryKey: ["supportTicketDetail", activeSelectedId] }),
       ]);
 
       if (result?.emailSent) {
@@ -116,8 +115,8 @@ export default function AdminTicketsPage() {
 
   function sendReply(event) {
     event.preventDefault();
-    if (!reply.trim() || !selectedId) return;
-    replyMutation.mutate({ ticketId: selectedId, message: reply.trim() });
+    if (!reply.trim() || !activeSelectedId) return;
+    replyMutation.mutate({ ticketId: activeSelectedId, message: reply.trim() });
   }
 
   function changeTicket(field, value) {
@@ -157,7 +156,7 @@ export default function AdminTicketsPage() {
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {filtered.map((item) => (
-              <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${selectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
+              <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${activeSelectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-mono text-primary" dir="ltr">#{item.ticket_number}</span>
                   <StatusBadge status={item.status} />
@@ -174,7 +173,7 @@ export default function AdminTicketsPage() {
 
         <div className={`${showConversation ? "flex" : "hidden"} xl:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
           <button type="button" onClick={() => setShowConversation(false)} className="mx-3 mt-3 inline-flex w-fit rounded-lg border border-border bg-base px-3 py-2 text-xs text-main xl:hidden">بازگشت به فهرست تیکت‌ها</button>
-          {!selectedId ? (
+          {!activeSelectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineSupport className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">یک درخواست را انتخاب کنید</p><p className="mt-1 text-xs text-muted">گفتگو و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات درخواست ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
             <div className="flex flex-1 flex-col gap-4 p-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-3/4" /><Skeleton className="h-20 w-2/3" /><Skeleton className="mt-auto h-20 w-full" /></div>
