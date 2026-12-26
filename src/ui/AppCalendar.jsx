@@ -114,11 +114,23 @@ export default function AppCalendar({
     }
   };
 
-  // تمیزکننده فرمت قیمت برای جلوگیری از قاطی شدن حروف انگلیسی (مثل k) با اعداد فارسی
+  // نمایش قیمت بر حسب میلیون تومان؛ مثال: ۱٬۷۰۰٬۰۰۰ ← ۱/۷
   const formatCleanPrice = (rawPrice) => {
-    if (!rawPrice) return "";
-    const str = String(rawPrice).trim();
-    return toFaDigits(str);
+    if (rawPrice === null || rawPrice === undefined || rawPrice === "") return "";
+
+    const normalized = toEnDigits(String(rawPrice))
+      .replace(/[٬,،\s]/g, "")
+      .replace(/[^\d.-]/g, "");
+    const amount = Number(normalized);
+
+    if (!Number.isFinite(amount)) return "";
+
+    const millions = amount / 1_000_000;
+    const formatted = Number(millions.toFixed(1))
+      .toString()
+      .replace(".", "/");
+
+    return toFaDigits(formatted);
   };
 
   return (
@@ -218,8 +230,11 @@ export default function AppCalendar({
 
                   {/* قیمت روز - کاملاً تفکیک شده در بخش پایینی با جهت LTR برای نمایش درست 50k */}
                   {hasPricing && priceData?.price && (
-                    <span className="day-price-tag" dir="ltr">
-                      {formatCleanPrice(priceData.price)}
+                    <span className="day-price-tag" dir="rtl">
+                      <span className="day-price-value">
+                        {formatCleanPrice(priceData.price)}
+                      </span>
+                      <span className="day-price-unit">میلیون</span>
                     </span>
                   )}
                 </div>
