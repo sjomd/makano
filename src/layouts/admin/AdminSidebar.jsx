@@ -1,8 +1,14 @@
-import { NavLink, Link } from "react-router";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
 import { HiOutlineExternalLink, HiOutlineLogout, HiX } from "react-icons/hi";
+import { supabase } from "@/services/supabase";
 import { ADMIN_NAV_GROUPS } from "./adminNavItem";
 
 export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile, profile }) {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  const navigate = useNavigate();
+
   const canViewActivityLogs = ["owner", "admin", "developer"].includes(profile?.role);
   const groups = profile?.role === "support"
     ? ADMIN_NAV_GROUPS.filter((group) => group.title === "پشتیبانی و تعامل").map((group) => ({
@@ -15,8 +21,27 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
           item.to !== "/admin/activity-logs" || canViewActivityLogs
         ),
       })).filter((group) => group.items.length > 0);
+
   const linkClass = ({ isActive }) =>
     `group relative flex items-center gap-x-3 px-3.5 py-3 rounded-2xl text-xs font-PeydaBold transition-all ${isActive ? "bg-primary text-white shadow-lg shadow-primary/30" : "text-muted hover:bg-base hover:text-main"} ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`;
+
+  async function handleSignOut() {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+    setSignOutError("");
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setSignOutError("خروج از حساب انجام نشد. دوباره تلاش کنید.");
+      setIsSigningOut(false);
+      return;
+    }
+
+    onCloseMobile?.();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <>
@@ -30,6 +55,7 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
             </Link>
             <button type="button" onClick={onCloseMobile} className="lg:hidden text-muted hover:text-main p-1.5 cursor-pointer"><HiX className="text-lg" /></button>
           </div>
+
           <nav className="space-y-5">
             {groups.map((group) => <div key={group.title} className="space-y-1.5">
               {!isCollapsed && <span className="text-[10px] font-PeydaMedium text-muted/70 px-3 block">{group.title}</span>}
@@ -37,9 +63,14 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
             </div>)}
           </nav>
         </div>
+
         <div className="p-4 border-t border-border/60 space-y-2">
           {profile?.role !== "support" && <Link to="/" target="_blank" className={`flex items-center gap-x-2.5 px-3.5 py-2.5 rounded-xl bg-base border border-border hover:border-primary/40 text-xs font-PeydaBold text-main transition-all ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}><HiOutlineExternalLink className="text-[16px] text-primary shrink-0" />{!isCollapsed && <span>مشاهده سایت</span>}</Link>}
-          <button type="button" className={`w-full flex items-center gap-x-2.5 px-3.5 py-2.5 rounded-xl hover:bg-rose-500/10 text-xs font-PeydaBold text-muted hover:text-rose-400 transition-all cursor-pointer ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}><HiOutlineLogout className="text-base shrink-0" />{!isCollapsed && <span>خروج از پنل</span>}</button>
+          {signOutError && !isCollapsed && <p role="alert" className="px-2 text-[10px] text-rose-500">{signOutError}</p>}
+          <button type="button" onClick={handleSignOut} disabled={isSigningOut} title={isCollapsed ? "خروج از حساب" : undefined} className={`w-full flex items-center gap-x-2.5 px-3.5 py-2.5 rounded-xl hover:bg-rose-500/10 text-xs font-PeydaBold text-muted hover:text-rose-400 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}>
+            <HiOutlineLogout className="text-base shrink-0" />
+            {!isCollapsed && <span>{isSigningOut ? "در حال خروج..." : "خروج از حساب"}</span>}
+          </button>
         </div>
       </aside>
     </>
