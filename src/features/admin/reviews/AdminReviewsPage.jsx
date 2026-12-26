@@ -13,6 +13,7 @@ import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
 import useUserProfile from "@/features/authentication/useUserProfile";
 import { useAdminStayReviews } from "@/hooks/stays/useAdminStayReviews";
+import { useConfirm } from "@/context/ConfirmContext";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -80,6 +81,7 @@ function ReviewCard({ review, onToggleVisibility, onDelete, isMutating }) {
 }
 
 export default function AdminReviewsPage() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { profile, isLoading: isProfileLoading, isError: isProfileError } = useUserProfile(user?.id);
   const canManage = profile?.is_active && ["owner", "admin"].includes(profile?.role);
@@ -117,7 +119,7 @@ export default function AdminReviewsPage() {
   }
 
   async function handleDelete(review) {
-    const confirmed = window.confirm(`نظر «${review.user_name}» برای «${review.stay_title}» برای همیشه حذف شود؟`);
+    const confirmed = await confirm({ title: "حذف نظر", message: `نظر «${review.user_name}» برای «${review.stay_title}» برای همیشه حذف شود؟`, confirmText: "بله، حذف شود" });
     if (!confirmed) return;
     try {
       await deleteReview(review.id);
