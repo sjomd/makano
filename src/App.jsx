@@ -69,7 +69,7 @@ function App() {
   if (isLoading) {
     const pathname = window.location.pathname;
     const isHomeRoute = pathname === "/" || pathname === "/home";
-    const isStayDetailRoute = /^\\/stays\\/[^/]+\\/?$/.test(pathname);
+    const isStayDetailRoute = pathname.startsWith("/stays/") && pathname.split("/").filter(Boolean).length === 2;
     return (
       <DarkModeProvider>
         {isHomeRoute ? (
