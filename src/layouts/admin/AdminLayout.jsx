@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import AdminSidebar from "./AdminSidebar";
 import AdminTopbar from "./AdminTopbar";
 import useAuth from "@/hooks/auth/useAuth";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { PageLoadingSkeleton } from "@/ui/Skeletons";
 
 export default function AdminLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -11,7 +11,7 @@ export default function AdminLayout() {
   const { user, profile, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <PageLoadingSkeleton />;
   if (!user) return <Navigate to="/login" replace />;
   if (!profile || !["owner", "admin", "developer", "blogger", "support"].includes(profile.role)) return <Navigate to="/home" replace />;
   if (profile.role === "support" && location.pathname !== "/admin/tickets") return <Navigate to="/admin/tickets" replace />;
