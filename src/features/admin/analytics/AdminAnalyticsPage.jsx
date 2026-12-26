@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import {
   HiOutlineCurrencyDollar, HiOutlineHome, HiOutlineCalendar,
   HiOutlineChartBar, HiOutlineClipboardList, HiOutlineArrowUpRight,
-  HiOutlineArrowDownRight, HiOutlineRefresh, HiOutlineCreditCard, HiOutlineSearch,
+  HiOutlineArrowDown, HiOutlineRefresh, HiOutlineCreditCard, HiOutlineSearch,
 } from "react-icons/hi";
 import { getAdminAnalyticsData } from "./adminAnalyticsApi";
 import { formatToman } from "@/utils/helpers";
@@ -260,7 +260,7 @@ export default function AdminAnalyticsPage({ mode = "finance" }) {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard title="خالص برآوردی پس از سهم مکانو" value={money(revenue - commission)} unit="تومان" detail="فروش قطعی منهای کمیسیون تخمینی" icon={HiOutlineCurrencyDollar} tone="green" />
         <StatCard title="پرداخت‌های در انتظار" value={number(pendingTransactions.length)} detail="تراکنش‌هایی که هنوز نهایی نشده‌اند" icon={HiOutlineCreditCard} tone="amber" />
-        <StatCard title="پرداخت ناموفق یا لغوشده" value={number(failedTransactions.length)} detail="تعداد تلاش‌های ناموفق و لغوشده" icon={HiOutlineArrowDownRight} tone="blue" />
+        <StatCard title="پرداخت ناموفق یا لغوشده" value={number(failedTransactions.length)} detail="تعداد تلاش‌های ناموفق و لغوشده" icon={HiOutlineArrowDown} tone="blue" />
       </section>
       <Panel title="روند فروش" subtitle="مبالغ پرداخت موفق بر اساس تاریخ تکمیل پرداخت">
         <RevenueBars items={chart} />
