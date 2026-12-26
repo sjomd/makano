@@ -193,7 +193,7 @@ export default function StayBookingCard({ stay }) {
         <span className="shrink-0 rounded-xl bg-primary px-5 py-3 text-xs font-PeydaBold text-white">انتخاب تاریخ و نفرات</span>
       </button>
       {isBookingSheetOpen && <button type="button" aria-label="بستن پنجره رزرو" onClick={() => setIsBookingSheetOpen(false)} className="lg:hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-[2px]" />}
-      <div className={`${isBookingSheetOpen ? "fixed inset-x-0 bottom-0 z-[80] max-h-[88dvh] overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)] animate-slide-up lg:sticky lg:top-28 lg:max-h-none lg:overflow-visible lg:rounded-[28px] lg:pb-0" : "hidden lg:block"} w-full lg:max-w-md xl:max-w-lg bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl mx-auto}>
+      <div className={`${isBookingSheetOpen ? "fixed inset-x-0 bottom-0 z-[80] max-h-[88dvh] overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)] animate-slide-up lg:sticky lg:top-28 lg:max-h-none lg:overflow-visible lg:rounded-[28px] lg:pb-0" : "hidden lg:block"} w-full lg:max-w-md xl:max-w-lg bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl mx-auto`}>
         <div className="mb-3 flex items-center justify-between lg:hidden">
           <span className="font-PeydaBold text-main">جزئیات رزرو</span>
           <button type="button" onClick={() => setIsBookingSheetOpen(false)} className="rounded-full bg-base px-3 py-2 text-xs text-muted">بستن</button>
