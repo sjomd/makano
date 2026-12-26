@@ -7,9 +7,11 @@ import { useAdminTasks } from "@/hooks/tasks/useAdminTasks";
 import TasksToolbar from "./TasksToolbar";
 import TaskItem from "./TaskItem";
 import CreateTaskModal from "./CreateTaskModal";
+import { useConfirm } from "@/context/ConfirmContext";
 
 export default function AdminTasksPage() {
   const { user } = useAuth();
+  const confirm = useConfirm();
   const { profile, isLoading: isProfileLoading, isError: isProfileError, error: profileError } = useUserProfile(user?.id);
   const canManage = profile?.is_active && ["owner", "admin"].includes(profile?.role);
   const isTaskStaff = profile?.is_active && ["owner", "admin", "developer", "blogger"].includes(profile?.role);
@@ -48,7 +50,8 @@ export default function AdminTasksPage() {
   }
 
   async function handleDelete(task) {
-    if (!window.confirm(`تسک «${task.title}» حذف شود؟`)) return;
+    const confirmed = await confirm({ title: "حذف تسک", message: `تسک «${task.title}» حذف شود؟ این عملیات قابل بازگشت نیست.`, confirmText: "بله، حذف شود" });
+    if (!confirmed) return;
     try {
       await deleteTask(task.id);
       toast.success("تسک حذف شد.");
