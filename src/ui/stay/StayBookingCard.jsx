@@ -10,7 +10,7 @@ import {
   HiChevronDown,
 } from "react-icons/hi";
 import AppCalendar from "../AppCalendar";
-import NeonSpinner from "../NeonSpinner";
+import { Skeleton } from "@/ui/Skeletons";
 import BookingInvoice from "./BookingInvoice";
 import { useBookingStore } from "./useBookingStore";
 import { useGetSettings } from "@/hooks/settings/useGetSettings";
@@ -136,7 +136,30 @@ export default function StayBookingCard({ stay }) {
   }, [checkIn, checkOut, guests, capacity, finalPricePerNight, appSettings]);
   const { user } = useAuth();
   // ۳. حالا بعد از هوک‌ها، وضعیت لودینگ را چک می‌کنیم
-  if (!stay || isLoadingSettings) return <NeonSpinner />;
+  if (!stay || isLoadingSettings) {
+    return (
+      <div className="w-full lg:max-w-md xl:max-w-lg mx-auto rounded-[28px] border border-border bg-card p-5 shadow-2xl sm:p-6" role="status" aria-label="در حال بارگذاری اطلاعات رزرو">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-border pb-5">
+          <div className="w-full space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-9 w-40" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+          <Skeleton className="h-9 w-9 rounded-xl" />
+        </div>
+        <div className="space-y-3.5">
+          <Skeleton className="h-[72px] w-full rounded-2xl" />
+          <Skeleton className="h-[72px] w-full rounded-2xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-2xl" />
+        </div>
+        <div className="mt-5 space-y-3 border-t border-border pt-4">
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-3 w-3/5" />
+        </div>
+      </div>
+    );
+  }
 
   const formattedDate = formatJalaliRange(checkIn, checkOut);
 
