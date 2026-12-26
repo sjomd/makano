@@ -8,7 +8,7 @@ function AppLayout() {
   const location = useLocation();
   const isInPannel = location.pathname.startsWith("/profile");
   const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
-  const isStayDetail = /^\\/stays\\/[^/]+/.test(location.pathname);
+  const isStayDetail = location.pathname.startsWith("/stays/");
 
   return (
     <div className={`relative ${isStayDetail ? "pb-0" : "pb-20.5 lg:pb-0"}`}>
