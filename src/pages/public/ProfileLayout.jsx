@@ -15,7 +15,7 @@ export default function ProfileLayout({ user }) {
   }
   if (!user) navigate("/");
   return (
-    <div className="min-h-screen lg:mt-20 bg-base text-main" dir="rtl">
+    <div className="h-[calc(100dvh-5rem)] lg:mt-20 lg:h-[calc(100dvh-5rem)] overflow-hidden bg-base text-main" dir="rtl">
       {/* هدر مخصوص موبایل و تبلت (تا 1024px) */}
       <ProfileMobileHeader
         user={profile}
@@ -24,8 +24,8 @@ export default function ProfileLayout({ user }) {
       />
 
       {/* گرید دسکتاپ: سایدبار ریوزبل + قاب دورگرد محتوا */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="container mx-auto h-full px-4 sm:px-6 lg:px-8 py-3 lg:py-4 overflow-hidden">
+        <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-12 gap-6 items-stretch overflow-hidden">
           <AppSidebar
             user={profile}
             navItems={PROFILE_NAV_ITEMS}
