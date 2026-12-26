@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
-import { useEffect } from "react-router";
+import { useEffect } from "react";
 import AppLayout from "./ui/AppLayout";
 import Home from "./pages/public/Home";
 import Favorites from "./pages/public/Favorites";
