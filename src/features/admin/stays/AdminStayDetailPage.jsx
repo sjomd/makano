@@ -47,8 +47,7 @@ function mapStayToForm(stay) {
   };
 }
 
-export default function AdminStayDetailPage() {
-  const { stayId } = useParams();
+function AdminStayDetailPageContent({ stayId }) {
   const navigate = useNavigate();
   const isCreating = stayId === "new";
   const { stay, isLoading, isError, error } = useAdminStay(isCreating ? null : stayId);
@@ -294,4 +293,9 @@ export default function AdminStayDetailPage() {
       </div>
     </form>
   );
+}
+
+export default function AdminStayDetailPage() {
+  const { stayId } = useParams();
+  return <AdminStayDetailPageContent key={stayId} stayId={stayId} />;
 }
