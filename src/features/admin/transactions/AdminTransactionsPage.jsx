@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HiOutlineSearch, HiOutlineCreditCard, HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi";
 import { getAdminTransactions } from "@/services/transactionsApi";
 import { formatToman } from "@/utils/helpers";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { TransactionPageSkeleton } from "@/ui/Skeletons";
 import { TRANSACTION_STATUS, formatTransactionDate } from "@/ui/payment/transactionUtils";
 
 const STATUS_OPTIONS = [
@@ -42,7 +42,7 @@ export default function AdminTransactionsPage() {
     });
   }, [transactions, customerId, status, search]);
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <TransactionPageSkeleton />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-400">دریافت تراکنش‌ها ناموفق بود: {error?.message}</div>;
 
   const succeeded = transactions.filter((item) => item.status === "succeeded");
