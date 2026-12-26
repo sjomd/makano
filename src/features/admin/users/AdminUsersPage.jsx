@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineSearch, HiOutlineUsers, HiOutlineCreditCard } from "react-icons/hi";
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminUserDirectory, setAdminUserActive, updateAdminUserRole } from "@/services/adminUsersApi";
 import { formatToman } from "@/utils/helpers";
-import NeonSpinner from "@/ui/NeonSpinner";
 import notify from "@/utils/toast";
 
 const ROLE_LABELS = {
@@ -50,7 +50,7 @@ export default function AdminUsersPage() {
       (!q || [item.email, item.full_name, item.phone].some((value) => String(value ?? "").toLocaleLowerCase().includes(q))));
   }, [users, search]);
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={6} />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-400">دریافت کاربران ناموفق بود: {error?.message}</div>;
 
   const totalRevenue = customers.reduce((sum, item) => sum + Number(item.total_paid_amount || 0), 0);
