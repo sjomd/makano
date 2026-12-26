@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DetailPageSkeleton } from "@/ui/Skeletons";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
   HiOutlineCalendar,
@@ -13,7 +14,6 @@ import {
 import { calcNights, formatPersianDateRange } from "@/utils/dateUtils";
 import useAuth from "@/hooks/auth/useAuth";
 import { useGetUserBookings } from "@/ui/booking/useGetUserBookings";
-import NeonSpinner from "@/ui/NeonSpinner";
 import PaymentReceipt from "@/ui/payment/PaymentReceipt";
 import OnlineGatewayForm from "@/ui/payment/OnlineGatewayForm";
 import TripPaymentTimer from "@/ui/booking/TripPaymentTimer";
@@ -38,7 +38,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
     userBookings.find((b) => String(b.id) === String(bookingId)) ??
     null;
 
-  if (!state?.booking && isLoading) return <NeonSpinner />; //[cite: 5]
+  if (!state?.booking && isLoading) return <DetailPageSkeleton />; //[cite: 5]
 
   if (!booking) {
     return (
