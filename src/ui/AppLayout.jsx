@@ -9,7 +9,7 @@ function AppLayout() {
   const isInPannel = location.pathname.startsWith("/profile");
 
   return (
-    <div className="relative mb-20.5">
+    <div className="relative pb-20.5 lg:pb-0">
       <Header isInPannel={isInPannel} />
       {!isInPannel && <MobileSearchBox />}
       <main>
