@@ -172,7 +172,7 @@ export default function AdminTicketsPage() {
           </div>
         </aside>
 
-        <div className={`${showConversation ? "flex" : "hidden"} xl:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className={`${showConversation ? "flex" : "hidden"} xl:flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
           <button type="button" onClick={() => setShowConversation(false)} className="mx-3 mt-3 inline-flex w-fit rounded-lg border border-border bg-base px-3 py-2 text-xs text-main xl:hidden">بازگشت به فهرست تیکت‌ها</button>
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineSupport className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">یک درخواست را انتخاب کنید</p><p className="mt-1 text-xs text-muted">گفتگو و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>
