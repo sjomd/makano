@@ -4,7 +4,7 @@ import StaysToolbar from "./StaysToolbar";
 import StaysList from "./StaysList";
 import { useAdminStays } from "@/hooks/stays/useAdminStays";
 import { useToggleStayStatus } from "@/hooks/stays/useToggleStayStatus";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { StayGridSkeleton } from "@/ui/Skeletons";
 import { normalizeSearch } from "./staysData";
 
 export default function AdminStaysPage() {
@@ -47,7 +47,7 @@ export default function AdminStaysPage() {
     });
   }
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <StayGridSkeleton count={8} />;
 
   if (isError) {
     return (
