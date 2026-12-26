@@ -6,6 +6,7 @@ import { getArticles, deleteArticle, setArticleStatus } from "./articlesApi";
 import ArticlesToolbar from "./ArticlesToolbar";
 import ArticleItem from "./ArticleItem";
 import { AdminTableSkeleton } from "@/ui/Skeletons";
+import { useConfirm } from "@/context/ConfirmContext";
 
 const formatDate = (value) => value
   ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value))
@@ -13,6 +14,7 @@ const formatDate = (value) => value
 
 export default function AdminArticlesPage() {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const [articles, setArticles] = useState([]);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -54,7 +56,8 @@ export default function AdminArticlesPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("از حذف این مقاله مطمئن هستید؟ این عملیات قابل بازگشت نیست.")) return;
+    const confirmed = await confirm({ title: "حذف مقاله", message: "از حذف این مقاله مطمئن هستید؟ این عملیات قابل بازگشت نیست.", confirmText: "بله، حذف شود" });
+    if (!confirmed) return;
     try {
       await deleteArticle(id);
       setArticles((current) => current.filter((article) => article.id !== id));
