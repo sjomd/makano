@@ -205,3 +205,26 @@ export function AuthPageSkeleton() {
     </main>
   );
 }
+
+export function AdminTableSkeleton({ rows = 6, columns = 5 }) {
+  return <div className="overflow-hidden rounded-2xl border border-border bg-card" role="status" aria-label="در حال بارگذاری جدول">
+    <div className="flex gap-4 border-b border-border bg-base px-4 py-4">{Array.from({length:columns},(_,i)=><Skeleton key={i} className="h-3 flex-1" />)}</div>
+    <div className="divide-y divide-border/70">{Array.from({length:rows},(_,r)=><div key={r} className="flex items-center gap-4 px-4 py-5">{Array.from({length:columns},(_,c)=><Skeleton key={c} className={`h-4 flex-1 ${c===0?"max-w-40":"max-w-28"}`} />)}</div>)}</div>
+  </div>;
+}
+export function AdminSettingsSkeleton() {
+  return <div className="max-w-5xl space-y-5" role="status" aria-label="در حال بارگذاری تنظیمات">
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5"><div className="space-y-2"><Skeleton className="h-6 w-44"/><Skeleton className="h-3 w-72 max-w-full"/></div><div className="flex gap-2"><Skeleton className="h-10 w-24 rounded-xl"/><Skeleton className="h-10 w-32 rounded-xl"/></div></div>
+    <section className="space-y-5 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-40"/><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({length:4},(_,i)=><div key={i} className="space-y-2"><Skeleton className="h-3 w-28"/><Skeleton className="h-11 w-full rounded-2xl"/></div>)}</div></section>
+    <section className="space-y-5 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-48"/><div className="grid grid-cols-1 gap-4 sm:grid-cols-3">{Array.from({length:3},(_,i)=><div key={i} className="space-y-2"><Skeleton className="h-3 w-24"/><Skeleton className="h-11 w-full rounded-2xl"/></div>)}</div></section>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Array.from({length:2},(_,i)=><section key={i} className="space-y-4 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-32"/><Skeleton className="h-11 w-full rounded-2xl"/><Skeleton className="h-16 w-full rounded-2xl"/></section>)}</div>
+  </div>;
+}
+export function AdminStayFormSkeleton() {
+  return <div className="space-y-5" role="status" aria-label="در حال بارگذاری فرم اقامتگاه">
+    <div className="flex items-center justify-between gap-4"><div className="space-y-2"><Skeleton className="h-6 w-48"/><Skeleton className="h-3 w-64"/></div><Skeleton className="h-10 w-28 rounded-xl"/></div>
+    <section className="space-y-4 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-36"/><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{Array.from({length:6},(_,i)=><div key={i} className="space-y-2"><Skeleton className="h-3 w-28"/><Skeleton className="h-11 w-full rounded-xl"/></div>)}</div><Skeleton className="h-24 w-full rounded-xl"/></section>
+    <section className="space-y-4 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-32"/><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8},(_,i)=><Skeleton key={i} className="h-10 rounded-xl"/>)}</div></section>
+    <section className="space-y-4 rounded-3xl border border-border bg-card p-5"><Skeleton className="h-5 w-32"/><div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{Array.from({length:3},(_,i)=><Skeleton key={i} className="aspect-[4/3] rounded-2xl"/>)}</div></section>
+  </div>;
+}
