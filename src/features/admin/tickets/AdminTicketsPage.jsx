@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { SupportPageSkeleton, Skeleton } from "@/ui/Skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HiOutlineSearch, HiOutlineSupport, HiOutlineRefresh, HiOutlinePaperAirplane } from "react-icons/hi";
 import toast from "react-hot-toast";
 import useAuth from "@/hooks/auth/useAuth";
-import NeonSpinner from "@/ui/NeonSpinner";
 import {
   addSupportTicketMessage,
   sendSupportTicketReplyNotification,
@@ -106,7 +106,7 @@ export default function AdminTicketsPage() {
   });
 
   if (!canAccess) return <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted">حساب کاربری شما دسترسی مدیریت درخواست‌های پشتیبانی را ندارد.</div>;
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <SupportPageSkeleton />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">دریافت درخواست‌ها ناموفق بود: {error?.message}</div>;
 
   const ticket = detail?.ticket;
@@ -175,7 +175,7 @@ export default function AdminTicketsPage() {
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center"><HiOutlineSupport className="mb-3 text-4xl text-muted" /><p className="text-sm font-PeydaBold text-main">یک درخواست را انتخاب کنید</p><p className="mt-1 text-xs text-muted">گفتگو و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>
           ) : isDetailError ? (<div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-rose-500">دریافت جزئیات درخواست ناموفق بود: {detailError?.message}</div>) : isDetailLoading || !ticket ? (
-            <div className="flex flex-1 items-center justify-center"><NeonSpinner /></div>
+            <div className="flex flex-1 flex-col gap-4 p-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24 w-3/4" /><Skeleton className="h-20 w-2/3" /><Skeleton className="mt-auto h-20 w-full" /></div>
           ) : (
             <>
               <div className="border-b border-border p-4 sm:p-5">
