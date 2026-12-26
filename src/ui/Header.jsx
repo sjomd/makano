@@ -13,6 +13,7 @@ function Header({ isInPannel }) {
   const [isScrolled, setIsScrolled] = useState();
   const navigate = useNavigate();
   const isHome = location.pathname === "/home";
+  const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
   const { user, isLoading } = useAuth();
   useEffect(() => {
     if (!isHome) {
@@ -55,7 +56,7 @@ function Header({ isInPannel }) {
           </Link>
         </div>
         <div className="hidden lg:flex w-full">
-          {!isInPannel && (
+          {!isInPannel && !isStayRoute && (
             <CompositeSearchBar
               variant="header"
               className={`
