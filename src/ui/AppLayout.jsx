@@ -11,14 +11,22 @@ function AppLayout() {
   const isStayDetail = location.pathname.startsWith("/stays/");
 
   return (
-    <div className={`relative ${isStayDetail ? "pb-0" : "pb-20.5 lg:pb-0"}`}>
-      <Header isInPannel={isInPannel} />
+    <div
+      className={
+        isInPannel
+          ? "flex h-dvh flex-col overflow-hidden bg-base"
+          : `relative ${isStayDetail ? "pb-0" : "pb-20.5 lg:pb-0"}`
+      }
+    >
+      <div className={isInPannel ? "relative z-50 shrink-0" : ""}>
+        <Header isInPannel={isInPannel} />
+      </div>
       {!isInPannel && !isStayRoute && <MobileSearchBox />}
-      <main>
+      <main className={isInPannel ? "min-h-0 flex-1 overflow-hidden" : ""}>
         <Outlet />
       </main>
-      {!isStayDetail && <BottomNav />}
-      <Footer />
+      {!isInPannel && !isStayDetail && <BottomNav />}
+      {!isInPannel && <Footer />}
     </div>
   );
 }
