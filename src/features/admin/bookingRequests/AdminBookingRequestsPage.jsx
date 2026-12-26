@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { HiOutlineSearch } from "react-icons/hi";
 import { useGetBookingRequests } from "@/hooks/bookings/useGetBookingRequests";
 
 // import { useApproveBooking } from "@/hooks/bookings/useApproveBooking"; // هوک تایید خودت
 import StayRequestRow from "./StayRequestRow";
 
-import NeonSpinner from "@/ui/NeonSpinner";
 
 export default function AdminBookingRequestsPage() {
   const { bookingRequests = [], isLoading, error } = useGetBookingRequests();
@@ -58,7 +58,7 @@ export default function AdminBookingRequestsPage() {
       setOpenStayId(filteredGroups[0].stayId);
   }, [filteredGroups, openStayId]);
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={5} />;
   if (error)
     return <p className="text-xs text-rose-400">خطا در دریافت درخواست‌ها</p>;
 
