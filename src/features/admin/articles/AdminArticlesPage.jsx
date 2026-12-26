@@ -5,6 +5,7 @@ import { Plus, FileText } from "lucide-react";
 import { getArticles, deleteArticle, setArticleStatus } from "./articlesApi";
 import ArticlesToolbar from "./ArticlesToolbar";
 import ArticleItem from "./ArticleItem";
+import { AdminTableSkeleton } from "@/ui/Skeletons";
 
 const formatDate = (value) => value
   ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value))
@@ -88,7 +89,7 @@ export default function AdminArticlesPage() {
       />
 
       {isLoading ? (
-        <div className="rounded-[24px] border border-border bg-card p-10 text-center text-xs text-muted">در حال دریافت مقالات...</div>
+        <AdminTableSkeleton rows={6} columns={5} />
       ) : !filteredArticles.length ? (
         <div className="rounded-[24px] border border-border bg-card p-10 text-center shadow-sm">
           <FileText size={28} className="mx-auto mb-3 text-muted/60" />
