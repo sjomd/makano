@@ -26,7 +26,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
   const { state } = useLocation();
   const { user } = useAuth();
   const { userBookings, isLoading } = useGetUserBookings(); //
-  const { createAttempt, isPending, isError, error, data } =
+  const { createAttempt, isPending, data } =
     useCreatePaymentAttempt();
 
   const naviagte = useNavigate();
