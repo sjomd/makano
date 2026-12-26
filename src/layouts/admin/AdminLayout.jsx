@@ -17,12 +17,12 @@ export default function AdminLayout() {
   if (profile.role === "support" && location.pathname !== "/admin/tickets") return <Navigate to="/admin/tickets" replace />;
 
   return (
-    <div className="min-h-screen bg-base text-main flex" dir="rtl">
+    <div className="flex h-[100dvh] overflow-hidden bg-base text-main" dir="rtl">
       <AdminSidebar profile={profile} isCollapsed={isCollapsed} isMobileOpen={isMobileOpen} onCloseMobile={() => setIsMobileOpen(false)} />
-      <div className="flex-1 flex flex-col min-w-0 relative">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="fixed top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <AdminTopbar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed((prev) => !prev)} onOpenMobile={() => setIsMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 relative z-10"><Outlet /></main>
+        <main className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
     </div>
   );
