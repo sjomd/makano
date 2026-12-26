@@ -7,6 +7,7 @@ import useAuth from "@/hooks/auth/useAuth";
 import { getAdminUserDirectory, setAdminUserActive, updateAdminUserRole } from "@/services/adminUsersApi";
 import { formatToman } from "@/utils/helpers";
 import notify from "@/utils/toast";
+import { useConfirm } from "@/context/ConfirmContext";
 
 const ROLE_LABELS = {
   customer: "مشتری",
@@ -21,6 +22,7 @@ const ROLE_OPTIONS = ["customer", "developer", "blogger", "support", "demo"];
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const { profile } = useAuth();
   const isOwner = profile?.role === "owner";
@@ -52,6 +54,32 @@ export default function AdminUsersPage() {
 
   if (isLoading) return <AdminTableSkeleton rows={7} columns={7} />;
   if (isError) return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-400">دریافت کاربران ناموفق بود: {error?.message}</div>;
+
+  async function handleRoleChange(item, nextRole, event) {
+    const previousRole = item.role;
+    const confirmed = await confirm({
+      title: "تغییر سطح دسترسی",
+      message: `نقش کاربر «${item.full_name || item.email}» از «${ROLE_LABELS[previousRole] || previousRole}» به «${ROLE_LABELS[nextRole] || nextRole}» تغییر کند؟`,
+      confirmText: "بله، تغییر کند",
+      danger: true,
+    });
+    if (!confirmed) {
+      event.target.value = previousRole;
+      return;
+    }
+    roleMutation.mutate({ userId: item.id, role: nextRole });
+  }
+
+  async function handleActiveChange(item) {
+    const nextActive = !item.is_active;
+    const confirmed = await confirm({
+      title: nextActive ? "فعال‌سازی حساب" : "غیرفعال‌سازی حساب",
+      message: `حساب کاربری «${item.full_name || item.email}» ${nextActive ? "فعال" : "غیرفعال"} شود؟`,
+      confirmText: nextActive ? "بله، فعال شود" : "بله، غیرفعال شود",
+      danger: !nextActive,
+    });
+    if (confirmed) activeMutation.mutate({ userId: item.id, isActive: nextActive });
+  }
 
   const totalRevenue = customers.reduce((sum, item) => sum + Number(item.total_paid_amount || 0), 0);
 
@@ -96,10 +124,10 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <Link to={`/admin/transactions?userId=${encodeURIComponent(item.id)}`} className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2 text-[10px] text-primary"><HiOutlineCreditCard /> تراکنش‌ها</Link>
-                      {canManageRoles && <select aria-label={`تغییر نقش ${item.email}`} value={item.role} disabled={roleMutation.isPending} onChange={(e) => roleMutation.mutate({ userId: item.id, role: e.target.value })} className="rounded-lg border border-border bg-base px-2 py-2 text-[10px] text-main">
+                      {canManageRoles && <select aria-label={`تغییر نقش ${item.email}`} value={item.role} disabled={roleMutation.isPending} onChange={(e) => handleRoleChange(item, e.target.value, e)} className="rounded-lg border border-border bg-base px-2 py-2 text-[10px] text-main">
                         {(isOwner ? ["customer", "admin", "developer", "blogger", "support", "demo"] : ROLE_OPTIONS).map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
                       </select>}
-                      {canManageUsers && <button type="button" disabled={activeMutation.isPending} onClick={() => activeMutation.mutate({ userId: item.id, isActive: !item.is_active })} className={`rounded-lg px-2.5 py-2 text-[10px] ${item.is_active ? "bg-rose-500/10 text-rose-500" : "bg-emerald-500/10 text-emerald-600"}`}>{item.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>}
+                      {canManageUsers && <button type="button" disabled={activeMutation.isPending} onClick={() => handleActiveChange(item)} className={`rounded-lg px-2.5 py-2 text-[10px] ${item.is_active ? "bg-rose-500/10 text-rose-500" : "bg-emerald-500/10 text-emerald-600"}`}>{item.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>}
                     </div>
                   </td>
                 </tr>)}
