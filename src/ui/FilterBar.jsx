@@ -32,7 +32,7 @@ function FilterBar() {
 
   return (
     <>
-      <div className="w-full bg-base z-40 py-3 sticky top-[var(--public-header-height,4.5rem)] mb-4">
+      <div className="w-full bg-base z-40 py-3 sticky top-[9rem] lg:top-[4.5rem] mb-4">
         <div className="max-w-[1570px] mx-auto">
           <div className="flex items-center gap-x-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
             <Modal>
