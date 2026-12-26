@@ -1,5 +1,5 @@
 import { useStay } from "@/hooks/stays/useStay";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { StayDetailSkeleton } from "@/ui/Skeletons";
 import GalleryModal from "@/ui/stay/GalleryModal";
 import StayGallery from "@/ui/stay/StayGallery";
 import StayHeaderInfo from "@/ui/stay/StayHeaderInfo";
@@ -21,7 +21,7 @@ function Stay() {
   // const { stays } = useStays();
   const images = stay?.stay_images;
   const { relatedStays, isLoading: isLoading2 } = useRelatedStays(stay);
-  if (isLoading || isLoading2) return <NeonSpinner />;
+  if (isLoading) return <StayDetailSkeleton />;
   const relatedFilters = [
     stay?.cities?.slug ? `city-ilike=${stay.cities.slug}` : null,
     stay?.property_types?.slug ? `property_type-in=${stay.property_types.slug}` : null,
