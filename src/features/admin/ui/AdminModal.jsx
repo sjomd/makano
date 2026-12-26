@@ -81,7 +81,7 @@ function Window({ children, name, title, proFilter = false }) {
       />
 
       <div
-        className={`relative w-full lg:max-w-lg bg-base border border-border/50 lg:rounded-t-2xl sm:rounded-2xl shadow-2xl z-10 flex flex-col max-[1024px]:h-full ${proFilter ? "max-h-[70vh]" : "h-[70vh]"} overflow-hidden transform transition-all duration-300 ease-in-out ${isClosing ? "translate-y-full opacity-0 sm:translate-y-8" : "translate-y-0 opacity-100 sm:translate-y-0"}`}
+        className={`relative w-full max-w-lg bg-base border border-border/50 rounded-t-2xl sm:rounded-2xl shadow-2xl z-10 flex flex-col max-h-[min(82dvh,760px)] min-h-0 overflow-hidden transform transition-all duration-300 ease-in-out ${isClosing ? "translate-y-full opacity-0 sm:translate-y-8" : "translate-y-0 opacity-100 sm:translate-y-0"}`}
         dir="rtl"
       >
         <div className="w-full flex justify-center pt-3 pb-1 sm:hidden shrink-0">
