@@ -42,16 +42,22 @@ export function useStayFormOptions() {
 
   const queries = [cities, propertyTypes, regionTypes, amenities, rules];
 
+  const isLoading = queries.some((query) => query.isLoading);
+  const isError = queries.some((query) => query.isError);
+  const optionsReady = queries.every((query) => query.data !== undefined);
+
   return {
-    options: {
-      cities: cities.data ?? [],
-      propertyTypes: propertyTypes.data ?? [],
-      regionTypes: regionTypes.data ?? [],
-      amenities: amenities.data ?? [],
-      rules: rules.data ?? [],
-    },
-    isLoading: queries.some((query) => query.isLoading),
-    isError: queries.some((query) => query.isError),
+    options: optionsReady
+      ? {
+          cities: cities.data,
+          propertyTypes: propertyTypes.data,
+          regionTypes: regionTypes.data,
+          amenities: amenities.data,
+          rules: rules.data,
+        }
+      : undefined,
+    isLoading,
+    isError,
     error: queries.find((query) => query.error)?.error ?? null,
   };
 }
