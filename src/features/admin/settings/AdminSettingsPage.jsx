@@ -31,8 +31,7 @@ export default function AdminSettingsPage() {
     isPending: isUpdatingAutomation,
     error: automationError,
   } = useUpdateAutoBookingStatus();
-  const { updateSettings, isPending, updateSettingsError } =
-    useUpdateSettings();
+  const { updateSettings, isPending } = useUpdateSettings();
   const [form, setForm] = useState(DEFAULT_SETTINGS);
   const [savedNotice, setSavedNotice] = useState(false);
   const isDisabled = isPending || isLoading;
