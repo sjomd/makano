@@ -46,7 +46,7 @@ export default function StayHeaderInfo({ data, isLoading }) {
   };
 
   return (
-    <div className="w-full border-b border-white/10 pb-6 mb-6">
+    <div className="w-full border-b border-border pb-6 mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
         <div>
           <div className="flex items-center gap-x-2 mb-2">
@@ -61,7 +61,7 @@ export default function StayHeaderInfo({ data, isLoading }) {
               </span>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-PeydaBold text-main">
+          <h1 className="text-[1.35rem] leading-9 sm:text-2xl lg:text-3xl font-PeydaBlack text-main tracking-tight">
             {title}
           </h1>
         </div>
@@ -84,7 +84,7 @@ export default function StayHeaderInfo({ data, isLoading }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm text-muted mb-6">
+      <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-sm text-muted mb-5">
         <div className="flex items-center gap-x-1.5 text-white">
           <HiStar className="text-yellow-400 text-lg" />
           <span className="font-PeydaBold text-main">
@@ -104,7 +104,7 @@ export default function StayHeaderInfo({ data, isLoading }) {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-card/60 border border-white/5 rounded-2xl p-3.5 flex items-center gap-x-3">
+        <div className="bg-card border border-border/80 rounded-2xl p-3 sm:p-3.5 flex items-center gap-x-3 min-w-0">
           <div className="bg-primary/10 text-primary p-2.5 rounded-xl">
             <HiOutlineUsers className="text-xl" />
           </div>
