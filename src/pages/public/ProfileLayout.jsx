@@ -9,6 +9,12 @@ import useUserProfile from "@/features/authentication/useUserProfile";
 
 export default function ProfileLayout({ user }) {
   const { profile } = useUserProfile(user?.id);
+  const displayProfile = profile || {
+    full_name: user?.user_metadata?.fullName || user?.email?.split("@")[0] || "",
+    phone: user?.phone || "",
+    role: "customer",
+    avatar_url: null,
+  };
   const navigate = useNavigate();
   function handleLogout() {
     logout?.();
@@ -21,7 +27,7 @@ export default function ProfileLayout({ user }) {
     >
       {/* هدر مخصوص موبایل و تبلت (تا 1024px) */}
       <ProfileMobileHeader
-        user={profile}
+        user={displayProfile}
         onLogout={handleLogout}
         navItems={PROFILE_NAV_ITEMS}
       />
@@ -30,7 +36,7 @@ export default function ProfileLayout({ user }) {
       <div className="container mx-auto min-h-0 w-full flex-1 overflow-hidden px-4 pt-3 pb-20 sm:px-6 lg:px-8 lg:py-4 lg:pb-6">
         <div className="grid h-full min-h-0 grid-cols-1 items-stretch gap-6 overflow-hidden lg:grid-cols-12">
           <AppSidebar
-            user={profile}
+            user={displayProfile}
             navItems={PROFILE_NAV_ITEMS}
             footerSlot={<SidebarPromoCard />}
             onLogout={handleLogout}
