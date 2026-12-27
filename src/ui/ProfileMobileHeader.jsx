@@ -2,7 +2,7 @@ import { NavLink } from "react-router";
 import { HiOutlineLogout } from "react-icons/hi";
 
 export default function ProfileMobileHeader({ user, navItems = [], onLogout }) {
-  const name = user?.full_name || "کاربر مکانو";
+  const name = user?.full_name || "حساب کاربری";
   const subText = user?.phone ? user?.phone : user?.role;
 
   return (
