@@ -205,6 +205,7 @@ export default function AdminReviewsPage() {
               onToggleVisibility={handleToggleVisibility}
               onDelete={handleDelete}
               isMutating={isMutating}
+              canManage={canManage}
             />
           ))}
         </div>
