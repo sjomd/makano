@@ -76,26 +76,32 @@
 @font-face {
   font-family: "PeydaMedium";
   src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
+  font-display: swap;
 }
 @font-face {
   font-family: "PeydaBold";
   src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
+  font-display: swap;
 }
 @font-face {
   font-family: "PeydaBlack";
   src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
+  font-display: swap;
 }
 @font-face {
   font-family: "SansRegular";
   src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
+  font-display: swap;
 }
 @font-face {
   font-family: "SansMedium";
   src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
+  font-display: swap;
 }
 @font-face {
   font-family: "SansDemiBold";
   src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
+  font-display: swap;
 }
 @theme {
   /* config color  */
