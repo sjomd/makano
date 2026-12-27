@@ -1,3 +1,4 @@
+import "./AdminActivityLogsPage.css";
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
