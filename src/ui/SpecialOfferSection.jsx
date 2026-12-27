@@ -51,6 +51,8 @@ function SpecialOfferSection({
               <img
                 src={displayImage}
                 alt={title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover lg:absolute lg:inset-0 transition-transform duration-1000 ease-out group-hover:scale-105"
               />
 
