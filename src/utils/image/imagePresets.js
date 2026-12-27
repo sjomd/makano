@@ -5,16 +5,20 @@ const imagePresets = {
     initialQuality: 0.8,
   },
 
+  // Stay galleries are displayed at larger sizes, so retain enough detail
+  // while lowering the upload ceiling for newly uploaded images.
   stay: {
-    maxWidthOrHeight: 1920,
-    maxSizeMB: 0.5,
-    initialQuality: 0.82,
-  },
-
-  city: {
     maxWidthOrHeight: 1600,
     maxSizeMB: 0.35,
-    initialQuality: 0.82,
+    initialQuality: 0.78,
+  },
+
+  // City cards are compact on the home page; 960px is sufficient for
+  // high-density screens without storing unnecessarily large source files.
+  city: {
+    maxWidthOrHeight: 960,
+    maxSizeMB: 0.18,
+    initialQuality: 0.76,
   },
 
   articleCover: {
