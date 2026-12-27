@@ -9,7 +9,7 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
   const [signOutError, setSignOutError] = useState("");
   const navigate = useNavigate();
 
-  const canViewActivityLogs = ["owner", "admin", "developer", "viewer"].includes(profile?.role);
+  const canViewActivityLogs = ["owner", "admin", "developer", "demo"].includes(profile?.role);
   const groups = profile?.role === "support"
     ? ADMIN_NAV_GROUPS.filter((group) => group.title === "پشتیبانی و تعامل").map((group) => ({
         ...group,
