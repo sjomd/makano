@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { lazy, Suspense, useEffect } from "react";
 
 import AppLayout from "./ui/AppLayout";
@@ -7,10 +7,12 @@ const Favorites = lazy(() => import("./pages/public/Favorites"));
 const Tickets = lazy(() => import("./pages/public/Tickets"));
 import { DarkModeProvider } from "./context/DarkModecontext";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+const ReactQueryDevtools = import.meta.env.DEV
+  ? lazy(() => import("@tanstack/react-query-devtools").then((module) => ({ default: module.ReactQueryDevtools })))
+  : null;
 const Stays = lazy(() => import("./pages/public/Stays"));
 const Stay = lazy(() => import("./pages/public/Stay"));
-import ProfileLayout from "./pages/public/ProfileLayout";
+const ProfileLayout = lazy(() => import("./pages/public/ProfileLayout"));
 const MyTripsPage = lazy(() => import("./ui/booking/MyTripsPage"));
 const UserBookingDetailsPage = lazy(() => import("./ui/booking/UserBookingDetailsPage"));
 import useAuth from "./hooks/auth/useAuth";
@@ -32,7 +34,7 @@ const BlogArticlePage = lazy(() => import("./pages/public/BlogArticlePage"));
 const FaqPage = lazy(() => import("./pages/public/FaqPage"));
 const TermsPage = lazy(() => import("./pages/public/TermsPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/public/PrivacyPolicyPage"));
-import AdminLayout from "./layouts/admin/AdminLayout";
+const AdminLayout = lazy(() => import("./layouts/admin/AdminLayout"));
 const AdminAnalyticsPage = lazy(() => import("./features/admin/analytics/AdminAnalyticsPage"));
 const AdminStaysPage = lazy(() => import("./features/admin/stays/AdminStaysPage"));
 const AdminStayDetailPage = lazy(() => import("./features/admin/stays/AdminStayDetailPage"));
@@ -68,10 +70,15 @@ const ADMIN_ROLES = ["owner", "admin", "developer", "blogger", "support"];
 
 function AuthRedirect() {
   const { profile, isLoading } = useAuth();
+  const navigate = useNavigate();
 
-  if (isLoading) return <PageLoadingSkeleton />;
+  useEffect(() => {
+    if (!isLoading && ADMIN_ROLES.includes(profile?.role)) {
+      navigate("/admin", { replace: true });
+    }
+  }, [isLoading, profile?.role, navigate]);
 
-  return <Navigate replace to={ADMIN_ROLES.includes(profile?.role) ? "/admin" : "/home"} />;
+  return <Home />;
 }
 
 function AuthenticatedProfileLayout() {
@@ -79,13 +86,16 @@ function AuthenticatedProfileLayout() {
   return <ProfileLayout user={user} />;
 }
 
-function App() {
+function AuthenticatedProfilePage({ Component }) {
   const { user } = useAuth();
+  return <Component user={user} />;
+}
 
+function App() {
   return (
     <DarkModeProvider>
       <QueryClientProvider client={queryClient}>
-        {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+        {import.meta.env.DEV && <Suspense fallback={null}><ReactQueryDevtools initialIsOpen={false} /></Suspense>}
         <BrowserRouter>
           <ScrollToTop />
           <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
@@ -108,9 +118,9 @@ function App() {
                 <Route element={<ProtectedRoute />}>
                   <Route path="/profile" element={<AuthenticatedProfileLayout />}>
                     <Route index element={<Navigate to="trips" replace />} />
-                    <Route path="account" element={<MyAccountPage user={user} />} />
-                    <Route path="trips" element={<MyTripsPage user={user} />} />
-                    <Route path="trips/:bookingId" element={<UserBookingDetailsPage user={user} />} />
+                    <Route path="account" element={<AuthenticatedProfilePage Component={MyAccountPage} />} />
+                    <Route path="trips" element={<AuthenticatedProfilePage Component={MyTripsPage} />} />
+                    <Route path="trips/:bookingId" element={<AuthenticatedProfilePage Component={UserBookingDetailsPage} />} />
                     <Route path="favorites" element={<MyFavoritesPage />} />
                     <Route path="transactions" element={<MyTransactionsPage />} />
                     <Route path="tickets" element={<CustomerSupportTicketsPage />} />
