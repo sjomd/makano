@@ -125,7 +125,7 @@ function ScrollToTop() {
   return null;
 }
 
-const ADMIN_ROLES = ["owner", "admin", "developer", "blogger", "support"];
+const ADMIN_ROLES = ["owner", "admin", "developer", "blogger", "support", "demo"];
 
 // صفحه اصلی بدون معطلی نمایش داده می‌شود و ادمین‌ها پس از لود پروفایل هدایت می‌شوند
 function IndexRoute() {
