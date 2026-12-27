@@ -44,6 +44,8 @@ function TrustSection() {
               src={trust}
               alt="انتخاب شده، نه جمع‌آوری شده"
               className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
             />
             {/* گرادیان تیره مدرن برای خوانایی کامل متن روی عکس */}
             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/60 to-black/30"></div>
