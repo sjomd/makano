@@ -80,6 +80,8 @@ function AuthenticatedProfileLayout() {
 }
 
 function App() {
+  const { user } = useAuth();
+
   return (
     <DarkModeProvider>
       <QueryClientProvider client={queryClient}>
