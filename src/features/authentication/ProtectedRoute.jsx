@@ -1,13 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import useAuth from "@/hooks/auth/useAuth";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { PageLoadingSkeleton } from "@/ui/Skeletons";
 
 function ProtectedRoute() {
   const { user, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
-    return <NeonSpinner />;
+    return <PageLoadingSkeleton />;
   }
 
   if (!user) {
