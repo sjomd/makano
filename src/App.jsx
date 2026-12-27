@@ -75,27 +75,12 @@ function AuthRedirect() {
   return <Navigate replace to={ADMIN_ROLES.includes(profile?.role) ? "/admin" : "/home"} />;
 }
 
+function AuthenticatedProfileLayout() {
+  const { user } = useAuth();
+  return <ProfileLayout user={user} />;
+}
+
 function App() {
-  const { user, isLoading } = useAuth();
-  if (isLoading) {
-    const pathname = window.location.pathname;
-    const isHomeRoute = pathname === "/" || pathname === "/home";
-    const isStayDetailRoute = pathname.startsWith("/stays/") && pathname.split("/").filter(Boolean).length === 2;
-    const isAuthRoute = pathname === "/login";
-    return (
-      <DarkModeProvider>
-        {isHomeRoute ? (
-          <HomePageSkeleton />
-        ) : isAuthRoute ? (
-          <AuthPageSkeleton />
-        ) : isStayDetailRoute ? (
-          <StayDetailSkeleton />
-        ) : (
-          <PageLoadingSkeleton />
-        )}
-      </DarkModeProvider>
-    );
-  }
   return (
     <DarkModeProvider>
       <QueryClientProvider client={queryClient}>
@@ -120,7 +105,7 @@ function App() {
                 <Route path="blog" element={<BlogIndexPage />} />
                 <Route path="blog/:slug" element={<BlogArticlePage />} />
                 <Route element={<ProtectedRoute />}>
-                  <Route path="/profile" element={<ProfileLayout user={user} />}>
+                  <Route path="/profile" element={<AuthenticatedProfileLayout />}>
                     <Route index element={<Navigate to="trips" replace />} />
                     <Route path="account" element={<MyAccountPage user={user} />} />
                     <Route path="trips" element={<MyTripsPage user={user} />} />
