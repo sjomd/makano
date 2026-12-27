@@ -14,7 +14,7 @@ export default function AdminTasksPage() {
   const confirm = useConfirm();
   const { profile, isLoading: isProfileLoading, isError: isProfileError, error: profileError } = useUserProfile(user?.id);
   const canManage = profile?.is_active && ["owner", "admin"].includes(profile?.role);
-  const isTaskStaff = profile?.is_active && ["owner", "admin", "developer", "blogger"].includes(profile?.role);
+  const isTaskStaff = profile?.is_active && ["owner", "admin", "developer", "blogger", "demo"].includes(profile?.role);
   const { tasks, members, isLoading, isError, error, createTask, updateTask, updateStatus, deleteTask, isMutating } = useAdminTasks(user?.id, Boolean(canManage), Boolean(isTaskStaff));
 
   const [search, setSearch] = useState("");

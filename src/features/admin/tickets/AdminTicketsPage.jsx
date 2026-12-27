@@ -52,7 +52,8 @@ export default function AdminTicketsPage() {
   const queryClient = useQueryClient();
 
   const canAccess =
-    profile?.is_active && ["owner", "admin", "support"].includes(profile?.role);
+    profile?.is_active && ["owner", "admin", "support", "demo"].includes(profile?.role);
+  const canManage = canAccess && profile?.role !== "demo";
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -448,7 +449,7 @@ export default function AdminTicketsPage() {
                   <div className="flex flex-wrap gap-2">
                     <select
                       value={ticket.status}
-                      disabled={updateMutation.isPending}
+                      disabled={!canManage || updateMutation.isPending}
                       onChange={(event) =>
                         changeTicket("status", event.target.value)
                       }
@@ -535,7 +536,8 @@ export default function AdminTicketsPage() {
                 )}
               </div>
 
-              {/* Reply form */}
+              {/* Demo accounts can inspect conversations but cannot reply. */}
+              {canManage ? (
               <form
                 onSubmit={sendReply}
                 className="border-t border-border bg-card p-3 sm:p-4"
@@ -565,6 +567,11 @@ export default function AdminTicketsPage() {
                   </button>
                 </div>
               </form>
+              ) : (
+                <div className="border-t border-border bg-card p-4 text-center text-xs text-muted">
+                  حساب دمو فقط امکان مشاهده درخواست‌ها و گفتگوها را دارد.
+                </div>
+              )}
             </>
           )}
         </div>
