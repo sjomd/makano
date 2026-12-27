@@ -52,6 +52,7 @@ const AdminAdminsPage = lazy(() => import("./features/admin/admins/AdminAdminsPa
 const MyTransactionsPage = lazy(() => import("./ui/payment/MyTransactionsPage"));
 const AdminTicketsPage = lazy(() => import("./features/admin/tickets/AdminTicketsPage"));
 const AdminActivityLogsPage = lazy(() => import("./features/admin/activityLogs/AdminActivityLogsPage"));
+const AdminImageOptimizationPage = lazy(() => import("./features/admin/imageOptimization/AdminImageOptimizationPage"));
 const CustomerSupportTicketsPage = lazy(() => import("./ui/support/CustomerSupportTicketsPage"));
 
 function ScrollToTop() {
@@ -141,6 +142,7 @@ function App() {
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="admins" element={<AdminAdminsPage />} />
                 <Route path="activity-logs" element={<AdminActivityLogsPage />} />
+                <Route path="image-optimization" element={<AdminImageOptimizationPage />} />
                 <Route path="tickets" element={<AdminTicketsPage />} />
                 <Route path="contact-messages" element={<Navigate to="/admin/tickets" replace />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
