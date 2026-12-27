@@ -53,107 +53,8 @@ html {
   --font-SansMedium: "SansMedium";
   --font-SansDemiBold: "SansDemiBold";
 
-}
-
-/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
-@layer components {
-.card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-  }
-
-  .main {
-    color: var(--text-main);
-  }
-
-  .muted {
-    color: var(--text-muted);
-  }
-
-  .primary {
-    background-color: var(--primary);
-    color: #ffffff;
-    transition: background-color 0.2s ease;
-  }
-
-  .primary:hover {
-    background-color: var(--primary-hover);
-  }
-
-  .accent {
-    background-color: var(--accent);
-  }
-}
-
-/* add font  */
-@font-face {
-  font-family: "PeydaMedium";
-  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "PeydaBold";
-  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "PeydaBlack";
-  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansRegular";
-  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansMedium";
-  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansDemiBold";
-  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
-  font-display: swap;
-}
 
 
-.container {
-  @apply max-w-375 mx-auto px-4;
-}
-.popArtSearchBar {
-  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
-}
-@layer components {
-  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
-  .accordion-clean-item {
-    @apply border-b border-border/40 py-1 transition-colors duration-200;
-  }
-
-  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
-  .accordion-clean-trigger {
-    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
-  }
-
-  /* کانتینر چیپ‌ها موقع باز شدن */
-  .accordion-clean-content {
-    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
-  }
-}
-@layer utilities {
-  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
-  .hide-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-}
-
-@theme {
   /* =========================
      MEKANO LOADER
   ========================= */
@@ -444,7 +345,108 @@ html {
       transform: scale(0.95);
     }
   }
+
 }
+
+/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
+@layer components {
+.card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .main {
+    color: var(--text-main);
+  }
+
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  .primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .accent {
+    background-color: var(--accent);
+  }
+}
+
+/* add font  */
+@font-face {
+  font-family: "PeydaMedium";
+  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBold";
+  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBlack";
+  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansRegular";
+  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansMedium";
+  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansDemiBold";
+  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
+  font-display: swap;
+}
+
+
+.container {
+  @apply max-w-375 mx-auto px-4;
+}
+.popArtSearchBar {
+  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
+}
+@layer components {
+  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
+  .accordion-clean-item {
+    @apply border-b border-border/40 py-1 transition-colors duration-200;
+  }
+
+  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
+  .accordion-clean-trigger {
+    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
+  }
+
+  /* کانتینر چیپ‌ها موقع باز شدن */
+  .accordion-clean-content {
+    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
+  }
+}
+@layer utilities {
+  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
+  .hide-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
+
+
 .animate-slide-up {
   animation: slide-up 0.3s ease-out forwards;
 }
