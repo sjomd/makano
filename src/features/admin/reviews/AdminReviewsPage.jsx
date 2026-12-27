@@ -24,7 +24,7 @@ function formatDate(value) {
   });
 }
 
-function ReviewCard({ review, onToggleVisibility, onDelete, isMutating }) {
+function ReviewCard({ review, onToggleVisibility, onDelete, isMutating, canManage }) {
   return (
     <article className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -56,7 +56,7 @@ function ReviewCard({ review, onToggleVisibility, onDelete, isMutating }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        {canManage && <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={isMutating}
@@ -74,7 +74,7 @@ function ReviewCard({ review, onToggleVisibility, onDelete, isMutating }) {
           >
             <HiOutlineTrash /> حذف
           </button>
-        </div>
+        </div>}
       </div>
     </article>
   );
@@ -84,9 +84,10 @@ export default function AdminReviewsPage() {
   const confirm = useConfirm();
   const { user } = useAuth();
   const { profile, isLoading: isProfileLoading, isError: isProfileError } = useUserProfile(user?.id);
+  const canView = profile?.is_active && ["owner", "admin", "demo"].includes(profile?.role);
   const canManage = profile?.is_active && ["owner", "admin"].includes(profile?.role);
   const { reviews, isLoading, isError, error, setVisibility, deleteReview, isMutating } =
-    useAdminStayReviews(Boolean(canManage));
+    useAdminStayReviews(Boolean(canView));
 
   const [search, setSearch] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("all");
@@ -129,11 +130,11 @@ export default function AdminReviewsPage() {
     }
   }
 
-  if (isProfileLoading || (canManage && isLoading)) return <ListRowsSkeleton count={5} />;
+  if (isProfileLoading || (canView && isLoading)) return <ListRowsSkeleton count={5} />;
   if (isProfileError || isError) {
     return <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">دریافت نظرات ناموفق بود: {error?.message || "خطا در دریافت اطلاعات کاربر"}</div>;
   }
-  if (!canManage) {
+  if (!canView) {
     return <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted">حساب کاربری شما دسترسی مدیریت نظرات را ندارد.</div>;
   }
 
