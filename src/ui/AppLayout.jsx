@@ -7,16 +7,26 @@ import Footer from "./Footer";
 function AppLayout() {
   const location = useLocation();
   const isInPannel = location.pathname.startsWith("/profile");
+  const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
+  const isStayDetail = location.pathname.startsWith("/stays/");
 
   return (
-    <div className="relative mb-20.5">
-      <Header isInPannel={isInPannel} />
-      {!isInPannel && <MobileSearchBox />}
-      <main>
+    <div
+      className={
+        isInPannel
+          ? "flex h-dvh flex-col overflow-hidden bg-base"
+          : `relative ${isStayDetail ? "pb-0" : "pb-20.5 lg:pb-0"}`
+      }
+    >
+      <div className={isInPannel ? "relative z-50 shrink-0" : ""}>
+        <Header isInPannel={isInPannel} />
+      </div>
+      {!isInPannel && !isStayRoute && <MobileSearchBox />}
+      <main className={isInPannel ? "min-h-0 flex-1 overflow-hidden" : ""}>
         <Outlet />
       </main>
-      <BottomNav />
-      <Footer />
+      {(!isStayDetail || isInPannel) && <BottomNav />}
+      {!isInPannel && <Footer />}
     </div>
   );
 }

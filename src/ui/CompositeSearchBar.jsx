@@ -38,7 +38,6 @@ function CompositeSearchBar({ variant = "hero", className }) {
     setActiveTab(null);
     const rawParams = getUrlParams();
     const queryParams = new URLSearchParams(rawParams);
-    console.log(queryParams.toString());
     navigate(`/stays?${queryParams.toString()}`);
   }
   return (
@@ -82,7 +81,7 @@ function CompositeSearchBar({ variant = "hero", className }) {
               </span>
             </div>
             <span className="font-SansRegular text-[10px] sm:text-[11px] text-muted truncate mt-0.5 line-clamp-1">
-              {city ? findName.name : "شهر, استان یا اقامتگاه"}
+              {city ? (findName?.name || "مقصد انتخاب‌شده") : "شهر، استان یا اقامتگاه"}
             </span>
           </div>
 

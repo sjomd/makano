@@ -1,67 +1,27 @@
-import { HiOutlineSearch, HiOutlinePlus } from "react-icons/hi";
-import { ROLE_BADGE_MAP, TEAM_MEMBERS } from "./tasksData";
+import { HiOutlinePlus, HiOutlineSearch } from "react-icons/hi";
+import { ROLE_BADGE_MAP, TASK_STATUS_MAP, TASK_STATUSES } from "./tasksData";
 
-export default function TasksToolbar({
-  search,
-  onSearchChange,
-  statusFilter,
-  onStatusFilterChange,
-  memberFilter,
-  onMemberFilterChange,
-  canViewAllTeam,
-  onOpenCreate,
-}) {
+export default function TasksToolbar({ search, onSearchChange, statusFilter, onStatusFilterChange, memberFilter, onMemberFilterChange, canManage, members, onOpenCreate }) {
   return (
-    <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 max-w-2xl">
+    <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xl lg:flex-row lg:items-center sm:p-4">
+      <div className="flex max-w-3xl flex-1 flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <HiOutlineSearch className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted text-[16px] pointer-events-none" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="جستجوی عنوان یا کد تسک..."
-            className="w-full bg-base border border-border focus:border-primary rounded-2xl pr-10 pl-4 py-2.5 text-xs text-main outline-none transition-all"
-          />
+          <HiOutlineSearch className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[16px] text-muted" />
+          <input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="جستجوی عنوان، توضیحات یا نام مسئول..." className="w-full rounded-xl border border-border bg-base py-2.5 pl-4 pr-10 text-xs text-main outline-none focus:border-primary" />
         </div>
-
-        {canViewAllTeam && (
-          <select
-            value={memberFilter}
-            onChange={(e) => onMemberFilterChange(e.target.value)}
-            aria-label="فیلتر عضو تیم"
-            className="bg-base border border-border focus:border-primary rounded-2xl px-3.5 py-2.5 text-xs font-PeydaBold text-main outline-none cursor-pointer sm:w-48"
-          >
-            <option value="all">همه اعضای تیم</option>
-            {TEAM_MEMBERS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({ROLE_BADGE_MAP[m.role]?.label})
-              </option>
-            ))}
-          </select>
-        )}
+        {canManage && <select value={memberFilter} onChange={(e) => onMemberFilterChange(e.target.value)} aria-label="فیلتر عضو تیم" className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main sm:w-48">
+          <option value="all">همه اعضای تیم</option>
+          {members.map((member) => <option key={member.id} value={member.id}>{member.full_name || "بدون نام"} · {ROLE_BADGE_MAP[member.role]?.label || member.role}</option>)}
+        </select>}
       </div>
-
-      <div className="flex items-center justify-between sm:justify-end gap-2">
-        <select
-          value={statusFilter}
-          onChange={(e) => onStatusFilterChange(e.target.value)}
-          aria-label="فیلتر وضعیت تسک"
-          className="bg-base border border-border focus:border-primary rounded-2xl px-3.5 py-2.5 text-xs font-PeydaMedium text-main outline-none cursor-pointer"
-        >
-          <option value="all">همه تسک‌ها</option>
-          <option value="pending">انجام‌نشده</option>
-          <option value="done">انجام‌شده</option>
+      <div className="flex items-center justify-between gap-2 sm:justify-end">
+        <select value={statusFilter} onChange={(e) => onStatusFilterChange(e.target.value)} aria-label="فیلتر وضعیت تسک" className="rounded-xl border border-border bg-base px-3 py-2.5 text-xs text-main">
+          <option value="all">همه وضعیت‌ها</option>
+          {TASK_STATUSES.map((status) => <option key={status} value={status}>{TASK_STATUS_MAP[status].label}</option>)}
         </select>
-
-        <button
-          type="button"
-          onClick={onOpenCreate}
-          className="bg-primary hover:bg-primary-hover text-white text-xs font-PeydaBold px-4 py-2.5 rounded-2xl shadow-lg shadow-primary/30 transition-all flex items-center gap-x-1.5 cursor-pointer shrink-0"
-        >
-          <HiOutlinePlus className="text-base" />
-          <span>تسک جدید</span>
-        </button>
+        {canManage && <button type="button" onClick={onOpenCreate} className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-PeydaBold text-white transition-colors hover:bg-primary-hover">
+          <HiOutlinePlus className="text-base" /> تسک جدید
+        </button>}
       </div>
     </div>
   );

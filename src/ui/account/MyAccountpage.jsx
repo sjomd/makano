@@ -1,7 +1,7 @@
 import { HiOutlineCamera } from "react-icons/hi";
 import AccountSecurityBox from "./AccountSecurityBox";
 import AccountProfileForm from "./AccountProfileForm";
-import useUserProfile from "@/authentication/useUserProfile";
+import useUserProfile from "@/features/authentication/useUserProfile";
 import useUploadAvatar from "./useUploadAvatar";
 import useDeleteAvatar from "./useDeleteAvatar";
 

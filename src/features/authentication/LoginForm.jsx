@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import {
   HiOutlineMail,
   HiOutlineLockClosed,
@@ -16,13 +16,10 @@ export default function LoginForm({ onSwitchToSignup, onForgetPassword }) {
   const [showPass, setShowPass] = useState(false);
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   const { loginUser, isPending, error } = useLogin();
 
-  const redirectTo = location.state?.from
-    ? `${location.state.from.pathname || ""}${location.state.from.search || ""}${location.state.from.hash || ""}`
-    : "/";
+  const redirectTo = "/";
 
   const {
     register,
@@ -101,10 +98,11 @@ export default function LoginForm({ onSwitchToSignup, onForgetPassword }) {
           />
 
           <input
+            dir="ltr"
             type={showPass ? "text" : "password"}
             placeholder="••••••••"
             {...register("password", AUTH_RULES.loginPassword)}
-            className={`${inputClass(errors.password)} pl-10`}
+            className={`${inputClass(errors.password)} pl-10 text-left`}
           />
 
           <button

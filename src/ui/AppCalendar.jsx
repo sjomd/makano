@@ -2,14 +2,13 @@ import { useMemo } from "react";
 import { Calendar, DateObject } from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
+import gregorian from "react-date-object/calendars/gregorian";
 import { usePropertyStore } from "../hooks/usePropertyStore";
 import {
-  calculateNightsBreakdown,
   toEnDigits,
   toFaDigits,
 } from "../utils/dateUtils";
 import { getDayTypeInfo } from "../utils/holidayUtils";
-import { formatToman } from "@/utils/helpers";
 
 const weekDays = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
@@ -17,6 +16,7 @@ export default function AppCalendar({
   getDayPrice,
   numberOfMonths = 1,
   customState = null,
+  unavailableRanges = [],
 }) {
   const store = usePropertyStore();
 
@@ -91,16 +91,46 @@ export default function AppCalendar({
     } else if (values.length >= 2) {
       const start = toEnDigits(values[0].format("YYYY/MM/DD"));
       const end = toEnDigits(values[values.length - 1].format("YYYY/MM/DD"));
+      const startGregorian = new DateObject({
+        date: start,
+        calendar: persian,
+      }).convert(gregorian).format("YYYY-MM-DD");
+      const endGregorian = new DateObject({
+        date: end,
+        calendar: persian,
+      }).convert(gregorian).format("YYYY-MM-DD");
+      const overlapsUnavailableRange = unavailableRanges.some(
+        (range) =>
+          startGregorian < range.check_out &&
+          endGregorian > range.check_in,
+      );
+
+      if (overlapsUnavailableRange) {
+        setDates(start, "");
+        return;
+      }
+
       setDates(start, start === end ? "" : end);
-      calculateNightsBreakdown(checkIn, checkOut);
     }
   };
 
-  // تمیزکننده فرمت قیمت برای جلوگیری از قاطی شدن حروف انگلیسی (مثل k) با اعداد فارسی
+  // نمایش قیمت بر حسب میلیون تومان؛ مثال: ۱٬۷۰۰٬۰۰۰ ← ۱/۷
   const formatCleanPrice = (rawPrice) => {
-    if (!rawPrice) return "";
-    const str = String(rawPrice).trim();
-    return toFaDigits(str);
+    if (rawPrice === null || rawPrice === undefined || rawPrice === "") return "";
+
+    const normalized = toEnDigits(String(rawPrice))
+      .replace(/[٬,،\s]/g, "")
+      .replace(/[^\d.-]/g, "");
+    const amount = Number(normalized);
+
+    if (!Number.isFinite(amount)) return "";
+
+    const millions = amount / 1_000_000;
+    const formatted = Number(millions.toFixed(1))
+      .toString()
+      .replace(".", "/");
+
+    return toFaDigits(formatted);
   };
 
   return (
@@ -147,6 +177,7 @@ export default function AppCalendar({
           weekDays={weekDays}
           range
           rangeHover
+          highlightToday={false}
           numberOfMonths={numberOfMonths}
           minDate={new DateObject({ calendar: persian })}
           value={calendarValue}
@@ -163,6 +194,15 @@ export default function AppCalendar({
             const priceData = getDayPrice
               ? getDayPrice(dateStr, date, { isWeekend, isOfficialHoliday })
               : null;
+            const gregorianDate = new DateObject({
+              date: date.toDate(),
+              calendar: persian,
+            }).convert(gregorian).format("YYYY-MM-DD");
+            const isUnavailable = unavailableRanges.some(
+              (range) =>
+                gregorianDate >= range.check_in &&
+                gregorianDate < range.check_out,
+            );
 
             let cellClassName = "";
             if (isOfficialHoliday) {
@@ -172,7 +212,8 @@ export default function AppCalendar({
             }
 
             return {
-              className: cellClassName,
+              className: `${cellClassName}${isUnavailable ? " is-booked-cell" : ""}`,
+              disabled: isUnavailable,
               children: (
                 <div className="day-content-box">
                   {/* نقطه کوچک نشانگر تعطیلی در گوشه بالا */}
@@ -189,8 +230,11 @@ export default function AppCalendar({
 
                   {/* قیمت روز - کاملاً تفکیک شده در بخش پایینی با جهت LTR برای نمایش درست 50k */}
                   {hasPricing && priceData?.price && (
-                    <span className="day-price-tag mt-10 text-2xl" dir="ltr">
-                      {formatCleanPrice(priceData.price)}
+                    <span className="day-price-tag" dir="rtl">
+                      <span className="day-price-value">
+                        {formatCleanPrice(priceData.price)}
+                      </span>
+                      <span className="day-price-unit">میلیون</span>
                     </span>
                   )}
                 </div>

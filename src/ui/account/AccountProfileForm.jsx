@@ -21,7 +21,7 @@ import {
   validateIranianSheba,
 } from "@/utils/profileValidation";
 import useAuth from "@/hooks/auth/useAuth";
-import useUserProfile from "@/authentication/useUserProfile";
+import useUserProfile from "@/features/authentication/useUserProfile";
 import useUpdateProfile from "./useUpdateProfiles";
 
 const EMPTY_FORM = {

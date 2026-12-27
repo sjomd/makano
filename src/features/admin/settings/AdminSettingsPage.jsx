@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   HiOutlineCurrencyDollar,
   HiOutlineClock,
@@ -11,6 +11,7 @@ import {
 import { useGetSettings } from "@/hooks/settings/useGetSettings";
 import { useUpdateAutoBookingStatus } from "./useUpdateAutoBookingStatus";
 import { useUpdateSettings } from "./useUpdateSettings";
+import { AdminSettingsSkeleton } from "@/ui/Skeletons";
 
 const DEFAULT_SETTINGS = {
   weekend_markup_percent: 0,
@@ -30,27 +31,18 @@ export default function AdminSettingsPage() {
     isPending: isUpdatingAutomation,
     error: automationError,
   } = useUpdateAutoBookingStatus();
-  const { updateSettings, isPending, updateSettingsError } =
-    useUpdateSettings();
-  const [form, setForm] = useState(DEFAULT_SETTINGS);
+  const { updateSettings, isPending } = useUpdateSettings();
+  const [formOverrides, setFormOverrides] = useState({});
+  const form = { ...DEFAULT_SETTINGS, ...settings, ...formOverrides };
   const [savedNotice, setSavedNotice] = useState(false);
   const isDisabled = isPending || isLoading;
-  useEffect(() => {
-    if (settings) {
-      setForm({
-        ...DEFAULT_SETTINGS,
-        ...settings,
-      });
-    }
-  }, [settings]);
-
   const handleChange = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setFormOverrides((prev) => ({ ...prev, [key]: value }));
     setSavedNotice(false);
   };
 
   const handleReset = () => {
-    if (settings) setForm({ ...DEFAULT_SETTINGS, ...settings });
+    setFormOverrides({});
     setSavedNotice(false);
   };
   const handleSubmit = (e) => {
@@ -74,7 +66,7 @@ export default function AdminSettingsPage() {
   const isAutoBookingEnabled = settings?.auto_booking_enabled ?? false;
 
   if (isLoading) {
-    return <p className="text-sm text-muted">در حال دریافت تنظیمات...</p>;
+    return <AdminSettingsSkeleton />;
   }
 
   if (getSettingsError) {

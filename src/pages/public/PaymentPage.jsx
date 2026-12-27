@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { DetailPageSkeleton } from "@/ui/Skeletons";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
   HiOutlineCalendar,
@@ -13,7 +14,6 @@ import {
 import { calcNights, formatPersianDateRange } from "@/utils/dateUtils";
 import useAuth from "@/hooks/auth/useAuth";
 import { useGetUserBookings } from "@/ui/booking/useGetUserBookings";
-import NeonSpinner from "@/ui/NeonSpinner";
 import PaymentReceipt from "@/ui/payment/PaymentReceipt";
 import OnlineGatewayForm from "@/ui/payment/OnlineGatewayForm";
 import TripPaymentTimer from "@/ui/booking/TripPaymentTimer";
@@ -26,19 +26,25 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
   const { state } = useLocation();
   const { user } = useAuth();
   const { userBookings, isLoading } = useGetUserBookings(); //
-  const { createAttempt, isPending, isError, error, data } =
+  const { createAttempt, isPending, data } =
     useCreatePaymentAttempt();
 
   const naviagte = useNavigate();
   const [step, setStep] = useState("review"); // review | gateway | receipt
   const [receipt, setReceipt] = useState(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, []);
 
   const booking =
     state?.booking ??
     userBookings.find((b) => String(b.id) === String(bookingId)) ??
     null;
 
-  if (!state?.booking && isLoading) return <NeonSpinner />; //[cite: 5]
+  if (!state?.booking && isLoading) return <DetailPageSkeleton />; //[cite: 5]
 
   if (!booking) {
     return (
@@ -73,11 +79,13 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
 
   const nights = calcNights(booking.check_in, booking.check_out); //
   const isExpired =
-    booking.expires_at && new Date(booking.expires_at).getTime() <= Date.now();
-  const canProceed = booking.status === "pending_payment" && !isExpired; //
+    booking.expires_at && new Date(booking.expires_at).getTime() <= currentTime;
+  const canProceed = booking.status === "pending_payment" && Boolean(booking.expires_at) && !isExpired; //
   async function createPaymentAttempt() {
-    setStep("gateway");
-    createAttempt(booking.id);
+    if (!canProceed || isPending) return;
+    createAttempt(booking.id, {
+      onSuccess: () => setStep("gateway"),
+    });
   }
   return (
     <div className="container mt-30 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -215,15 +223,17 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
           </button>
           <button
             type="button"
-            disabled={isPending}
+            disabled={isPending || !canProceed}
             onClick={createPaymentAttempt}
             className="w-3/4 py-3 px-4 rounded-2xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none text-white text-xs sm:text-sm font-PeydaBold shadow-lg shadow-primary/25 transition-all cursor-pointer flex items-center justify-center gap-x-2"
           >
             <HiOutlineCreditCard className="text-base" />
             <span>
-              {isExpired
-                ? "مهلت پرداخت منقضی شده"
-                : "ورود به درگاه پرداخت آنلاین"}
+              {booking.status !== "pending_payment"
+                ? "این رزرو در انتظار پرداخت نیست"
+                : isExpired
+                  ? "مهلت پرداخت منقضی شده"
+                  : "ورود به درگاه پرداخت آنلاین"}
             </span>
           </button>
         </div>

@@ -22,7 +22,7 @@ function Select({ options, value, changeHandler }) {
   const selectedOption = options.find((option) => option.value === value);
 
   return (
-    <div className="relative inline-block text-right z-10 " ref={dropdownRef}>
+    <div className={`relative inline-block text-right ${isOpen ? "z-[60]" : "z-10"}`} ref={dropdownRef}>
       {/* دکمه اصلی (تریگر) - دقیقاً مثل دکمه "ترتیب" تو عکس */}
       <button
         type="button"
@@ -37,7 +37,7 @@ function Select({ options, value, changeHandler }) {
         </span>
       </button>
       <div
-        className={`absolute max-[1650px]:left-3 mt-2 w-48 bg-card border border-border/40 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden transition-all duration-200 origin-top-right ${
+        className={`absolute z-[70] max-[1650px]:left-3 mt-2 w-48 bg-card border border-border/40 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden transition-all duration-200 origin-top-right ${
           isOpen
             ? "opacity-100 scale-100 pointer-events-auto"
             : "opacity-0 scale-95 pointer-events-none"

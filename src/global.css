@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 /* color palette */
 
 /* ۱. تعریف متغیرهای تم لایت (پیش‌فرض) */
@@ -14,6 +16,11 @@
 }
 
 /* ۲. بازنویسی متغیرها برای حالت دارک مود */
+html {
+  background-color: var(--base);
+  color: var(--text-main);
+}
+
 .dark {
   --base: #0b0f19;
   --card: #111827;
@@ -35,78 +42,8 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-accent: var(--accent);
-}
 
-/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
-@layer components {
-  html {
-    background-color: var(--base);
-    color: var(--text-main);
-  }
 
-  .card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-  }
-
-  .main {
-    color: var(--text-main);
-  }
-
-  .muted {
-    color: var(--text-muted);
-  }
-
-  .primary {
-    background-color: var(--primary);
-    color: #ffffff;
-    transition: background-color 0.2s ease;
-  }
-
-  .primary:hover {
-    background-color: var(--primary-hover);
-  }
-
-  .accent {
-    background-color: var(--accent);
-  }
-}
-
-/* add font  */
-@font-face {
-  font-family: "PeydaMedium";
-  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
-}
-@font-face {
-  font-family: "PeydaBold";
-  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
-}
-@font-face {
-  font-family: "PeydaBlack";
-  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
-}
-@font-face {
-  font-family: "SansRegular";
-  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
-}
-@font-face {
-  font-family: "SansMedium";
-  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
-}
-@font-face {
-  font-family: "SansDemiBold";
-  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
-}
-@theme {
-  /* config color  */
-  --color-base: var(--base);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-main: var(--text-main);
-  --color-muted: var(--text-muted);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-accent: var(--accent);
 
   /* config font  */
   --font-PeydaMedium: "PeydaMedium";
@@ -115,69 +52,9 @@
   --font-SansRegular: "SansRegular";
   --font-SansMedium: "SansMedium";
   --font-SansDemiBold: "SansDemiBold";
-}
 
-/* config custom class name */
-html {
-  background-color: var(--base);
-  color: var(--text-main);
-}
-.card {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-}
-.main {
-  color: var(--text-main);
-}
-.muted {
-  color: var(--text-muted);
-}
-.primary {
-  background-color: var(--color-primary);
-}
-.primary:hover {
-  background-color: var(--color-primary-hover);
-}
-.container {
-  @apply max-w-375 mx-auto px-4;
-}
-.popArtSearchBar {
-  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
-}
-@layer components {
-  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
-  .accordion-clean-item {
-    @apply border-b border-border/40 py-1 transition-colors duration-200;
-  }
 
-  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
-  .accordion-clean-trigger {
-    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
-  }
 
-  /* کانتینر چیپ‌ها موقع باز شدن */
-  .accordion-clean-content {
-    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
-  }
-}
-@layer utilities {
-  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
-  .hide-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-}
-
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-
-@theme {
   /* =========================
      MEKANO LOADER
   ========================= */
@@ -468,7 +345,108 @@ html {
       transform: scale(0.95);
     }
   }
+
 }
+
+/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
+@layer components {
+.card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .main {
+    color: var(--text-main);
+  }
+
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  .primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .accent {
+    background-color: var(--accent);
+  }
+}
+
+/* add font  */
+@font-face {
+  font-family: "PeydaMedium";
+  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBold";
+  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBlack";
+  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansRegular";
+  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansMedium";
+  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansDemiBold";
+  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
+  font-display: swap;
+}
+
+
+.container {
+  @apply max-w-375 mx-auto px-4;
+}
+.popArtSearchBar {
+  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
+}
+@layer components {
+  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
+  .accordion-clean-item {
+    @apply border-b border-border/40 py-1 transition-colors duration-200;
+  }
+
+  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
+  .accordion-clean-trigger {
+    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
+  }
+
+  /* کانتینر چیپ‌ها موقع باز شدن */
+  .accordion-clean-content {
+    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
+  }
+}
+@layer utilities {
+  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
+  .hide-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
+
+
 .animate-slide-up {
   animation: slide-up 0.3s ease-out forwards;
 }
@@ -664,6 +642,18 @@ html {
   color: #f43f5e;
 }
 
+/* Reserved nights are disabled but remain visually clear. */
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-content-box {
+  background: color-mix(in srgb, var(--text-muted) 9%, transparent);
+  border-color: var(--border);
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-num {
+  text-decoration: line-through;
+}
+
 /* ۸. استایل انتخاب بازه (Range) - دقیقاً هماهنگ با عکس دوم شما */
 .clean-modern-calendar .rmdp-range,
 .clean-modern-calendar .rmdp-range-hover {
@@ -720,4 +710,127 @@ html {
 .clean-modern-calendar .rmdp-day-hidden {
   visibility: hidden;
   pointer-events: none;
+}
+
+
+/* Mekano content skeletons */
+.mekano-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--text-muted) 10%, var(--card));
+  isolation: isolate;
+}
+.mekano-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(100%);
+  background: linear-gradient(105deg, transparent 20%, color-mix(in srgb, var(--text-main) 8%, transparent) 45%, color-mix(in srgb, var(--text-main) 13%, transparent) 50%, transparent 75%);
+  animation: mekano-shimmer 1.55s ease-in-out infinite;
+}
+[dir="rtl"] .mekano-skeleton::after { transform: translateX(-100%); animation-name: mekano-shimmer-rtl; }
+@keyframes mekano-shimmer { 100% { transform: translateX(-100%); } }
+@keyframes mekano-shimmer-rtl { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mekano-skeleton::after { animation: none; }
+}
+
+
+/* Mekano premium toast notifications */
+.mekano-toast {
+  direction: rtl !important;
+  text-align: right !important;
+  width: min(440px, calc(100vw - 28px)) !important;
+  max-width: calc(100vw - 28px) !important;
+  min-height: 66px !important;
+  padding: 15px 18px !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  border-radius: 18px !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 18px 55px rgba(2, 6, 23, 0.28), 0 3px 12px rgba(2, 6, 23, 0.12) !important;
+  font-family: "PeydaMedium", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.9 !important;
+  letter-spacing: -0.01em !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+.mekano-toast-success {
+  border-color: rgba(16, 185, 129, 0.38) !important;
+  background: linear-gradient(135deg, #102b28 0%, #111827 72%) !important;
+}
+
+.mekano-toast-error {
+  border-color: rgba(244, 63, 94, 0.42) !important;
+  background: linear-gradient(135deg, #351b27 0%, #111827 72%) !important;
+}
+
+.mekano-toast-loading {
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  background: linear-gradient(135deg, #172b49 0%, #111827 72%) !important;
+}
+
+.mekano-toast [role="status"],
+.mekano-toast [role="alert"] {
+  color: #f8fafc !important;
+  font-family: "PeydaMedium", sans-serif !important;
+}
+
+@media (max-width: 640px) {
+  .mekano-toast {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-height: 60px !important;
+    padding: 13px 15px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+  }
+}
+
+
+/* Mekano scrollbar — subtle, modern and theme-aware */
+:root {
+  scrollbar-color: rgba(37, 99, 235, 0.55) transparent;
+  scrollbar-width: thin;
+}
+.dark {
+  scrollbar-color: rgba(56, 189, 248, 0.58) transparent;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 99, 235, 0.48) transparent;
+}
+.dark * {
+  scrollbar-color: rgba(56, 189, 248, 0.52) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #67e8f9 0%, #3b82f6 100%);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@media (max-width: 640px) {
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
 }

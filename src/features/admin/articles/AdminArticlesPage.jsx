@@ -1,72 +1,96 @@
-import { useMemo, useState } from "react";
-import { INITIAL_ARTICLES } from "./articlesData";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
+import { Plus, FileText } from "lucide-react";
+import { getArticles, deleteArticle, setArticleStatus } from "./articlesApi";
 import ArticlesToolbar from "./ArticlesToolbar";
 import ArticleItem from "./ArticleItem";
-import ArticleFormModal from "./ArticleFormModal";
+import { AdminTableSkeleton } from "@/ui/Skeletons";
+import { useConfirm } from "@/context/ConfirmContext";
+
+const formatDate = (value) => value
+  ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value))
+  : "—";
 
 export default function AdminArticlesPage() {
-  const [articles, setArticles] = useState(INITIAL_ARTICLES);
+  const navigate = useNavigate();
+  const confirm = useConfirm();
+  const [articles, setArticles] = useState([]);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingArticle, setEditingArticle] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadArticles = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      setArticles(await getArticles());
+    } catch (error) {
+      console.error("Failed to load articles:", error);
+      toast.error("دریافت مقالات با خطا مواجه شد.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getArticles()
+      .then((data) => { if (active) setArticles(data); })
+      .catch((error) => {
+        console.error("Failed to load articles:", error);
+        toast.error("دریافت مقالات با خطا مواجه شد.");
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return articles.filter((a) => {
-      const matchCat =
-        categoryFilter === "all" || a.category === categoryFilter;
-      const matchStatus = statusFilter === "all" || a.status === statusFilter;
-      if (!matchCat || !matchStatus) return false;
-      if (!q) return true;
-      return (
-        a.title.toLowerCase().includes(q) ||
-        a.slug.toLowerCase().includes(q) ||
-        a.id.toLowerCase().includes(q)
-      );
+    return articles.filter((article) => {
+      if (categoryFilter !== "all" && article.category !== categoryFilter) return false;
+      if (statusFilter !== "all" && article.status !== statusFilter) return false;
+      return !q || [article.title, article.slug, article.id].some((value) => String(value ?? "").toLowerCase().includes(q));
     });
   }, [articles, search, categoryFilter, statusFilter]);
 
-  const handleSaveArticle = (payload) => {
-    if (editingArticle) {
-      setArticles((prev) =>
-        prev.map((item) =>
-          item.id === editingArticle.id
-            ? { ...item, ...payload, updatedAt: "هم‌اکنون" }
-            : item,
-        ),
-      );
-    } else {
-      const nextCode = `ART-${301 + articles.length}`;
-      setArticles((prev) => [
-        { ...payload, id: nextCode, views: 0, updatedAt: "هم‌اکنون" },
-        ...prev,
-      ]);
+  const handleTogglePublish = async (article) => {
+    try {
+      await setArticleStatus(article);
+      toast.success(article.status === "published" ? "مقاله به پیش‌نویس تبدیل شد." : "مقاله منتشر شد.");
+      await loadArticles();
+    } catch (error) {
+      console.error("Failed to update article status:", error);
+      toast.error(error.code === "23505" ? "این آدرس قبلاً استفاده شده است." : "تغییر وضعیت مقاله انجام نشد.");
     }
-    setEditingArticle(null);
   };
 
-  const handleTogglePublish = (id) => {
-    setArticles((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: item.status === "published" ? "draft" : "published",
-              updatedAt: "هم‌اکنون",
-            }
-          : item,
-      ),
-    );
-  };
-
-  const handleDelete = (id) => {
-    setArticles((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    const confirmed = await confirm({ title: "حذف مقاله", message: "از حذف این مقاله مطمئن هستید؟ این عملیات قابل بازگشت نیست.", confirmText: "بله، حذف شود" });
+    if (!confirmed) return;
+    try {
+      await deleteArticle(id);
+      setArticles((current) => current.filter((article) => article.id !== id));
+      toast.success("مقاله حذف شد.");
+    } catch (error) {
+      console.error("Failed to delete article:", error);
+      toast.error("حذف مقاله انجام نشد.");
+    }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="mb-1 text-[11px] text-muted">مدیریت محتوا</p>
+          <h1 className="font-PeydaBold text-xl text-main">مقالات</h1>
+          <p className="mt-1 text-xs text-muted">مقاله‌ها را در محیط ویرایشگر اختصاصی بنویس و مدیریت کن.</p>
+        </div>
+        <button type="button" onClick={() => navigate("/admin/articles/new")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-PeydaBold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover">
+          <Plus size={16} /> نوشتن مقاله جدید
+        </button>
+      </div>
+
       <ArticlesToolbar
         search={search}
         onSearchChange={setSearch}
@@ -74,54 +98,37 @@ export default function AdminArticlesPage() {
         onCategoryFilterChange={setCategoryFilter}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-        onOpenCreate={() => {
-          setEditingArticle(null);
-          setModalOpen(true);
-        }}
+        onOpenCreate={() => navigate("/admin/articles/new")}
       />
 
-      {!filteredArticles.length ? (
-        <div className="bg-card border border-border rounded-[24px] p-8 text-center shadow-xl">
-          <p className="text-xs sm:text-sm font-PeydaBold text-main">
-            مقاله‌ای با این فیلتر یافت نشد
-          </p>
+      {isLoading ? (
+        <AdminTableSkeleton rows={6} columns={5} />
+      ) : !filteredArticles.length ? (
+        <div className="rounded-[24px] border border-border bg-card p-10 text-center shadow-sm">
+          <FileText size={28} className="mx-auto mb-3 text-muted/60" />
+          <p className="text-sm font-PeydaBold text-main">مقاله‌ای با این فیلتر یافت نشد</p>
+          <p className="mt-1 text-xs text-muted">می‌توانی یک مقاله جدید بنویسی یا فیلترها را تغییر بدهی.</p>
         </div>
       ) : (
-        <div className="md:bg-card md:border md:border-border md:rounded-[28px] md:p-5 md:shadow-xl">
-          <div className="hidden md:grid md:grid-cols-12 gap-3 px-3 pb-3 border-b border-border/70 text-[11px] text-muted font-PeydaMedium">
-            <span className="col-span-5">مقاله</span>
-            <span className="col-span-2">دسته‌بندی</span>
-            <span className="col-span-2">بازدید / بروزرسانی</span>
-            <span className="col-span-1">وضعیت</span>
-            <span className="col-span-2 text-left pl-2">عملیات</span>
+        <div className="rounded-[24px] border border-border bg-card p-4 shadow-sm sm:p-5">
+          <div className="hidden grid-cols-12 gap-3 border-b border-border/70 px-3 pb-3 text-[11px] text-muted md:grid">
+            <span className="col-span-5">مقاله</span><span className="col-span-2">دسته‌بندی</span>
+            <span className="col-span-2">بازدید / بروزرسانی</span><span className="col-span-1">وضعیت</span>
+            <span className="col-span-2 pl-2 text-left">عملیات</span>
           </div>
-
           <div className="space-y-2.5 md:space-y-0">
             {filteredArticles.map((article) => (
               <ArticleItem
                 key={article.id}
-                article={article}
-                onEdit={(item) => {
-                  setEditingArticle(item);
-                  setModalOpen(true);
-                }}
+                article={{ ...article, updatedAt: formatDate(article.updated_at) }}
+                onEdit={(item) => navigate(`/admin/articles/${item.id}/edit`)}
                 onDelete={handleDelete}
-                onTogglePublish={handleTogglePublish}
+                onTogglePublish={() => handleTogglePublish(article)}
               />
             ))}
           </div>
         </div>
       )}
-
-      <ArticleFormModal
-        isOpen={modalOpen}
-        initialArticle={editingArticle}
-        onClose={() => {
-          setModalOpen(false);
-          setEditingArticle(null);
-        }}
-        onSave={handleSaveArticle}
-      />
     </div>
   );
 }

@@ -1,32 +1,34 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
 
 const DarkModeContext = createContext();
 
 function DarkModeProvider({ children }) {
-  useEffect(function () {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-      // document.documentElement.classList.remove("");
-    } else {
-      // document.documentElement.classList.add("light-mode");
-      document.documentElement.classList.remove("dark");
-    }
-  });
   const [isDarkMode, setIsDarkMode] = useLocalStorageState(false, "isDarkMode");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
+  }, [isDarkMode]);
+
   function toggleDarkMode() {
     setIsDarkMode((isDark) => !isDark);
   }
+
   return (
     <DarkModeContext.Provider value={{ isDarkMode, toggleDarkMode }}>
       {children}
     </DarkModeContext.Provider>
   );
 }
+
 function useDarkMode() {
   const context = useContext(DarkModeContext);
-  if (context === undefined)
+  if (context === undefined) {
     throw new Error("DarkModeContext was used outside of DarkModeProvider");
+  }
   return context;
 }
+
+// Context modules intentionally export a provider and its matching hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export { DarkModeProvider, useDarkMode };

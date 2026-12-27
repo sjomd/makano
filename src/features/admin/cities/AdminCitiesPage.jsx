@@ -10,6 +10,7 @@ import { useAllCities } from "@/hooks/cities/useAllCities";
 import { useCreateCity } from "@/hooks/cities/useCreateCity";
 import { useUpdateCity } from "@/hooks/cities/useUpdateCity";
 import { useDeleteCity } from "@/hooks/cities/useDeleteCity";
+import { AdminTableSkeleton, Skeleton } from "@/ui/Skeletons";
 
 const norm = (value) =>
   String(value ?? "")
@@ -71,8 +72,9 @@ export default function AdminCitiesPage() {
   if (isLoading) {
     return (
       <AdminModal>
-        <div className="p-8 text-center text-sm text-muted">
-          در حال دریافت اطلاعات شهرها...
+        <div className="space-y-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between"><Skeleton className="h-10 w-48" /><Skeleton className="h-10 w-32 rounded-xl" /></div>
+          <AdminTableSkeleton rows={6} columns={4} />
         </div>
       </AdminModal>
     );

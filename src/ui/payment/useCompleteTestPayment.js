@@ -32,6 +32,10 @@ export function useCompleteTestPayment() {
       queryClient.invalidateQueries({
         queryKey: ["bookings"],
       });
+
+      queryClient.invalidateQueries({ queryKey: ["myTransactions", userId] });
+      queryClient.invalidateQueries({ queryKey: ["adminTransactions"] });
+      queryClient.invalidateQueries({ queryKey: ["adminCustomers"] });
     },
   });
 

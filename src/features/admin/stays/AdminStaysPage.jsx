@@ -1,38 +1,70 @@
 import { useMemo, useState } from "react";
-
+import { useNavigate } from "react-router";
 import StaysToolbar from "./StaysToolbar";
 import StaysList from "./StaysList";
-import CreateStayModal from "./CreateStayModal";
-import { useStays } from "@/hooks/stays/useStays";
-import NeonSpinner from "@/ui/NeonSpinner";
+import { useAdminStays } from "@/hooks/stays/useAdminStays";
+import { useToggleStayStatus } from "@/hooks/stays/useToggleStayStatus";
+import { StayGridSkeleton } from "@/ui/Skeletons";
+import { normalizeSearch } from "./staysData";
+import { useConfirm } from "@/context/ConfirmContext";
 
 export default function AdminStaysPage() {
-  const { stays, isLoading } = useStays();
+  const navigate = useNavigate();
+  const confirm = useConfirm();
+  const { stays, isLoading, isError, error } = useAdminStays();
+  const { setStayActive, isPending: isUpdatingStatus } = useToggleStayStatus();
+
   const [search, setSearch] = useState("");
   const [searchBy, setSearchBy] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const filteredStays = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return stays.filter((s) => {
-      const matchStatus = statusFilter === "all" || s.status === statusFilter;
-      if (!q) return matchStatus;
+    const query = normalizeSearch(search);
 
-      const targetMap = {
-        title: s.title.toLowerCase().includes(q),
-        city: s.city.toLowerCase().includes(q),
-        id: s.id.toLowerCase().includes(q),
-        all:
-          s.title.toLowerCase().includes(q) ||
-          s.city.toLowerCase().includes(q) ||
-          s.id.toLowerCase().includes(q),
-      };
-      return matchStatus && (targetMap[searchBy] ?? targetMap.all);
+    return stays.filter((stay) => {
+      const statusMatches =
+        statusFilter === "all" ||
+        (statusFilter === "active" && stay.is_active) ||
+        (statusFilter === "inactive" && !stay.is_active);
+
+      if (!statusMatches) return false;
+      if (!query) return true;
+
+      const titleMatches = normalizeSearch(stay.title).includes(query);
+      const cityMatches = normalizeSearch(stay.cities?.name).includes(query);
+      const idMatches = String(stay.id).includes(query);
+
+      if (searchBy === "title") return titleMatches;
+      if (searchBy === "city") return cityMatches;
+      if (searchBy === "id") return idMatches;
+
+      return titleMatches || cityMatches || idMatches;
     });
   }, [stays, search, searchBy, statusFilter]);
 
-  if (isLoading) return <NeonSpinner />;
+  async function handleToggleStatus(stay) {
+    const nextActive = !stay.is_active;
+    const confirmed = await confirm({
+      title: nextActive ? "فعال‌سازی اقامتگاه" : "غیرفعال‌سازی اقامتگاه",
+      message: nextActive
+        ? `اقامتگاه «${stay.title}» دوباره در سایت نمایش داده شود؟`
+        : `اقامتگاه «${stay.title}» از نمایش در سایت خارج شود؟`,
+      confirmText: nextActive ? "بله، فعال شود" : "بله، غیرفعال شود",
+      danger: !nextActive,
+    });
+    if (!confirmed) return;
+    await setStayActive({ id: stay.id, isActive: nextActive });
+  }
+
+  if (isLoading) return <StayGridSkeleton count={8} />;
+
+  if (isError) {
+    return (
+      <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-400">
+        دریافت اقامتگاه‌ها ناموفق بود: {error?.message}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -43,15 +75,13 @@ export default function AdminStaysPage() {
         onSearchByChange={setSearchBy}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-        onOpenCreateModal={() => setIsCreateOpen(true)}
+        onClick={() => navigate("/admin/stays/new")}
       />
 
-      <StaysList stays={filteredStays} />
-
-      <CreateStayModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        // onCreate={handleCreateStay}
+      <StaysList
+        stays={filteredStays}
+        onToggleStatus={handleToggleStatus}
+        isUpdating={isUpdatingStatus}
       />
     </div>
   );

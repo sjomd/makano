@@ -11,23 +11,24 @@ import { useRegularCities } from "@/hooks/cities/useRegularCities";
 import { useNortherncities } from "@/hooks/cities/useNorthernCities";
 import { useStays } from "@/hooks/stays/useStays";
 import { useSpecialOffer } from "@/hooks/stays/useSpecialOffer";
+import { SpecialOfferSkeleton } from "@/ui/Skeletons";
 
 function Home() {
-  const { regularCities = [] } = useRegularCities();
+  const { regularCities = [], isLoading: isLoadingCities } = useRegularCities();
 
-  const { stays: economicStays = [] } = useStays({
+  const { stays: economicStays = [], isLoading: isLoadingEconomic } = useStays({
     "price_per_night-lte": 2500000,
     sortBy: "price_per_night-asc",
   });
 
-  const { stays: tehAndpoolStays = [] } = useStays({
+  const { stays: tehAndpoolStays = [], isLoading: isLoadingPool } = useStays({
     "city-ilike": "tehran",
     "amenities-in": "pool",
     sortBy: "price_per_night-asc",
   });
 
-  const { northernCities = [] } = useNortherncities();
-  const { specialStay } = useSpecialOffer();
+  const { northernCities = [], isLoading: isLoadingNorthern } = useNortherncities();
+  const { specialStay, isLoading: isLoadingSpecial } = useSpecialOffer();
 
   return (
     <>
@@ -36,6 +37,8 @@ function Home() {
         <CategoriesSection />
 
         <CardSection
+          isLoading={isLoadingCities}
+          skeletonType="city"
           title="اجاره اقامتگاه در محبوب‌ترین شهرها"
           subtitle="پرطرفدارترین مقاصد مسافرتی برای تعطیلات پیش رو"
           to="/stays"
@@ -44,6 +47,7 @@ function Home() {
         />
 
         <CardSection
+          isLoading={isLoadingEconomic}
           title="اقتصادی و به‌صرفه"
           subtitle="پیشنهادهای ویژه با بیشترین تخفیف برای سفری باکیفیت و هوشمندانه"
           to="/stays?price_per_night-lte=2500000"
@@ -54,6 +58,7 @@ function Home() {
         />
 
         <CardSection
+          isLoading={isLoadingPool}
           title="آخر هفته تو استخر"
           subtitle="بهترین ویلاهای استخردار نزدیک تهران"
           to="/stays?city-ilike=tehran&amenities-in=pool"
@@ -62,6 +67,8 @@ function Home() {
         />
 
         <CardSection
+          isLoading={isLoadingNorthern}
+          skeletonType="city"
           title="اجاره اقامتگاه در شهرهای شمالی"
           subtitle="اجاره ویلا و اقامت تو شهرهای شمالی با ما"
           to="/stays"
@@ -69,7 +76,7 @@ function Home() {
           cardComponent={CityCard}
         />
 
-        {specialStay && <SpecialOfferSection {...specialStay} />}
+        {isLoadingSpecial ? <SpecialOfferSkeleton /> : specialStay ? <SpecialOfferSection {...specialStay} /> : null}
 
         <BlogSection />
         <TrustSection />

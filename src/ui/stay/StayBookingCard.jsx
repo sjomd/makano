@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   HiOutlineCalendar,
   HiOutlineUsers,
@@ -9,7 +10,7 @@ import {
   HiChevronDown,
 } from "react-icons/hi";
 import AppCalendar from "../AppCalendar";
-import NeonSpinner from "../NeonSpinner";
+import { Skeleton } from "@/ui/Skeletons";
 import BookingInvoice from "./BookingInvoice";
 import { useBookingStore } from "./useBookingStore";
 import { useGetSettings } from "@/hooks/settings/useGetSettings";
@@ -23,14 +24,41 @@ import { calculateNightsBreakdown, formatJalaliRange } from "@/utils/dateUtils";
 import useCreateBooking from "./useCreateBooking";
 import { useNavigate } from "react-router";
 import useAuth from "@/hooks/auth/useAuth";
+import { getStayUnavailableDates } from "@/services/bookingsApi";
 
 export default function StayBookingCard({ stay }) {
   // ۱. فراخوانی تمام هوک‌ها در بالاترین سطح (رعایت Rules of Hooks)
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isBookingSheetOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsBookingSheetOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isBookingSheetOpen]);
   const { checkIn, checkOut, guests, setGuests, setDates } = useBookingStore();
   const { settings, isLoading: isLoadingSettings } = useGetSettings();
   const navigate = useNavigate();
   const { createBooking, isPending: isBookingPending } = useCreateBooking();
+  const {
+    data: unavailableRanges = [],
+    isLoading: isLoadingUnavailableDates,
+    isError: hasUnavailableDatesError,
+  } = useQuery({
+    queryKey: ["stay-unavailable-dates", stay?.id],
+    queryFn: () => getStayUnavailableDates(stay.id),
+    enabled: Boolean(stay?.id),
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
   // استخراج ایمن مقادیر با مقادیر پیش‌فرض (جلوگیری از کرش در صورت نبودن stay)
   const {
     price_per_night = 0,
@@ -108,7 +136,30 @@ export default function StayBookingCard({ stay }) {
   }, [checkIn, checkOut, guests, capacity, finalPricePerNight, appSettings]);
   const { user } = useAuth();
   // ۳. حالا بعد از هوک‌ها، وضعیت لودینگ را چک می‌کنیم
-  if (!stay || isLoadingSettings) return <NeonSpinner />;
+  if (!stay || isLoadingSettings) {
+    return (
+      <div className="w-full lg:max-w-md xl:max-w-lg mx-auto rounded-[28px] border border-border bg-card p-5 shadow-2xl sm:p-6" role="status" aria-label="در حال بارگذاری اطلاعات رزرو">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-border pb-5">
+          <div className="w-full space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-9 w-40" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+          <Skeleton className="h-9 w-9 rounded-xl" />
+        </div>
+        <div className="space-y-3.5">
+          <Skeleton className="h-[72px] w-full rounded-2xl" />
+          <Skeleton className="h-[72px] w-full rounded-2xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-2xl" />
+        </div>
+        <div className="mt-5 space-y-3 border-t border-border pt-4">
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-3 w-3/5" />
+        </div>
+      </div>
+    );
+  }
 
   const formattedDate = formatJalaliRange(checkIn, checkOut);
 
@@ -118,6 +169,7 @@ export default function StayBookingCard({ stay }) {
       return;
     }
 
+    if (isLoadingUnavailableDates || hasUnavailableDatesError) return;
     if (!invoiceData) {
       setIsCalendarOpen(true);
       return;
@@ -132,7 +184,20 @@ export default function StayBookingCard({ stay }) {
     });
   }
   return (
-    <div className="w-full  lg:max-w-md xl:max-w-lg bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl mx-auto">
+    <>
+      <button type="button" onClick={() => setIsBookingSheetOpen(true)} className="lg:hidden fixed inset-x-0 bottom-0 z-[60] flex items-center justify-between gap-4 border-t border-border bg-card/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] text-right shadow-[0_-8px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl" aria-label="انتخاب تاریخ و تعداد مسافران">
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[10px] text-muted">شروع قیمت هر شب</span>
+          <span className="truncate text-base font-PeydaBlack text-main">{formatToman(finalPricePerNight)} تومان</span>
+        </span>
+        <span className="shrink-0 rounded-xl bg-primary px-5 py-3 text-xs font-PeydaBold text-white">انتخاب تاریخ و نفرات</span>
+      </button>
+      {isBookingSheetOpen && <button type="button" aria-label="بستن پنجره رزرو" onClick={() => setIsBookingSheetOpen(false)} className="lg:hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-[2px]" />}
+      <div className={`${isBookingSheetOpen ? "fixed inset-x-0 bottom-0 z-[80] max-h-[88dvh] overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)] animate-slide-up lg:sticky lg:top-28 lg:max-h-none lg:overflow-visible lg:rounded-[28px] lg:pb-0" : "hidden lg:block"} w-full lg:max-w-md xl:max-w-lg bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl mx-auto`}>
+        <div className="mb-3 flex items-center justify-between lg:hidden">
+          <span className="font-PeydaBold text-main">جزئیات رزرو</span>
+          <button type="button" onClick={() => setIsBookingSheetOpen(false)} className="rounded-full bg-base px-3 py-2 text-xs text-muted">بستن</button>
+        </div>
       {/* ۱. هدر قیمت و نشانگر بازدید */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-5 border-b border-border">
         <div className="flex flex-col items-start w-full sm:w-auto">
@@ -158,15 +223,6 @@ export default function StayBookingCard({ stay }) {
           )}
         </div>
 
-        <div className="inline-flex items-center gap-x-2 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full shrink-0">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span className="text-xs font-PeydaMedium text-emerald-600 dark:text-emerald-400">
-            ۳ نفر در حال بازدید
-          </span>
-        </div>
       </div>
 
       {/* ۲. کنترلرها و فرم */}
@@ -245,6 +301,22 @@ export default function StayBookingCard({ stay }) {
           <div className="pt-2 pb-1 animate-fadeIn">
             <div className="bg-base border border-border rounded-2xl p-2 sm:p-3 overflow-hidden shadow-inner">
               <AppCalendar
+                getDayPrice={(_dateStr, _date, { isWeekend, isOfficialHoliday }) => {
+                  const weekendPercent = appSettings?.weekend_markup_percent || 0;
+                  const holidayPercent = appSettings?.holiday_markup_percent || 0;
+                  const extraGuestFee = appSettings?.extraGuest_markup_percent || 0;
+                  const extraGuestsCount = Math.max(0, guests - capacity);
+                  const basePrice = isOfficialHoliday
+                    ? calculateSurcharge(finalPricePerNight, holidayPercent)
+                    : isWeekend
+                      ? calculateSurcharge(finalPricePerNight, weekendPercent)
+                      : finalPricePerNight;
+
+                  return {
+                    price: Math.round(basePrice + extraGuestsCount * extraGuestFee),
+                  };
+                }}
+                unavailableRanges={unavailableRanges}
                 customState={{
                   checkIn,
                   checkOut,
@@ -256,6 +328,16 @@ export default function StayBookingCard({ stay }) {
                   },
                 }}
               />
+              {isLoadingUnavailableDates && (
+                <p className="mt-2 text-xs text-muted" role="status">
+                  در حال بررسی تاریخ‌های رزروشده...
+                </p>
+              )}
+              {hasUnavailableDatesError && (
+                <p className="mt-2 text-xs text-red-500" role="alert">
+                  دریافت وضعیت تقویم ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -267,7 +349,12 @@ export default function StayBookingCard({ stay }) {
         <button
           onClick={handleBookingAction}
           type="button"
-          disabled={isBookingPending || isLoadingSettings}
+          disabled={
+            isBookingPending ||
+            isLoadingSettings ||
+            isLoadingUnavailableDates ||
+            hasUnavailableDatesError
+          }
           className="w-full bg-primary hover:bg-primary-hover text-white font-PeydaBold py-3.5 rounded-2xl shadow-lg shadow-primary/20 active:scale-[0.99] transition-all cursor-pointer text-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isBookingPending
@@ -284,7 +371,7 @@ export default function StayBookingCard({ stay }) {
           <HiOutlineClock className="text-amber-500 dark:text-amber-400 text-base shrink-0 mt-0.5" />
           <p className="leading-relaxed text-right">
             پس از تایید، تقویم به مدت{" "}
-            <strong className="text-main">۲ ساعت</strong> برای تکمیل پرداخت شما
+            <strong className="text-main">۳۰ دقیقه</strong> برای تکمیل پرداخت شما
             قفل می‌شود.
           </p>
         </div>
@@ -293,6 +380,7 @@ export default function StayBookingCard({ stay }) {
           <span>ضمانت تحویل اقامتگاه منطبق با تصاویر و مشخصات</span>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

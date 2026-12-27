@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 import { HiOutlineSearch } from "react-icons/hi";
 import { useGetBookingRequests } from "@/hooks/bookings/useGetBookingRequests";
 
 // import { useApproveBooking } from "@/hooks/bookings/useApproveBooking"; // هوک تایید خودت
 import StayRequestRow from "./StayRequestRow";
 
-import NeonSpinner from "@/ui/NeonSpinner";
 
 export default function AdminBookingRequestsPage() {
   const { bookingRequests = [], isLoading, error } = useGetBookingRequests();
@@ -53,12 +53,9 @@ export default function AdminBookingRequestsPage() {
       .filter(Boolean);
   }, [groups, search]);
 
-  useEffect(() => {
-    if (!openStayId && filteredGroups[0])
-      setOpenStayId(filteredGroups[0].stayId);
-  }, [filteredGroups, openStayId]);
+  const activeOpenStayId = openStayId ?? filteredGroups[0]?.stayId ?? null;
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={5} />;
   if (error)
     return <p className="text-xs text-rose-400">خطا در دریافت درخواست‌ها</p>;
 
@@ -90,7 +87,7 @@ export default function AdminBookingRequestsPage() {
             <StayRequestRow
               key={group.stayId}
               group={group}
-              isOpen={openStayId === group.stayId}
+              isOpen={activeOpenStayId === group.stayId}
               onToggle={() =>
                 setOpenStayId((prev) =>
                   prev === group.stayId ? null : group.stayId,

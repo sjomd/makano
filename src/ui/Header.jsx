@@ -13,6 +13,7 @@ function Header({ isInPannel }) {
   const [isScrolled, setIsScrolled] = useState();
   const navigate = useNavigate();
   const isHome = location.pathname === "/home";
+  const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
   const { user, isLoading } = useAuth();
   useEffect(() => {
     if (!isHome) {
@@ -34,7 +35,7 @@ function Header({ isInPannel }) {
 
   return (
     <header
-      className={`lg:fixed top-0 z-50 w-full bg-base border-b border-border transition-all duration-300`}
+      className={`sticky top-0 z-50 w-full bg-base border-b border-border transition-all duration-300`}
     >
       <div className="flex items-center justify-between w-full container min-[450px]:px-8 py-3">
         <div className="flex items-center gap-x-3 shrink-0">
@@ -55,7 +56,7 @@ function Header({ isInPannel }) {
           </Link>
         </div>
         <div className="hidden lg:flex w-full">
-          {!isInPannel && (
+          {!isInPannel && !isStayRoute && (
             <CompositeSearchBar
               variant="header"
               className={`

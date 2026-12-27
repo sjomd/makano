@@ -79,7 +79,7 @@ export default function FavoriteButton({
       {/* ۳. متن دکمه در حالت کپسولی (تغییر رنگ هماهنگ با موج) */}
       {variant === "pill" && (
         <span
-          className={`relative z-10 transition-colors duration-700 ease-in-out ${
+          className={`relative w-40 z-10 transition-colors duration-700 ease-in-out ${
             isFavorite
               ? "text-white font-PeydaBold"
               : "text-muted group-hover:text-main"

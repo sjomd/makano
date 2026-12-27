@@ -75,6 +75,17 @@ export async function getAllCities() {
   return data;
 }
 
+// GET CITY OPTIONS FOR STAY FORMS
+export async function getStayFormCities() {
+  const { data, error } = await supabase
+    .from("cities")
+    .select("id, name")
+    .order("name");
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 // GET REGULAR CITIES
 export async function getRegularCities() {
   const { data, error } = await supabase

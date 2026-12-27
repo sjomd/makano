@@ -73,7 +73,7 @@ export const calcNights = (checkIn, checkOut) => {
   return diff > 0 ? diff : 0;
 };
 export const formatJalaliRange = (checkIn, checkOut) => {
-  if (!checkIn || checkOut) return "";
+  if (!checkIn) return "";
   const [y1, m1, d1] = toEnDigits(checkIn).split("/").map(Number);
   if (!m1 || !d1) return "";
 

@@ -2,13 +2,13 @@ import { Link } from "react-router";
 import { HiOutlineHeart, HiArrowLeft } from "react-icons/hi";
 import StayCard from "@/ui/SatyCard"; // مسیر کامپوننت کارت اقامتگاه
 
-import NeonSpinner from "../NeonSpinner";
+import { StayGridSkeleton } from "@/ui/Skeletons";
 import useFavoriteStays from "@/hooks/favorite/usefavoriteStays";
 
 export default function MyFavoritesPage() {
   const { favoriteStays, isLoading } = useFavoriteStays();
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <StayGridSkeleton count={6} />;
   return (
     <div className="space-y-6">
       {/* هدر صفحه علاقه‌مندی‌ها */}

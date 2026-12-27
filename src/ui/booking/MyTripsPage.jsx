@@ -5,14 +5,17 @@ import { HiOutlineBriefcase, HiArrowLeft } from "react-icons/hi";
 import TripsFilterBar from "./TripsFilterBar";
 import TripCard from "./TripCard";
 import { useGetUserBookings } from "./useGetUserBookings";
-import NeonSpinner from "../NeonSpinner";
+import { ListRowsSkeleton } from "@/ui/Skeletons";
 
-const PAST_STATUSES = ["completed", "cancelled_by_user", "cancelled_by_host"];
+const PAST_STATUSES = [
+  "completed",
+  "cancelled_by_guest",
+  "cancelled_by_host",
+  "expired",
+  "cancelled",
+];
 
-const isPastTrip = (trip) =>
-  typeof trip.isPast === "boolean"
-    ? trip.isPast
-    : PAST_STATUSES.includes(trip.status);
+const isPastTrip = (trip) => PAST_STATUSES.includes(trip.status);
 
 export default function MyTripsPage() {
   const [activeTab, setActiveTab] = useState("active");
@@ -38,7 +41,7 @@ export default function MyTripsPage() {
     [userBookings, activeTab],
   );
 
-  if (isLoading) return <NeonSpinner />;
+  if (isLoading) return <ListRowsSkeleton count={4} />;
 
   return (
     <div className="space-y-6">

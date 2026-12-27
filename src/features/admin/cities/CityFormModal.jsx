@@ -14,36 +14,19 @@ const toSlug = (str) =>
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9\u0600-\u06FF-]/g, "");
 
-export default function CityFormModal({
+function CityFormModalContent({
   city,
   onSave,
   onClose,
   isPending = false,
 }) {
-  const [form, setForm] = useState(EMPTY_CITY);
+  const [form, setForm] = useState(() => city ? { name: city.name ?? "", slug: city.slug ?? "", isNorthern: city.is_northern ?? false } : EMPTY_CITY);
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [removeImage, setRemoveImage] = useState(false);
   const [error, setError] = useState("");
 
   const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    setForm(
-      city
-        ? {
-            name: city.name ?? "",
-            slug: city.slug ?? "",
-            isNorthern: city.is_northern ?? false,
-          }
-        : EMPTY_CITY,
-    );
-
-    setImageFile(null);
-    setPreviewUrl(null);
-    setRemoveImage(false);
-    setError("");
-  }, [city]);
 
   // Release preview URL when it changes or component unmounts
   useEffect(() => {
@@ -261,4 +244,8 @@ export default function CityFormModal({
       </div>
     </form>
   );
+}
+
+export default function CityFormModal(props) {
+  return <CityFormModalContent key={props.city?.id ?? "new"} {...props} />;
 }

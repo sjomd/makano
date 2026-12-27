@@ -16,6 +16,18 @@ const imagePresets = {
     maxSizeMB: 0.35,
     initialQuality: 0.82,
   },
+
+  articleCover: {
+    maxWidthOrHeight: 1600,
+    maxSizeMB: 0.35,
+    initialQuality: 0.76,
+  },
+
+  articleInline: {
+    maxWidthOrHeight: 1280,
+    maxSizeMB: 0.22,
+    initialQuality: 0.7,
+  },
 };
 
 export default imagePresets;
