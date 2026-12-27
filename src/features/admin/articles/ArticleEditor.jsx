@@ -6,6 +6,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { Bold, Italic, Link as LinkIcon, Image as ImageIcon, Underline as UnderlineIcon } from "lucide-react";
 import { uploadArticleImage } from "./articleImagesApi";
+import "./article-editor.css";
 
 const baseButton =
   "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50";

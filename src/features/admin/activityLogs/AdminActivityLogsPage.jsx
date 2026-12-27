@@ -15,6 +15,7 @@ import {
 import useAuth from "@/hooks/auth/useAuth";
 import { getAdminActivityLogs } from "./adminActivityLogsApi";
 import { AdminTableSkeleton } from "@/ui/Skeletons";
+import "./activity-calendar.css";
 
 const ACTION_LABELS = {
   create: "ایجاد",
