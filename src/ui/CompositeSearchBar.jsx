@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import {
   HiOutlineLocationMarker,
@@ -9,21 +10,35 @@ import { MdAttachMoney } from "react-icons/md";
 import { useSearchMenu } from "../hooks/useSearchMenu";
 
 import { formatToman } from "@/utils/helpers";
-import CityField from "./CityField";
 import Counter from "./Counter";
 import { usePropertyStore } from "@/hooks/usePropertyStore";
 import BudgetField from "./BudgetField";
 
-import AppCalendar from "./AppCalendar";
 import { useNavigate } from "react-router";
 import { useAllCities } from "@/hooks/cities/useAllCities";
+
+const CityField = lazy(() => import("./CityField"));
+const AppCalendar = lazy(() => import("./AppCalendar"));
+
+function SearchPanelFallback() {
+  return (
+    <div className="space-y-3 animate-pulse" aria-label="در حال بارگذاری">
+      <div className="h-4 w-1/3 rounded bg-border" />
+      <div className="h-10 w-full rounded-xl bg-border/60" />
+      <div className="grid grid-cols-2 gap-2">
+        <div className="h-10 rounded-xl bg-border/60" />
+        <div className="h-10 rounded-xl bg-border/60" />
+      </div>
+    </div>
+  );
+}
 
 function CompositeSearchBar({ variant = "hero", className }) {
   const { activeTab, setActiveTab, menuRef } = useSearchMenu();
   const isHero = variant === "hero";
 
   const navigate = useNavigate();
-  const { allCities } = useAllCities();
+  const { allCities } = useAllCities({ enabled: activeTab === "destination" });
   const {
     guests,
     setGuests,
@@ -178,7 +193,11 @@ function CompositeSearchBar({ variant = "hero", className }) {
           }`}
         >
           <h4 className="font-PeydaBold">مقصد های مکانو</h4>
-          <CityField />
+          {activeTab === "destination" && (
+            <Suspense fallback={<SearchPanelFallback />}>
+              <CityField />
+            </Suspense>
+          )}
         </div>
         <div
           className={`popArtSearchBar right-2/9 ${
@@ -187,7 +206,11 @@ function CompositeSearchBar({ variant = "hero", className }) {
               : "opacity-0 invisible scale-95 -translate-y-2 pointer-events-none"
           }`}
         >
-          <AppCalendar />
+          {activeTab === "date" && (
+            <Suspense fallback={<SearchPanelFallback />}>
+              <AppCalendar />
+            </Suspense>
+          )}
         </div>
         <div
           className={`popArtSearchBar right-4/9 ${
