@@ -141,6 +141,20 @@ function IndexRoute() {
   return <Home />;
 }
 
+function DemoRoleRedirect() {
+  const { profile, isLoading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isLoading || profile?.role !== "demo") return;
+    if (location.pathname.startsWith("/admin")) return;
+    navigate("/admin", { replace: true });
+  }, [isLoading, profile?.role, location.pathname, navigate]);
+
+  return null;
+}
+
 function AuthenticatedProfileLayout() {
   const { user } = useAuth();
   return <ProfileLayout user={user} />;
@@ -162,6 +176,7 @@ function App() {
         )}
         <BrowserRouter>
           <ScrollToTop />
+          <DemoRoleRedirect />
           <ErrorBoundary
             FallbackComponent={ErrorFallback}
             onReset={() => window.location.reload()}
