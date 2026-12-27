@@ -56,12 +56,12 @@ export default function CustomerSupportTicketsPage() {
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-5 overflow-hidden" dir="rtl">
+    <section className="flex h-full min-h-[560px] min-w-0 flex-col gap-5 overflow-hidden" dir="rtl">
       <header>
         <h1 className="text-lg font-PeydaBlack text-main">تیکت‌های پشتیبانی</h1>
         <p className="mt-1 text-xs text-muted">درخواست‌های ثبت‌شده و پاسخ کارشناسان مکانو را از این قسمت پیگیری کنید.</p>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
+      <div className="grid min-h-[420px] min-w-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.5fr)]">
         <aside className={`${showConversation ? "hidden" : "block"} lg:block min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-3`}>
           {tickets.map((item) => (
             <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setShowConversation(true); }} className={`w-full rounded-xl border p-3 text-right transition-colors ${activeSelectedId === item.id ? "border-primary bg-primary/5" : "border-border bg-base hover:border-primary/40"}`}>

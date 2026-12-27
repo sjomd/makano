@@ -7,7 +7,7 @@ export default function AppSidebar({
   footerSlot,
   onLogout,
 }) {
-  const name = user?.full_name || "کاربر مکانو";
+  const name = user?.full_name || "حساب کاربری";
   const subText = user?.phone ? user?.phone : user?.role;
   const avatar = user?.avatar_url;
 

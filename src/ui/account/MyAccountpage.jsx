@@ -8,12 +8,12 @@ import useDeleteAvatar from "./useDeleteAvatar";
 export default function MyAccountPage({ user }) {
   const { profile } = useUserProfile(user?.id);
   const defaultValues = {
-    fullName: profile?.full_name || "امید رضایی",
-    phone: profile?.phone || "شماره تلفن خود را وارد کنید",
-    email: profile?.email || "ایمیل خود را وارد کنید",
+    fullName: profile?.full_name || user?.user_metadata?.fullName || "",
+    phone: profile?.phone || user?.phone || "",
+    email: profile?.email || user?.email || "",
     avatar: profile?.avatar_url,
-    nationalCode: profile?.national_code || "کد ملی خود را وارد کنید",
-    shabaNumber: profile?.iban || "شماره شبا خود را وارد کنید",
+    nationalCode: profile?.national_code || "",
+    shabaNumber: profile?.iban || "",
   };
   const { uploadAvatarImage, isPending: isUploading } = useUploadAvatar();
   const { deleteAvatarImage, isPending: isDeleting } = useDeleteAvatar();

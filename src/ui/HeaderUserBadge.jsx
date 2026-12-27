@@ -33,21 +33,21 @@ export default function HeaderUserBadge() {
         {/* آواتار و بج آنلاین */}
         <div className="relative">
           <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 text-primary font-PeydaBold text-xs flex items-center justify-center overflow-hidden">
-            {profile ? (
+            {profile?.avatar_url ? (
               <img
                 src={profile.avatar_url}
-                alt={profile.full_name}
+                alt={profile.full_name || "تصویر پروفایل"}
                 className="w-full h-full object-cover"
               />
             ) : (
-              profile?.full_name?.charAt(0) || " "
+              profile?.full_name?.trim()?.charAt(0) || user?.user_metadata?.fullName?.trim()?.charAt(0) || user?.email?.charAt(0)?.toUpperCase() || "ک"
             )}
           </div>
           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-card" />
         </div>
 
         <span className="text-xs font-PeydaBold text-main max-w-27.5 truncate">
-          {profile.full_name}
+          {profile?.full_name || user?.user_metadata?.fullName || user?.email?.split("@")[0] || "حساب کاربری"}
         </span>
 
         <HiChevronDown
@@ -59,8 +59,8 @@ export default function HeaderUserBadge() {
 
       {isOpen && (
         <UserDropdownMenu
-          phone={profile?.phone}
-          role={profile?.role}
+          phone={profile?.phone || user?.phone}
+          role={profile?.role || "مشتری"}
           onClose={() => setIsOpen(false)}
         />
       )}

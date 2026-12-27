@@ -13,11 +13,11 @@ export default function UserDropdownMenu({ onClose, phone, role }) {
             شماره همراه
           </span>
           <span className="text-xs font-mono font-bold text-main tracking-wider">
-            {phone && phone}
+            {phone || "ثبت نشده"}
           </span>
         </div>
         <span className="text-[10px] font-PeydaBold bg-primary/15 text-primary border border-primary/30 px-2 py-0.5 rounded-full">
-          {role}
+          {role || "مشتری"}
         </span>
       </div>
 
