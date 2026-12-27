@@ -198,7 +198,7 @@ export default function AdminActivityLogsPage() {
     });
   }, [logs, search, action, entity, actor, fromDate, toDate]);
 
-  if (!["owner", "admin", "developer"].includes(profile?.role)) {
+  if (!["owner", "admin", "developer", "demo"].includes(profile?.role)) {
     return <Navigate to="/admin" replace />;
   }
 
