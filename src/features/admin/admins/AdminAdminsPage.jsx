@@ -6,8 +6,8 @@ import useAuth from "@/hooks/auth/useAuth";
 import { getAdminUserDirectory, updateAdminUserRole, updateAdminUserPermissions, setAdminUserActive } from "@/services/adminUsersApi";
 import notify from "@/utils/toast";
 
-const ROLE_LABELS = { owner: "مالک", admin: "مدیر", developer: "توسعه‌دهنده", blogger: "نویسنده", support: "پشتیبانی", demo: "دمو", customer: "مشتری" };
-const ROLE_OPTIONS = ["admin", "developer", "blogger", "support", "demo", "customer"];
+const ROLE_LABELS = { owner: "مالک", admin: "مدیر", developer: "توسعه‌دهنده", blogger: "نویسنده", support: "پشتیبانی", demo: "دمو", viewer: "ناظر فقط‌خواندنی", customer: "مشتری" };
+const ROLE_OPTIONS = ["admin", "developer", "blogger", "support", "demo", "viewer", "customer"];
 
 export default function AdminAdminsPage() {
   const [search, setSearch] = useState("");
