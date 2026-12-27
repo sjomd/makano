@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 /* color palette */
 
 /* ۱. تعریف متغیرهای تم لایت (پیش‌فرض) */
@@ -14,6 +16,11 @@
 }
 
 /* ۲. بازنویسی متغیرها برای حالت دارک مود */
+html {
+  background-color: var(--base);
+  color: var(--text-main);
+}
+
 .dark {
   --base: #0b0f19;
   --card: #111827;
@@ -35,84 +42,8 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-accent: var(--accent);
-}
 
-/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
-@layer components {
-  html {
-    background-color: var(--base);
-    color: var(--text-main);
-  }
 
-  .card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-  }
-
-  .main {
-    color: var(--text-main);
-  }
-
-  .muted {
-    color: var(--text-muted);
-  }
-
-  .primary {
-    background-color: var(--primary);
-    color: #ffffff;
-    transition: background-color 0.2s ease;
-  }
-
-  .primary:hover {
-    background-color: var(--primary-hover);
-  }
-
-  .accent {
-    background-color: var(--accent);
-  }
-}
-
-/* add font  */
-@font-face {
-  font-family: "PeydaMedium";
-  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "PeydaBold";
-  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "PeydaBlack";
-  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansRegular";
-  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansMedium";
-  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "SansDemiBold";
-  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
-  font-display: swap;
-}
-@theme {
-  /* config color  */
-  --color-base: var(--base);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-main: var(--text-main);
-  --color-muted: var(--text-muted);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-accent: var(--accent);
 
   /* config font  */
   --font-PeydaMedium: "PeydaMedium";
@@ -121,69 +52,9 @@
   --font-SansRegular: "SansRegular";
   --font-SansMedium: "SansMedium";
   --font-SansDemiBold: "SansDemiBold";
-}
 
-/* config custom class name */
-html {
-  background-color: var(--base);
-  color: var(--text-main);
-}
-.card {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-}
-.main {
-  color: var(--text-main);
-}
-.muted {
-  color: var(--text-muted);
-}
-.primary {
-  background-color: var(--color-primary);
-}
-.primary:hover {
-  background-color: var(--color-primary-hover);
-}
-.container {
-  @apply max-w-375 mx-auto px-4;
-}
-.popArtSearchBar {
-  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
-}
-@layer components {
-  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
-  .accordion-clean-item {
-    @apply border-b border-border/40 py-1 transition-colors duration-200;
-  }
 
-  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
-  .accordion-clean-trigger {
-    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
-  }
 
-  /* کانتینر چیپ‌ها موقع باز شدن */
-  .accordion-clean-content {
-    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
-  }
-}
-@layer utilities {
-  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
-  .hide-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-}
-
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-
-@theme {
   /* =========================
      MEKANO LOADER
   ========================= */
@@ -474,7 +345,108 @@ html {
       transform: scale(0.95);
     }
   }
+
 }
+
+/* ۴. کلاس‌های آماده و اختصاصی کامپوننت‌ها */
+@layer components {
+.card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .main {
+    color: var(--text-main);
+  }
+
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  .primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .accent {
+    background-color: var(--accent);
+  }
+}
+
+/* add font  */
+@font-face {
+  font-family: "PeydaMedium";
+  src: url("./assets/font/peyda/Peyda-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBold";
+  src: url("./assets/font/peyda/Peyda-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "PeydaBlack";
+  src: url("./assets/font/peyda/Peyda-Black.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansRegular";
+  src: url("./assets/font/iranSansX/IRANSans-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansMedium";
+  src: url("./assets/font/iranSansX/IRANSans-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "SansDemiBold";
+  src: url("./assets/font/iranSansX/IRANSans-DemiBold.woff2") format("woff2");
+  font-display: swap;
+}
+
+
+.container {
+  @apply max-w-375 mx-auto px-4;
+}
+.popArtSearchBar {
+  @apply absolute top-full mt-4 w-full sm:w-100 bg-base rounded-3xl shadow-2xl border border-border p-6 z-50 space-y-1.5 transform transition-all duration-300 origin-top-right;
+}
+@layer components {
+  /* هر سطر آکاردئون با یک بوردر ظریف زیرین */
+  .accordion-clean-item {
+    @apply border-b border-border/40 py-1 transition-colors duration-200;
+  }
+
+  /* دکمه هدر آکاردئون: فلش یک سمت، عنوان سمت دیگر، بدون خط زیر هاور */
+  .accordion-clean-trigger {
+    @apply flex w-full items-center justify-between py-4 text-sm font-PeydaBold text-main hover:no-underline transition-all;
+  }
+
+  /* کانتینر چیپ‌ها موقع باز شدن */
+  .accordion-clean-content {
+    @apply pb-5 pt-1 overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up;
+  }
+}
+@layer utilities {
+  /* مخفی کردن اسکرول‌بار برای کروم، سافاری و اپرا */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* مخفی کردن اسکرول‌بار برای فایرفاکس و مرورگرهای مایکروسافت */
+  .hide-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
+
+
 .animate-slide-up {
   animation: slide-up 0.3s ease-out forwards;
 }
@@ -738,399 +710,6 @@ html {
 .clean-modern-calendar .rmdp-day-hidden {
   visibility: hidden;
   pointer-events: none;
-}
-
-
-/* Article rich-text editor */
-.article-editor-content {
-  direction: rtl;
-  text-align: right;
-  min-height: 320px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.article-editor-content > * + * {
-  margin-top: 0.9rem;
-}
-.article-editor-content p {
-  line-height: 2.1;
-}
-.article-editor-content h2 {
-  margin-top: 1.8rem;
-  font-family: "PeydaBold", sans-serif;
-  font-size: 1.35rem;
-  line-height: 1.8;
-}
-.article-editor-content h3 {
-  margin-top: 1.4rem;
-  font-family: "PeydaBold", sans-serif;
-  font-size: 1.12rem;
-  line-height: 1.8;
-}
-.article-editor-content ul,
-.article-editor-content ol {
-  padding-right: 1.5rem;
-}
-.article-editor-content ul {
-  list-style: disc;
-}
-.article-editor-content ol {
-  list-style: decimal;
-}
-.article-editor-content blockquote {
-  border-right: 3px solid var(--primary);
-  padding: 0.6rem 1rem;
-  color: var(--text-muted);
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
-  border-radius: 0.75rem;
-}
-.article-editor-content a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.article-editor-content img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 1.25rem auto;
-  border-radius: 1rem;
-}
-.article-editor-content hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 1.5rem 0;
-}
-.article-editor-content p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
-  float: right;
-  color: var(--text-muted);
-  opacity: 0.65;
-  pointer-events: none;
-  height: 0;
-}
-
-/* Activity log date pickers: follow Mekano light/dark theme */
-.mekano-activity-calendar.rmdp-wrapper {
-  background: var(--card) !important;
-  color: var(--text-main) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16) !important;
-  padding: 10px !important;
-}
-
-.mekano-activity-calendar .rmdp-calendar,
-.mekano-activity-calendar .rmdp-header,
-.mekano-activity-calendar .rmdp-day-picker {
-  background: transparent !important;
-  color: var(--text-main) !important;
-}
-
-.mekano-activity-calendar .rmdp-header-values,
-.mekano-activity-calendar .rmdp-header-values span {
-  color: var(--text-main) !important;
-  font-family: "PeydaBold", sans-serif;
-}
-
-.mekano-activity-calendar .rmdp-week-day {
-  color: var(--text-muted) !important;
-}
-
-.mekano-activity-calendar .rmdp-day span {
-  color: var(--text-main);
-  border-radius: 9px;
-}
-
-.mekano-activity-calendar .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
-}
-
-.mekano-activity-calendar .rmdp-day.rmdp-today span {
-  border: 1px solid var(--primary);
-}
-
-.mekano-activity-calendar .rmdp-day.rmdp-selected span:not(.highlight) {
-  background: var(--primary) !important;
-  color: #fff !important;
-  box-shadow: none !important;
-}
-
-.mekano-activity-calendar .rmdp-arrow-container {
-  background: color-mix(in srgb, var(--text-main) 5%, transparent) !important;
-  box-shadow: none !important;
-}
-
-.mekano-activity-calendar .rmdp-arrow-container:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
-}
-
-.mekano-activity-calendar .rmdp-arrow {
-  border-color: var(--text-main) !important;
-}
-
-.mekano-activity-calendar .rmdp-day.rmdp-disabled span {
-  color: var(--text-muted) !important;
-  opacity: 0.35;
-}
-
-.mekano-activity-calendar .rmdp-month-picker,
-.mekano-activity-calendar .rmdp-year-picker {
-  background: var(--card) !important;
-}
-
-.mekano-activity-calendar .rmdp-month-picker,
-.mekano-activity-calendar .rmdp-year-picker,
-.mekano-activity-calendar .rmdp-month-picker div,
-.mekano-activity-calendar .rmdp-year-picker div {
-  color: var(--text-main) !important;
-}
-
-.mekano-activity-calendar .rmdp-ym:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
-}
-
-
-/* Calendar day layout: keep date and nightly price centered and readable. */
-.clean-modern-calendar.with-price .rmdp-day {
-  height: 68px !important;
-}
-
-.clean-modern-calendar.with-price .day-content-box {
-  min-height: 68px;
-  height: 100%;
-  box-sizing: border-box;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 5px !important;
-  padding: 7px 2px 5px !important;
-}
-
-.clean-modern-calendar.with-price .day-num {
-  font-size: 14px !important;
-  line-height: 1.2 !important;
-  flex: 0 0 auto;
-}
-
-.clean-modern-calendar.with-price .day-price-tag {
-  font-size: 11px !important;
-  line-height: 1.2 !important;
-  font-weight: 600;
-  opacity: 0.95;
-  padding: 2px 4px;
-  max-width: 96%;
-  flex: 0 0 auto;
-}
-
-/* Fix react-multi-date-picker default today and hover circles.
-   Keep the custom .day-content-box card and range styles intact. */
-.clean-modern-calendar .rmdp-day.rmdp-today > span.sd,
-.clean-modern-calendar .rmdp-day.rmdp-today .day-num {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  color: inherit !important;
-}
-
-.clean-modern-calendar
-  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) .day-num:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  color: inherit !important;
-}
-
-
-/* Calendar price layout: keep nested price spans in normal flow. */
-.clean-modern-calendar .day-content-box > .day-num {
-  position: static !important;
-  inset: auto !important;
-  display: block !important;
-  flex: 0 0 auto;
-}
-
-.clean-modern-calendar .day-content-box > .day-price-tag {
-  position: static !important;
-  inset: auto !important;
-  display: flex !important;
-  flex: 0 0 auto;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px;
-  direction: rtl;
-  width: 100%;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  line-height: 1.2;
-  padding: 2px 1px;
-  box-sizing: border-box;
-}
-
-.clean-modern-calendar .day-price-tag > .day-price-value,
-.clean-modern-calendar .day-price-tag > .day-price-unit {
-  position: static !important;
-  inset: auto !important;
-  display: inline !important;
-  flex: 0 0 auto;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-
-/* MEKANO CALENDAR — refined theme-aware visual system */
-/* Theme-aware base colors: never inherit the library's default black text. */
-.clean-modern-calendar .rmdp-header-values,
-.clean-modern-calendar .rmdp-day .day-content-box > .day-num {
-  color: var(--text-main) !important;
-}
-
-.clean-modern-calendar .rmdp-week-day {
-  color: var(--text-muted) !important;
-  font-family: "SansMedium", sans-serif;
-  letter-spacing: 0;
-}
-
-/* Refined day card */
-.clean-modern-calendar.with-price .rmdp-day {
-  height: 72px !important;
-}
-
-.clean-modern-calendar.with-price .day-content-box {
-  min-height: 72px;
-  padding: 7px 3px 6px;
-  gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--text-muted) 19%, transparent);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--text-main) 2.5%, var(--card));
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-
-.clean-modern-calendar.with-price .day-num {
-  color: var(--text-main) !important;
-  font-family: "PeydaBold", sans-serif;
-  font-size: 14px !important;
-  line-height: 1.15 !important;
-  font-weight: 700;
-  text-shadow: none !important;
-}
-
-.clean-modern-calendar.with-price .day-price-tag {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: auto;
-  max-width: calc(100% - 4px);
-  min-height: 21px;
-  padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--text-muted) 13%, transparent);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--text-muted) 9%, var(--card)) !important;
-  color: var(--text-main) !important;
-  font-family: "SansMedium", sans-serif;
-  font-size: 9.5px !important;
-  font-weight: 600;
-  line-height: 1.2 !important;
-  letter-spacing: -0.15px;
-  opacity: 1;
-  white-space: nowrap;
-  overflow: hidden !important;
-  text-overflow: clip !important;
-  box-shadow: none;
-}
-
-.clean-modern-calendar .day-price-value,
-.clean-modern-calendar .day-price-unit {
-  color: inherit !important;
-  font: inherit !important;
-  text-shadow: none !important;
-}
-
-/* Weekend: date and price share the same warm accent. */
-.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-num,
-.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
-  color: #d97706 !important;
-}
-
-.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
-  background: color-mix(in srgb, #f59e0b 12%, var(--card)) !important;
-  border-color: color-mix(in srgb, #f59e0b 24%, transparent);
-}
-
-/* Official holiday: date and price share the same restrained red. */
-.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-num,
-.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
-  color: #e11d48 !important;
-}
-
-.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
-  background: color-mix(in srgb, #f43f5e 11%, var(--card)) !important;
-  border-color: color-mix(in srgb, #f43f5e 23%, transparent);
-}
-
-.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-content-box {
-  border-color: color-mix(in srgb, #f59e0b 20%, var(--border));
-}
-
-.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-content-box {
-  background: color-mix(in srgb, #f43f5e 3.5%, var(--card));
-  border-color: color-mix(in srgb, #f43f5e 25%, var(--border));
-}
-
-/* Subtle hover without changing the selected-range behavior. */
-.clean-modern-calendar
-  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden):hover
-  .day-content-box {
-  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
-  background: color-mix(in srgb, var(--primary) 5%, var(--card));
-  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
-  transform: translateY(-1px);
-}
-
-/* Selected days always take priority over weekend/holiday colors. */
-.clean-modern-calendar .rmdp-range.start .day-content-box,
-.clean-modern-calendar .rmdp-range.end .day-content-box {
-  background: var(--primary) !important;
-  border-color: var(--primary) !important;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 24%, transparent) !important;
-}
-
-.clean-modern-calendar .rmdp-range.start .day-num,
-.clean-modern-calendar .rmdp-range.end .day-num,
-.clean-modern-calendar .rmdp-range.start .day-price-tag,
-.clean-modern-calendar .rmdp-range.end .day-price-tag,
-.clean-modern-calendar .rmdp-range.start .day-price-value,
-.clean-modern-calendar .rmdp-range.end .day-price-value,
-.clean-modern-calendar .rmdp-range.start .day-price-unit,
-.clean-modern-calendar .rmdp-range.end .day-price-unit {
-  color: #ffffff !important;
-}
-
-.clean-modern-calendar .rmdp-range.start .day-price-tag,
-.clean-modern-calendar .rmdp-range.end .day-price-tag {
-  background: rgba(255, 255, 255, 0.17) !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
-}
-
-.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-num,
-.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-num {
-  color: var(--primary) !important;
-}
-
-.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-price-tag,
-.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-price-tag {
-  color: var(--primary) !important;
-  background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
-  border-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
 }
 
 
