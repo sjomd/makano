@@ -1,0 +1,496 @@
+/* ۱. تنظیمات پایه ظرف تقویم */
+.clean-modern-calendar.rmdp-wrapper,
+.clean-modern-calendar .rmdp-top-class,
+.clean-modern-calendar .rmdp-calendar {
+  width: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.clean-modern-calendar .rmdp-day-picker {
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+.clean-modern-calendar .rmdp-day-picker > div {
+  width: 100% !important;
+}
+
+/* ۲. هدر ماه و فلش‌های راست و چپ */
+.clean-modern-calendar .rmdp-header {
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.clean-modern-calendar .rmdp-header-values {
+  font-family: "PeydaBold", sans-serif;
+  font-size: 15px;
+  color: inherit;
+}
+
+.clean-modern-calendar .rmdp-arrow-container {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.clean-modern-calendar .rmdp-arrow-container:hover {
+  background: rgba(148, 163, 184, 0.15);
+  box-shadow: none;
+}
+
+.clean-modern-calendar .rmdp-arrow {
+  border-color: currentColor;
+  margin: 0;
+}
+
+/* ۳. نام روزهای هفته (ش، ی، د...) */
+.clean-modern-calendar .rmdp-week {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+.clean-modern-calendar .rmdp-week-day {
+  width: 100% !important;
+  height: 28px !important;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ۴. ساختار هر خانه از تقویم (رفع کامل مشکل دو کادر شدن و غیب شدن عدد) */
+.clean-modern-calendar .rmdp-day {
+  width: 100% !important;
+  height: 44px !important; /* ارتفاع در حالت بدون قیمت */
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+}
+
+/* وقتی در صفحه اقامتگاه هستیم و قیمت داریم، ارتفاع خانه بیشتر می‌شود */
+.clean-modern-calendar.with-price .rmdp-day {
+  height: 54px !important;
+}
+
+/* خنثی کردن span.sd پیش‌فرض کتابخانه تا کادر اضافه نسازد */
+.clean-modern-calendar .rmdp-day span.sd {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  color: inherit !important;
+}
+
+/* ۵. طراحی کارت داخلی هر روز (تنها کادری که دیده می‌شود) */
+.clean-modern-calendar .day-content-box {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(148, 163, 184, 0.03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+  transition: all 0.15s ease;
+  padding: 3px 2px;
+  box-sizing: border-box;
+}
+
+.clean-modern-calendar
+  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden):hover
+  .day-content-box {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.06);
+  transform: translateY(-1px);
+}
+
+/* ۶. استایل عدد روز و تگ قیمت (کاملاً جدا از هم) */
+.clean-modern-calendar .day-num {
+  font-family: "PeydaBold", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  display: block;
+}
+
+.clean-modern-calendar .day-price-tag {
+  font-family: "SansRegular", sans-serif;
+  font-size: 9.5px;
+  line-height: 1;
+  opacity: 0.75;
+  background: rgba(148, 163, 184, 0.12);
+  padding: 2px 4px;
+  border-radius: 5px;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+/* ۷. نقطه وضعیت تعطیلی و رنگ روزهای تعطیل */
+.clean-modern-calendar .holiday-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.clean-modern-calendar .dot-red {
+  background-color: #f43f5e;
+}
+
+.clean-modern-calendar .dot-orange {
+  background-color: #f59e0b;
+}
+
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-num {
+  color: #f59e0b;
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-content-box {
+  background: rgba(244, 63, 94, 0.06);
+  border-color: rgba(244, 63, 94, 0.2);
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-num,
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
+  color: #f43f5e;
+}
+
+/* Reserved nights are disabled but remain visually clear. */
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-content-box {
+  background: color-mix(in srgb, var(--text-muted) 9%, transparent);
+  border-color: var(--border);
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.clean-modern-calendar .rmdp-day.is-booked-cell .day-num {
+  text-decoration: line-through;
+}
+
+/* ۸. استایل انتخاب بازه (Range) - دقیقاً هماهنگ با عکس دوم شما */
+.clean-modern-calendar .rmdp-range,
+.clean-modern-calendar .rmdp-range-hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+/* روزهای بین ورود و خروج */
+.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-content-box,
+.clean-modern-calendar
+  .rmdp-range-hover:not(.start):not(.end)
+  .day-content-box {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  color: #3b82f6 !important;
+}
+
+/* روز اول (ورود) و روز آخر (خروج) */
+.clean-modern-calendar .rmdp-range.start .day-content-box,
+.clean-modern-calendar .rmdp-range.end .day-content-box {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-num,
+.clean-modern-calendar .rmdp-range.end .day-num {
+  color: #ffffff !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-price-tag,
+.clean-modern-calendar .rmdp-range.end .day-price-tag {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  opacity: 1;
+}
+
+/* ۹. روزهای گذشته (غیرفعال) */
+.clean-modern-calendar .rmdp-disabled .day-content-box {
+  opacity: 0.35;
+  border-color: transparent !important;
+  background: transparent !important;
+  cursor: not-allowed;
+}
+
+.clean-modern-calendar .rmdp-disabled .day-price-tag,
+.clean-modern-calendar .rmdp-disabled .holiday-dot {
+  display: none !important;
+}
+
+/* مخفی کردن روزهای ماه قبل/بعد */
+.clean-modern-calendar .rmdp-day-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+
+
+/* Calendar day layout: keep date and nightly price centered and readable. */
+.clean-modern-calendar.with-price .rmdp-day {
+  height: 68px !important;
+}
+
+.clean-modern-calendar.with-price .day-content-box {
+  min-height: 68px;
+  height: 100%;
+  box-sizing: border-box;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 7px 2px 5px !important;
+}
+
+.clean-modern-calendar.with-price .day-num {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  flex: 0 0 auto;
+}
+
+.clean-modern-calendar.with-price .day-price-tag {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-weight: 600;
+  opacity: 0.95;
+  padding: 2px 4px;
+  max-width: 96%;
+  flex: 0 0 auto;
+}
+
+/* Fix react-multi-date-picker default today and hover circles.
+   Keep the custom .day-content-box card and range styles intact. */
+.clean-modern-calendar .rmdp-day.rmdp-today > span.sd,
+.clean-modern-calendar .rmdp-day.rmdp-today .day-num {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+}
+
+.clean-modern-calendar
+  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) .day-num:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+}
+
+
+/* Calendar price layout: keep nested price spans in normal flow. */
+.clean-modern-calendar .day-content-box > .day-num {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  flex: 0 0 auto;
+}
+
+.clean-modern-calendar .day-content-box > .day-price-tag {
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  direction: rtl;
+  width: 100%;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.2;
+  padding: 2px 1px;
+  box-sizing: border-box;
+}
+
+.clean-modern-calendar .day-price-tag > .day-price-value,
+.clean-modern-calendar .day-price-tag > .day-price-unit {
+  position: static !important;
+  inset: auto !important;
+  display: inline !important;
+  flex: 0 0 auto;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+
+/* MEKANO CALENDAR — refined theme-aware visual system */
+/* Theme-aware base colors: never inherit the library's default black text. */
+.clean-modern-calendar .rmdp-header-values,
+.clean-modern-calendar .rmdp-day .day-content-box > .day-num {
+  color: var(--text-main) !important;
+}
+
+.clean-modern-calendar .rmdp-week-day {
+  color: var(--text-muted) !important;
+  font-family: "SansMedium", sans-serif;
+  letter-spacing: 0;
+}
+
+/* Refined day card */
+.clean-modern-calendar.with-price .rmdp-day {
+  height: 72px !important;
+}
+
+.clean-modern-calendar.with-price .day-content-box {
+  min-height: 72px;
+  padding: 7px 3px 6px;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 19%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text-main) 2.5%, var(--card));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.clean-modern-calendar.with-price .day-num {
+  color: var(--text-main) !important;
+  font-family: "PeydaBold", sans-serif;
+  font-size: 14px !important;
+  line-height: 1.15 !important;
+  font-weight: 700;
+  text-shadow: none !important;
+}
+
+.clean-modern-calendar.with-price .day-price-tag {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: auto;
+  max-width: calc(100% - 4px);
+  min-height: 21px;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 13%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text-muted) 9%, var(--card)) !important;
+  color: var(--text-main) !important;
+  font-family: "SansMedium", sans-serif;
+  font-size: 9.5px !important;
+  font-weight: 600;
+  line-height: 1.2 !important;
+  letter-spacing: -0.15px;
+  opacity: 1;
+  white-space: nowrap;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  box-shadow: none;
+}
+
+.clean-modern-calendar .day-price-value,
+.clean-modern-calendar .day-price-unit {
+  color: inherit !important;
+  font: inherit !important;
+  text-shadow: none !important;
+}
+
+/* Weekend: date and price share the same warm accent. */
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-num,
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
+  color: #d97706 !important;
+}
+
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-price-tag {
+  background: color-mix(in srgb, #f59e0b 12%, var(--card)) !important;
+  border-color: color-mix(in srgb, #f59e0b 24%, transparent);
+}
+
+/* Official holiday: date and price share the same restrained red. */
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-num,
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
+  color: #e11d48 !important;
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-price-tag {
+  background: color-mix(in srgb, #f43f5e 11%, var(--card)) !important;
+  border-color: color-mix(in srgb, #f43f5e 23%, transparent);
+}
+
+.clean-modern-calendar .is-weekend-cell:not(.rmdp-range) .day-content-box {
+  border-color: color-mix(in srgb, #f59e0b 20%, var(--border));
+}
+
+.clean-modern-calendar .is-holiday-cell:not(.rmdp-range) .day-content-box {
+  background: color-mix(in srgb, #f43f5e 3.5%, var(--card));
+  border-color: color-mix(in srgb, #f43f5e 25%, var(--border));
+}
+
+/* Subtle hover without changing the selected-range behavior. */
+.clean-modern-calendar
+  .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden):hover
+  .day-content-box {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+
+/* Selected days always take priority over weekend/holiday colors. */
+.clean-modern-calendar .rmdp-range.start .day-content-box,
+.clean-modern-calendar .rmdp-range.end .day-content-box {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 24%, transparent) !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-num,
+.clean-modern-calendar .rmdp-range.end .day-num,
+.clean-modern-calendar .rmdp-range.start .day-price-tag,
+.clean-modern-calendar .rmdp-range.end .day-price-tag,
+.clean-modern-calendar .rmdp-range.start .day-price-value,
+.clean-modern-calendar .rmdp-range.end .day-price-value,
+.clean-modern-calendar .rmdp-range.start .day-price-unit,
+.clean-modern-calendar .rmdp-range.end .day-price-unit {
+  color: #ffffff !important;
+}
+
+.clean-modern-calendar .rmdp-range.start .day-price-tag,
+.clean-modern-calendar .rmdp-range.end .day-price-tag {
+  background: rgba(255, 255, 255, 0.17) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-num,
+.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-num {
+  color: var(--primary) !important;
+}
+
+.clean-modern-calendar .rmdp-range:not(.start):not(.end) .day-price-tag,
+.clean-modern-calendar .rmdp-range-hover:not(.start):not(.end) .day-price-tag {
+  color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
+  border-color: color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
+
+
