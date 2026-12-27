@@ -1,3 +1,4 @@
+import "./AppCalendar.css";
 import { useMemo } from "react";
 import { Calendar, DateObject } from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
