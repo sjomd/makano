@@ -230,7 +230,7 @@ export default function AdminTicketsPage() {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col gap-5 overflow-hidden"
+      className="flex h-full min-h-[680px] min-w-0 flex-col gap-5 overflow-hidden"
       dir="rtl"
     >
       {/* Header */}
@@ -293,7 +293,7 @@ export default function AdminTicketsPage() {
       </div>
 
       {/* Main content */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
+      <div className="grid min-h-[440px] min-w-0 flex-1 grid-cols-1 gap-4 overflow-hidden xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
         {/* Ticket list */}
         <aside
           className={`${
@@ -492,7 +492,7 @@ export default function AdminTicketsPage() {
               </div>
 
               {/* Messages */}
-              <div className="flex-1 space-y-3 overflow-y-auto bg-base/40 p-4 sm:p-5">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-base/40 p-4 sm:p-5">
                 {messages.map((message) => (
                   <div
                     key={message.id}
