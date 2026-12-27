@@ -12,7 +12,7 @@ export default function AppSidebar({
   const avatar = user?.avatar_url;
 
   return (
-    <aside className="hidden lg:flex lg:col-span-3 sticky top-6 flex-col justify-between bg-card border border-border rounded-[28px] p-5 shadow-2xl min-h-[calc(100vh-3rem)] relative overflow-hidden">
+    <aside className="hidden lg:flex lg:col-span-3 sticky top-6 h-full min-h-0 flex-col justify-between bg-card border border-border rounded-[28px] p-5 shadow-2xl relative overflow-y-auto overscroll-contain">
       <div className="absolute -top-12 -right-12 w-36 h-36 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="space-y-6 relative z-10">

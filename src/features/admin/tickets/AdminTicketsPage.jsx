@@ -230,7 +230,7 @@ export default function AdminTicketsPage() {
 
   return (
     <section
-      className="flex min-h-[calc(100dvh-8rem)] min-w-0 flex-col gap-5 overflow-visible"
+      className="flex h-full min-h-0 min-w-0 flex-col gap-5 overflow-hidden"
       dir="rtl"
     >
       {/* Header */}
@@ -293,7 +293,7 @@ export default function AdminTicketsPage() {
       </div>
 
       {/* Main content */}
-      <div className="grid min-h-[620px] min-w-0 flex-1 grid-cols-1 gap-4 overflow-hidden xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 overflow-hidden xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.6fr)]">
         {/* Ticket list */}
         <aside
           className={`${
