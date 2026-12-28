@@ -39,8 +39,6 @@ export const ADMIN_NAV_GROUPS = [
     title: "اقامتگاه و محتوا",
     items: [
       { to: "/admin/stays", label: "اقامتگاه‌ها", icon: HiOutlineHome },
-      { to: "/admin/city-images", label: "تصاویر شهرها", icon: HiOutlinePhotograph },
-      { to: "/admin/category-images", label: "تصاویر دسته‌بندی‌ها", icon: HiOutlinePhotograph },
       { to: "/admin/cities", label: "شهرها", icon: HiOutlineLocationMarker },
       { to: "/admin/articles", label: "مقالات", icon: HiOutlineDocumentText },
     ],
@@ -80,8 +78,6 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/bookings": "مدیریت رزروها",
   "/admin/tasks": "مدیریت تسک‌ها",
   "/admin/stays": "مدیریت اقامتگاه‌ها",
-  "/admin/city-images": "مدیریت تصاویر شهرها",
-  "/admin/category-images": "مدیریت تصاویر دسته‌بندی‌ها",
   "/admin/cities": "مدیریت شهرها",
   "/admin/articles": "مدیریت مقالات",
   "/admin/finance": "مدیریت مالی",
