@@ -62,6 +62,7 @@ const AdminStaysPage = lazy(
   () => import("./features/admin/stays/AdminStaysPage"),
 );
 const AdminStayImagesPage = lazy(() => import("./features/admin/stayImages/AdminStayImagesPage"));
+const AdminCityImagesPage = lazy(() => import("./features/admin/cityImages/AdminCityImagesPage"));
 const AdminStayDetailPage = lazy(
   () => import("./features/admin/stays/AdminStayDetailPage"),
 );
@@ -249,6 +250,7 @@ function App() {
                   />
                   <Route path="stays" element={<AdminStaysPage />} />
                   <Route path="stay-images" element={<AdminStayImagesPage />} />
+                  <Route path="city-images" element={<AdminCityImagesPage />} />
                   <Route
                     path="stays/:stayId"
                     element={<AdminStayDetailPage />}
