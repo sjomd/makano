@@ -89,7 +89,7 @@ function StayCard({
 
       <div className="absolute right-3 top-3 z-20 flex max-w-[65%] flex-col items-end gap-2">
         {cities?.name && (
-          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-border/70 bg-background/95 px-4 py-2 font-PeydaBold text-sm text-main shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md sm:text-base">
+          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-bl-[24px] rounded-br-md rounded-tl-md rounded-tr-[20px] border border-border/70 bg-base px-4 py-2 font-PeydaBold text-sm text-main shadow-[0_4px_14px_rgba(0,0,0,0.12)] sm:text-base">
             <HiOutlineLocationMarker className="shrink-0 text-base text-main" />
             <span className="truncate">{cities.name}</span>
           </span>
@@ -140,7 +140,7 @@ function StayCard({
         <div className="mb-3 flex min-w-0 items-center gap-1.5 text-xs text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_3px_10px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none]">
           <HiOutlineLocationMarker className="shrink-0 text-sm" />
           <span className="truncate font-SansRegular">
-            {[cities?.name, neighborhood].filter(Boolean).join("، ")}
+            {neighborhood || "موقعیت اقامتگاه"}
           </span>
         </div>
 
@@ -157,10 +157,6 @@ function StayCard({
               ظرفیت {capacity} نفر
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
-            <HiOutlineLocationMarker className="text-xs" />
-            {cities?.name ?? "موقعیت اقامتگاه"}
-          </span>
         </div>
 
         <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-PeydaBold text-gray-900 shadow-lg shadow-black/10 transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-none [&_svg]:text-current">
