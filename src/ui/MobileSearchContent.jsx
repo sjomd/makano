@@ -46,7 +46,12 @@ function MobileSearchContent({ onClose }) {
     if (onClose) onClose();
   }
   return (
-    <div className="flex flex-col justify-between h-full pb-2">
+    <div className="flex h-full min-h-0 flex-col gap-4 pb-2">
+      <div className="shrink-0 rounded-2xl border border-primary/15 bg-primary/5 px-4 py-3">
+        <p className="text-sm font-PeydaBold text-main">سفر بعدی‌ات رو برنامه‌ریزی کن</p>
+        <p className="mt-1 text-[11px] leading-5 text-muted">مقصد، تاریخ اقامت و بودجه‌ات رو انتخاب کن تا اقامتگاه مناسب رو پیدا کنیم.</p>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto hide-scrollbar overscroll-contain">
       <Accordion
         type="multiple"
         defaultValue={["city"]}
