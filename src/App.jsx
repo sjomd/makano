@@ -61,7 +61,7 @@ const AdminAnalyticsPage = lazy(
 const AdminStaysPage = lazy(
   () => import("./features/admin/stays/AdminStaysPage"),
 );
-const AdminStayDetailPage = lazy(
+const AdminStayImagesPage = lazy(() => import("./features/admin/stayImages/AdminStayImagesPage"));\nconst AdminStayDetailPage = lazy(
   () => import("./features/admin/stays/AdminStayDetailPage"),
 );
 const AdminBookingRequestsPage = lazy(
