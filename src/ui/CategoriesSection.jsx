@@ -13,50 +13,44 @@ const categoryData = [
     id: 1,
     title: "بومگردی",
     icon: EcoLodgeIcon,
-    slug: "ecotourism",
     url: "property_type-in=ecotourism",
-    color:
-      "hover:bg-orange-50/50 hover:border-orange-200 dark:hover:bg-orange-900/20 dark:hover:border-orange-800/50",
+    number: "۰۱",
   },
   {
     id: 2,
     title: "سوئیسی",
     icon: SwissCabinIcon,
-
     url: "property_type-in=cottage",
-    color:
-      "hover:bg-amber-50/50 hover:border-amber-200 dark:hover:bg-amber-900/20 dark:hover:border-amber-800/50",
+    number: "۰۲",
   },
   {
     id: 3,
     title: "سوئیت",
     icon: LuxuryIcon,
     url: "property_type-in=suite",
-    color:
-      "hover:bg-purple-50/50 hover:border-purple-200 dark:hover:bg-purple-900/20 dark:hover:border-purple-800/50",
+    number: "۰۳",
   },
   {
     id: 4,
     title: "ویلایی",
     icon: VillaIcon,
     url: "property_type-in=villa",
-    color:
-      "hover:bg-blue-50/50 hover:border-blue-200 dark:hover:bg-blue-900/20 dark:hover:border-blue-800/50",
+    number: "۰۴",
   },
   {
     id: 5,
     title: "آپارتمان",
     icon: ApartmentIcon,
     url: "property_type-in=apartment",
-    color:
-      "hover:bg-cyan-50/50 hover:border-cyan-200 dark:hover:bg-cyan-900/20 dark:hover:border-cyan-800/50",
+    number: "۰۵",
   },
 ];
 
 function CategoriesSection() {
   const navigate = useNavigate();
+
   return (
-    <Section bg="bg-base z-10 relative">
+    <Section bg="relative z-10 bg-base">
       <Section.Header>
         <Section.Titles
           title="دسته‌بندی اقامتگاه‌ها"
@@ -66,33 +60,52 @@ function CategoriesSection() {
       </Section.Header>
 
       <Section.Content>
-        <div className="flex w-full h-25 sm:h-45 lg:h-55 gap-3 lg:gap-4 overflow-x-auto lg:overflow-visible hide-scrollbar snap-x md:justify-center pb-4 lg:pb-0">
+        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-3 sm:gap-4 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
           {categoryData.map((item) => (
             <button
               key={item.id}
-              onClick={() => navigate(`/stays?${item.url}`)}
               type="button"
-              className={`
-                group relative flex flex-col items-center justify-center shrink-0 
-                w-27.5 lg:w-auto lg:flex-1 lg:hover:flex-[2.5]
-                rounded-4xl bg-card border border-border/80 
-                transition-[flex,colors,transform] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]
-                overflow-hidden cursor-pointer snap-center
-                shadow-[0_4px_20px_-12px_rgba(0,0,0,0.1)] hover:shadow-lg
-                ${item.color}
-              `}
+              onClick={() => navigate(`/stays?${item.url}`)}
+              aria-label={`مشاهده اقامتگاه‌های دسته ${item.title}`}
+              className="group relative flex h-40 w-32 shrink-0 snap-start flex-col items-start justify-between overflow-hidden rounded-3xl border border-border/70 bg-card p-4 text-right shadow-[0_8px_24px_-20px_rgba(15,23,42,0.28)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-[0_18px_38px_-22px_rgba(15,23,42,0.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:h-48 sm:w-40 sm:rounded-[2rem] sm:p-5 lg:h-52 lg:w-auto lg:p-6"
             >
-              <div className="text-muted group-hover:text-primary transition-all duration-500 ease-out transform group-hover:scale-125 lg:group-hover:-translate-y-4">
-                <item.icon className="w-10 h-10 sm:w-12 sm:h-12 drop-shadow-sm" />
-              </div>
+              <span className="absolute -left-8 -top-9 h-28 w-28 rounded-full bg-primary/5 blur-2xl transition-all duration-700 group-hover:scale-[1.8] group-hover:bg-primary/15" />
 
-              <div className="mt-3 lg:mt-0 lg:absolute lg:bottom-6 lg:opacity-0 lg:translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-75">
-                <span className="font-PeydaBlack text-xs sm:text-sm text-main group-hover:text-primary whitespace-nowrap">
-                  {item.title}
+              <div className="relative z-10 flex w-full items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/10 bg-primary/[0.07] text-primary transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 group-hover:bg-primary group-hover:text-white sm:h-14 sm:w-14 sm:rounded-[1.25rem]">
+                  <item.icon className="h-6 w-6 sm:h-8 sm:w-8" />
+                </span>
+                <span className="pt-1 font-SansMedium text-[10px] tracking-[0.18em] text-muted/70 transition-colors duration-300 group-hover:text-primary">
+                  {item.number}
                 </span>
               </div>
 
-              <div className="absolute inset-0 bg-linear-to from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+              <div className="relative z-10 flex w-full items-end justify-between gap-2">
+                <div>
+                  <h3 className="font-PeydaBlack text-sm text-main transition-colors duration-300 group-hover:text-primary sm:text-lg">
+                    {item.title}
+                  </h3>
+                  <span className="mt-2 block h-0.5 w-5 rounded-full bg-primary/30 transition-all duration-500 group-hover:w-10 group-hover:bg-primary" />
+                </div>
+                <span className="mb-0.5 flex h-7 w-7 items-center justify-center rounded-full border border-border/80 text-muted transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-white">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M9 5l7 7-7 7"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+
+              <span className="pointer-events-none absolute bottom-0 left-0 h-1 w-0 bg-primary transition-all duration-500 group-hover:w-full" />
             </button>
           ))}
         </div>
