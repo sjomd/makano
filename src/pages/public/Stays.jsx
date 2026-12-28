@@ -101,8 +101,8 @@ function Stays() {
                 { value: "price_per_night-asc", label: "کمترین قیمت" },
                 { value: "price_per_night-desc", label: "بیشترین قیمت" },
                 { value: "rating-desc", label: "بیشترین امتیاز" },
-                { value: "booking_count-desc", label: "بیشترین رزروی" },
-                { value: "discount_percent-desc", label: "بیشترین تخفیف" },
+                { value: "total_bookings-desc", label: "بیشترین رزروی" },
+                { value: "discount-desc", label: "بیشترین تخفیف" },
               ]} />
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
