@@ -61,7 +61,8 @@ const AdminAnalyticsPage = lazy(
 const AdminStaysPage = lazy(
   () => import("./features/admin/stays/AdminStaysPage"),
 );
-const AdminStayImagesPage = lazy(() => import("./features/admin/stayImages/AdminStayImagesPage"));\nconst AdminStayDetailPage = lazy(
+const AdminStayImagesPage = lazy(() => import("./features/admin/stayImages/AdminStayImagesPage"));
+const AdminStayDetailPage = lazy(
   () => import("./features/admin/stays/AdminStayDetailPage"),
 );
 const AdminBookingRequestsPage = lazy(
@@ -246,7 +247,8 @@ function App() {
                     path="finance"
                     element={<AdminAnalyticsPage mode="finance" />}
                   />
-                  <Route path="stays" element={<AdminStaysPage />} />\n                  <Route path="stay-images" element={<AdminStayImagesPage />} />
+                  <Route path="stays" element={<AdminStaysPage />} />
+                  <Route path="stay-images" element={<AdminStayImagesPage />} />
                   <Route
                     path="stays/:stayId"
                     element={<AdminStayDetailPage />}
