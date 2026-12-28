@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
-import { Plus, FileText } from "lucide-react";
+import { Plus, FileText, Images, LoaderCircle } from "lucide-react";
 import { getArticles, deleteArticle, setArticleStatus } from "./articlesApi";
 import ArticlesToolbar from "./ArticlesToolbar";
 import ArticleItem from "./ArticleItem";
 import { AdminTableSkeleton } from "@/ui/Skeletons";
 import { useConfirm } from "@/context/ConfirmContext";
+import { importBatchArticleCoverImages } from "./articleImagesApi";
 
 const formatDate = (value) => value
   ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value))
@@ -20,6 +21,8 @@ export default function AdminArticlesPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
+  const [isImportingImages, setIsImportingImages] = useState(false);
+  const [importProgress, setImportProgress] = useState(null);
 
   const loadArticles = useCallback(async () => {
     setIsLoading(true);
@@ -54,6 +57,27 @@ export default function AdminArticlesPage() {
     });
   }, [articles, search, categoryFilter, statusFilter]);
 
+  const handleImportArticleImages = async () => {
+    setIsImportingImages(true);
+    setImportProgress(null);
+    try {
+      const results = await importBatchArticleCoverImages(articles, setImportProgress);
+      const succeeded = results.filter((item) => item.success).length;
+      const failed = results.length - succeeded;
+      if (succeeded) toast.success(`${succeeded} تصویر با موفقیت به Storage منتقل شد.`);
+      if (failed) toast.error(`${failed} تصویر منتقل نشد؛ جزئیات در Console ثبت شد.`);
+      if (!results.length) toast.success("تصویر خارجیِ نیازمند انتقالی برای این ۱۰ مقاله باقی نمانده است.");
+      results.filter((item) => !item.success).forEach((item) => console.error(`Image import failed: ${item.slug}`, item.error));
+      await loadArticles();
+    } catch (error) {
+      console.error("Batch article image import failed:", error);
+      toast.error("انتقال تصاویر با خطا متوقف شد.");
+    } finally {
+      setIsImportingImages(false);
+      setImportProgress(null);
+    }
+  };
+
   const handleTogglePublish = async (article) => {
     try {
       await setArticleStatus(article);
@@ -86,9 +110,15 @@ export default function AdminArticlesPage() {
           <h1 className="font-PeydaBold text-xl text-main">مقالات</h1>
           <p className="mt-1 text-xs text-muted">مقاله‌ها را در محیط ویرایشگر اختصاصی بنویس و مدیریت کن.</p>
         </div>
-        <button type="button" onClick={() => navigate("/admin/articles/new")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-PeydaBold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover">
-          <Plus size={16} /> نوشتن مقاله جدید
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={handleImportArticleImages} disabled={isImportingImages} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-PeydaBold text-main transition hover:bg-muted/10 disabled:cursor-not-allowed disabled:opacity-60">
+            {isImportingImages ? <LoaderCircle size={16} className="animate-spin" /> : <Images size={16} />}
+            {isImportingImages ? `در حال انتقال ${importProgress?.current || 0} از ${importProgress?.total || 10}` : "انتقال گروهی تصاویر مقالات"}
+          </button>
+          <button type="button" onClick={() => navigate("/admin/articles/new")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-PeydaBold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover">
+            <Plus size={16} /> نوشتن مقاله جدید
+          </button>
+        </div>
       </div>
 
       <ArticlesToolbar
