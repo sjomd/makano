@@ -8,9 +8,7 @@ function CityCard({
   size = "default",
 }) {
   const sizeClasses =
-    size === "large"
-      ? "w-40 sm:w-48 lg:w-56 xl:w-60"
-      : "w-32 sm:w-40 lg:w-44";
+    size === "large" ? "w-40 sm:w-48 lg:w-56 xl:w-60" : "w-32 sm:w-40 lg:w-44";
 
   return (
     <Link
@@ -31,7 +29,7 @@ function CityCard({
         </div>
       </div>
 
-      <h3 className="mt-3 text-sm font-bold text-main transition-colors duration-300 group-hover:text-primary sm:mt-4 sm:text-base">
+      <h3 className="mt-3 text-sm font-bold font-PeydaMedium text-main transition-colors duration-300 group-hover:text-primary sm:mt-4 sm:text-[16px]">
         {name}
       </h3>
       <span className="mt-2 h-0.5 w-5 rounded-full bg-primary/25 transition-all duration-300 group-hover:w-10 group-hover:bg-primary" />
