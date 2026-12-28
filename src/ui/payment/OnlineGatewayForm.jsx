@@ -56,7 +56,7 @@ export default function OnlineGatewayForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-lg mx-auto bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-5"
+      className="w-full max-w-lg mx-auto bg-card border border-border rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-5"
     >
       <div className="flex items-center justify-between border-b border-border/60 pb-4">
         <div className="flex items-center gap-x-2.5">
