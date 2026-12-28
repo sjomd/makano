@@ -135,7 +135,7 @@ export default function AppCalendar({
 
   return (
     <div className="w-full font-SansRegular select-none" dir="rtl">
-      {/* هدر دقیقاً مطابق عکس دوم شما */}
+      {/* هدر تاریخ و مدت اقامت */}
       <div className="flex items-center justify-between px-4 py-3.5 mb-3 rounded-2xl bg-base/80 backdrop-blur-md border border-border/60 shadow-sm">
         <div className="flex flex-col">
           <span className="text-[11px] text-muted mb-1 font-SansMedium">
@@ -214,28 +214,27 @@ export default function AppCalendar({
             return {
               className: `${cellClassName}${isUnavailable ? " is-booked-cell" : ""}`,
               disabled: isUnavailable,
+              // mapDays decorates the library's day <span>; its children are
+              // rendered inside that span, so use block elements for the layout.
               children: (
                 <div className="day-content-box">
-                  {/* نقطه کوچک نشانگر تعطیلی در گوشه بالا */}
                   {(isOfficialHoliday || isWeekend) && (
-                    <span
+                    <div
                       className={`holiday-dot ${
                         isOfficialHoliday ? "dot-red" : "dot-orange"
                       }`}
                     />
                   )}
 
-                  {/* عدد روز - کاملاً تفکیک شده در بخش بالایی */}
-                  <span className="day-num">{date.format("D")}</span>
+                  <div className="day-num">{date.format("D")}</div>
 
-                  {/* قیمت روز - کاملاً تفکیک شده در بخش پایینی با جهت LTR برای نمایش درست 50k */}
                   {hasPricing && priceData?.price && (
-                    <span className="day-price-tag" dir="rtl">
-                      <span className="day-price-value">
+                    <div className="day-price-tag" dir="rtl">
+                      <div className="day-price-value">
                         {formatCleanPrice(priceData.price)}
-                      </span>
-                      <span className="day-price-unit">میلیون</span>
-                    </span>
+                      </div>
+                      <div className="day-price-unit">میلیون</div>
+                    </div>
                   )}
                 </div>
               ),
@@ -243,7 +242,7 @@ export default function AppCalendar({
           }}
         />
 
-        {/* راهنمای پایین تقویم (فقط وقتی قیمت داریم نمایش داده شود) */}
+        {/* راهنمای پایین تقویم */}
         {hasPricing && (
           <div className="w-full mt-3 pt-2.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted px-1">
             <div className="flex items-center gap-3.5">
