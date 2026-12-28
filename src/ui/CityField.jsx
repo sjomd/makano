@@ -130,7 +130,7 @@ export default function CityField() {
           {searchTerm ? "نتایج جستجو" : "همه شهرها"}
         </span>
 
-        <div className="max-h-52 overflow-y-auto hide-scrollbar grid grid-cols-2 gap-2 pt-0.5">
+        <div className="grid grid-cols-2 gap-2 pt-0.5">
           {isLoading ? (
             [1, 2, 3, 4, 5, 6].map((n) => (
               <div key={n} className="h-11 rounded-2xl card animate-pulse" />
