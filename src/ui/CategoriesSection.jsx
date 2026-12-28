@@ -49,7 +49,7 @@ function CategoriesSection() {
                 <span className={`absolute -left-8 -top-9 h-28 w-28 rounded-full blur-2xl transition-all duration-700 group-hover:scale-[1.8] ${image ? "bg-white/10 group-hover:bg-white/20" : "bg-primary/5 group-hover:bg-primary/15"}`} />
 
                 <div className="relative z-10 flex w-full items-start justify-between">
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-2xl border transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 sm:h-14 sm:w-14 sm:rounded-[1.25rem] ${image ? "border-white/30 bg-black/20 text-white backdrop-blur-md group-hover:bg-white group-hover:text-primary" : "border-primary/10 bg-primary/[0.07] text-primary group-hover:bg-primary group-hover:text-white"}`}>
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-2xl border transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 sm:h-14 sm:w-14 sm:rounded-[1.25rem] ${image ? "border-white/30 bg-black/20 text-white backdrop-blur-md group-hover:bg-white group-hover:text-primary dark:group-hover:bg-card dark:group-hover:text-primary" : "border-primary/10 bg-primary/[0.07] text-primary group-hover:bg-primary group-hover:text-white"}`}>
                     <item.icon className="h-6 w-6 sm:h-8 sm:w-8" />
                   </span>
                   <span className={`pt-1 font-SansMedium text-[10px] tracking-[0.18em] ${image ? "text-white/75" : "text-muted/70 group-hover:text-primary"}`}>{item.number}</span>
@@ -60,7 +60,7 @@ function CategoriesSection() {
                     <h3 className={`font-PeydaBlack text-sm transition-colors duration-300 sm:text-lg ${image ? "text-white group-hover:text-white" : "text-main group-hover:text-primary"}`}>{item.title}</h3>
                     <span className={`mt-2 block h-0.5 w-5 rounded-full transition-all duration-500 group-hover:w-10 ${image ? "bg-white/60 group-hover:bg-white" : "bg-primary/30 group-hover:bg-primary"}`} />
                   </div>
-                  <span className={`mb-0.5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300 ${image ? "border-white/50 text-white group-hover:border-white group-hover:bg-white group-hover:text-primary" : "border-border/80 text-muted group-hover:border-primary group-hover:bg-primary group-hover:text-white"}`}>
+                  <span className={`mb-0.5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300 ${image ? "border-white/50 text-white group-hover:border-white group-hover:bg-white group-hover:text-primary dark:group-hover:border-border dark:group-hover:bg-card dark:group-hover:text-primary" : "border-border/80 text-muted group-hover:border-primary group-hover:bg-primary group-hover:text-white"}`}>
                     <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </span>
                 </div>
