@@ -87,10 +87,10 @@ function StayCard({
         )}
       </div>
 
-      <div className="absolute right-3 top-3 z-20 flex max-w-[65%] flex-col items-end gap-2">
+      <div className="absolute right-0 top-0 z-20 flex max-w-[65%] flex-col items-end gap-2">
         {cities?.name && (
-          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-bl-[24px] rounded-br-md rounded-tl-md rounded-tr-[20px] border border-border/70 bg-base px-4 py-2 font-PeydaBold text-sm text-main shadow-[0_4px_14px_rgba(0,0,0,0.12)] sm:text-base">
-            <HiOutlineLocationMarker className="shrink-0 text-base text-main" />
+          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-bl-[24px] rounded-br-none rounded-tl-none rounded-tr-[28px] border border-white/80 bg-white px-4 py-2 font-PeydaBold text-sm text-[#1F2937] shadow-[0_4px_14px_rgba(0,0,0,0.12)] sm:text-base">
+            <HiOutlineLocationMarker className="shrink-0 text-base text-[#1F2937]" />
             <span className="truncate">{cities.name}</span>
           </span>
         )}
@@ -117,7 +117,7 @@ function StayCard({
             <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-base">
               {formatToman(finalPrice)}
             </span>
-            <span className="block text-left text-[10px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB]">
+            <span className="block font-PeydaMedium text-left text-[11px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none]">
               تومان / شب
             </span>
           </div>
@@ -128,7 +128,7 @@ function StayCard({
             {stayFeatures.map((feature) => (
               <span
                 key={feature}
-                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[10px] text-white/90 transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted"
+                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 font-PeydaMedium text-[10px] text-white/90 transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted"
               >
                 <HiOutlineSparkles className="text-[11px]" />
                 {feature}
@@ -139,14 +139,14 @@ function StayCard({
 
         <div className="mb-3 flex min-w-0 items-center gap-1.5 text-xs text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_3px_10px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none]">
           <HiOutlineLocationMarker className="shrink-0 text-sm" />
-          <span className="truncate font-SansRegular">
+          <span className="truncate font-PeydaMedium">
             {neighborhood || "موقعیت اقامتگاه"}
           </span>
         </div>
 
         <div className="mb-4 flex flex-wrap items-center gap-1.5">
           {rooms_count != null && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 font-PeydaMedium text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
               <HiOutlineHome className="text-xs" />
               {rooms_count} اتاق خواب
             </span>
