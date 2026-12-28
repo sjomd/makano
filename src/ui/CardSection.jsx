@@ -20,6 +20,7 @@ function CardSection({
   });
 
   const isCitySection = skeletonType === "city";
+  const cityColumns = data.length > 5 ? "lg:grid-cols-6" : "lg:grid-cols-5";
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -47,24 +48,19 @@ function CardSection({
         {isCitySection ? (
           <div
             dir="rtl"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+            className={`grid grid-flow-col auto-cols-[7rem] gap-4 overflow-x-auto overscroll-x-contain px-1 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[8rem] sm:gap-5 lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-5 lg:gap-x-6 lg:gap-y-7 lg:overflow-visible lg:px-0 lg:pb-0 ${cityColumns}`}
           >
             {isLoading
               ? Array.from({ length: 6 }, (_, index) => (
                   <div
                     key={index}
-                    className="flex min-h-24 w-full items-center gap-3 rounded-full border border-border/80 bg-card p-2.5 pr-3 shadow-sm sm:min-h-28 sm:gap-4 sm:p-3 sm:pr-4"
+                    className="flex w-full shrink-0 snap-start flex-col items-center"
                   >
-                    <Skeleton className="h-16 w-16 shrink-0 rounded-full sm:h-20 sm:w-20" />
-                    <div className="min-w-0 flex-1">
-                      <Skeleton className="h-4 w-24 max-w-full rounded-full sm:h-5" />
-                    </div>
-                    <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                    <Skeleton className="aspect-[3/4] w-full rounded-t-full rounded-b-sm" />
+                    <Skeleton className="mt-3 h-4 w-16 rounded-full sm:h-5" />
                   </div>
                 ))
-              : data.map((item) => (
-                  <CardComponent key={item.id} {...item} />
-                ))}
+              : data.map((item) => <CardComponent key={item.id} {...item} />)}
           </div>
         ) : (
           <div className="overflow-hidden" ref={emblaRef}>
