@@ -35,7 +35,12 @@ function StayCard({
     : price_per_night;
   const isFavorite = favoriteIds.has(id);
   const numericRating = Number(rating);
-  const hasRating = rating !== null && rating !== undefined && rating !== "" && Number.isFinite(numericRating) && numericRating > 0;
+  const hasRating =
+    rating !== null &&
+    rating !== undefined &&
+    rating !== "" &&
+    Number.isFinite(numericRating) &&
+    numericRating > 0;
 
   // Only render feature labels that are actually supplied by the stay data.
   // Public stay queries return amenities through the property_amenity
@@ -50,11 +55,10 @@ function StayCard({
     .map((feature) =>
       typeof feature === "string"
         ? feature
-        : feature?.name ?? feature?.title ?? feature?.label,
+        : (feature?.name ?? feature?.title ?? feature?.label),
     )
     .filter(Boolean)
     .slice(0, 3);
-
 
   return (
     <Link
@@ -89,9 +93,11 @@ function StayCard({
 
       <div className="absolute right-0 top-0 z-20 flex max-w-[65%] flex-col items-end gap-2">
         {cities?.name && (
-          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-bl-[24px] rounded-br-none rounded-tl-none rounded-tr-[28px] border border-white/80 bg-white px-4 py-2 font-PeydaBold text-sm text-[#1F2937] shadow-[0_4px_14px_rgba(0,0,0,0.12)] sm:text-base">
-            <HiOutlineLocationMarker className="shrink-0 text-base text-[#1F2937]" />
-            <span className="truncate">{cities.name}</span>
+          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-bl-[24px] rounded-br-none rounded-tl-none rounded-tr-[28px] border border-base/80 bg-base px-4 py-2 font-PeydaBold text-sm text-[#1F2937] shadow-[0_4px_14px_rgba(0,0,0,0.12)] sm:text-[16px]">
+            <HiOutlineLocationMarker className="shrink-0 text-[16px] text-[#1F2937] dark:text-white" />
+            <span className="truncate text-[#1f2937] dark:text-white">
+              {cities.name}
+            </span>
           </span>
         )}
         {discount > 0 && (
@@ -101,11 +107,9 @@ function StayCard({
         )}
       </div>
 
-      <div
-        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5"
-      >
+      <div className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5">
         <div className="mb-2 flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-base">
+          <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-[16px]">
             {title}
           </h3>
           <div className="shrink-0 text-left">
@@ -114,10 +118,10 @@ function StayCard({
                 {formatToman(price_per_night)}
               </span>
             )}
-            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-base">
+            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-[16px]">
               {formatToman(finalPrice)}
             </span>
-            <span className="block font-PeydaMedium text-left text-[11px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none]">
+            <span className="block font-PeydaMedium text-left text-[11px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937]  dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none]">
               تومان / شب
             </span>
           </div>
@@ -164,7 +168,6 @@ function StayCard({
           <HiArrowLeft className="text-base transition-transform duration-300 group-hover:-translate-x-1" />
         </span>
       </div>
-
     </Link>
   );
 }
