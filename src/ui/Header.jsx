@@ -51,7 +51,7 @@ function Header({ isInPannel }) {
 
   return (
     <header
-      className={`${isInPannel ? "sticky" : "fixed"} top-0 inset-x-0 z-[100] w-full bg-base/95 backdrop-blur-xl border-b border-border/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-[transform,opacity] duration-300 ease-in-out ${
+      className={`${isInPannel ? "sticky" : "fixed"} top-0 inset-x-0 z-[100] w-full bg-base/95 backdrop-blur-xl border-b-0 sm:border-b sm:border-border/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-[transform,opacity] duration-300 ease-in-out ${
         isMobileSearchPinned && !isInPannel
           ? "max-lg:-translate-y-full max-lg:opacity-0 max-lg:pointer-events-none"
           : ""
