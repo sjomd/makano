@@ -246,7 +246,7 @@ function App() {
                     path="finance"
                     element={<AdminAnalyticsPage mode="finance" />}
                   />
-                  <Route path="stays" element={<AdminStaysPage />} />
+                  <Route path="stays" element={<AdminStaysPage />} />\n                  <Route path="stay-images" element={<AdminStayImagesPage />} />
                   <Route
                     path="stays/:stayId"
                     element={<AdminStayDetailPage />}
