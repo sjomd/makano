@@ -102,22 +102,22 @@ function StayCard({
       </div>
 
       <div
-        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5"
+        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-white sm:p-5"
       >
         <div className="mb-2 flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-black dark:group-hover:text-white group-hover:[text-shadow:none] sm:text-base">
+          <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.85)] transition-colors duration-500 group-hover:text-[#1F2937] group-hover:[text-shadow:none] sm:text-base">
             {title}
           </h3>
           <div className="shrink-0 text-left">
             {discount > 0 && (
-              <span className="mb-0.5 block text-[10px] text-white/75 line-through [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-black dark:group-hover:text-white">
+              <span className="mb-0.5 block text-[10px] text-white/75 line-through [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#6B7280]">
                 {formatToman(price_per_night)}
               </span>
             )}
-            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-black dark:group-hover:text-white group-hover:[text-shadow:none] sm:text-base">
+            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] group-hover:[text-shadow:none] sm:text-base">
               {formatToman(finalPrice)}
             </span>
-            <span className="block text-left text-[10px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-black dark:group-hover:text-white">
+            <span className="block text-left text-[10px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937]">
               تومان / شب
             </span>
           </div>
