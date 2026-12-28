@@ -138,7 +138,7 @@ function Stays() {
             {popularStays.length > 0 && (
               <section className="mb-9">
                 <div className="mb-4">
-                  <div className="mb-1 flex items-center gap-2 text-primary"><HiOutlineSparkles /><span className="text-xs font-SansMedium">بر اساس امتیاز و رزروها</span></div>
+                  <div className="mb-1 flex items-center gap-2 text-primary"><Sparkles /><span className="text-xs font-SansMedium">بر اساس امتیاز و رزروها</span></div>
                   <h2 className="font-PeydaBlack text-main text-xl sm:text-2xl">اقامتگاه‌های محبوب</h2>
                   <p className="mt-1 text-xs sm:text-sm text-muted">گزینه‌هایی که بیشتر مورد توجه مهمان‌ها بوده‌اند.</p>
                 </div>
