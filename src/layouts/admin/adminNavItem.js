@@ -3,7 +3,7 @@ import {
   HiOutlineClipboardList,
   HiOutlineCalendar,
   HiOutlineCheckCircle,
-  HiOutlineHome,
+  HiOutlineHome,\n  HiOutlinePhotograph,
   HiOutlineLocationMarker,
   HiOutlineDocumentText,
   HiOutlineChartPie,
@@ -38,7 +38,7 @@ export const ADMIN_NAV_GROUPS = [
   {
     title: "اقامتگاه و محتوا",
     items: [
-      { to: "/admin/stays", label: "اقامتگاه‌ها", icon: HiOutlineHome },
+      { to: "/admin/stays", label: "اقامتگاه‌ها", icon: HiOutlineHome },\n      { to: "/admin/stay-images", label: "مدیریت تصاویر", icon: HiOutlinePhotograph },
       { to: "/admin/cities", label: "شهرها", icon: HiOutlineLocationMarker },
       { to: "/admin/articles", label: "مقالات", icon: HiOutlineDocumentText },
     ],
@@ -77,7 +77,7 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/booking-requests": "درخواست‌های رزرو",
   "/admin/bookings": "مدیریت رزروها",
   "/admin/tasks": "مدیریت تسک‌ها",
-  "/admin/stays": "مدیریت اقامتگاه‌ها",
+  "/admin/stays": "مدیریت اقامتگاه‌ها",\n  "/admin/stay-images": "مدیریت تصاویر اقامتگاه‌ها",
   "/admin/cities": "مدیریت شهرها",
   "/admin/articles": "مدیریت مقالات",
   "/admin/finance": "مدیریت مالی",
