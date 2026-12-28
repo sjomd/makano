@@ -89,8 +89,8 @@ function StayCard({
 
       <div className="absolute right-3 top-3 z-20 flex max-w-[65%] flex-col items-end gap-2">
         {cities?.name && (
-          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-white/25 bg-[#F4EBDD]/95 px-4 py-2 font-PeydaBold text-sm text-[#45352B] shadow-[0_5px_18px_rgba(0,0,0,0.22)] backdrop-blur-md sm:text-base">
-            <HiOutlineLocationMarker className="shrink-0 text-base text-[#8B6048]" />
+          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-border/70 bg-background/95 px-4 py-2 font-PeydaBold text-sm text-main shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md sm:text-base">
+            <HiOutlineLocationMarker className="shrink-0 text-base text-muted" />
             <span className="truncate">{cities.name}</span>
           </span>
         )}
