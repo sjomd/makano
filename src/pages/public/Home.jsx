@@ -23,10 +23,8 @@ function Home() {
     sortBy: "price_per_night-asc",
   });
 
-  const { stays: tehAndpoolStays = [], isLoading: isLoadingPool } = useStays({
-    "city-ilike": "tehran",
-    "amenities-in": "pool",
-    sortBy: "price_per_night-asc",
+  const { stays: featuredStays = [], isLoading: isLoadingFeatured } = useStays({
+    sortBy: "price_per_night-desc",
   });
 
   const { northernCities = [], isLoading: isLoadingNorthern } = useNortherncities();
@@ -59,11 +57,11 @@ function Home() {
         />
 
         <CardSection
-          isLoading={isLoadingPool}
-          title="اقامتگاه‌های استخردار در تهران"
-          subtitle="گزینه‌های استخردار برای یک آخر هفته متفاوت"
-          to="/stays?city-ilike=tehran&amenities-in=pool"
-          data={tehAndpoolStays}
+          isLoading={isLoadingFeatured}
+          title="انتخاب مکانو"
+          subtitle="مجموعه‌ای از اقامتگاه‌های خاص برای تجربه سفری متفاوت"
+          to="/stays?sortBy=price_per_night-desc"
+          data={featuredStays.slice(0, 6)}
           cardComponent={StayCard}
         />
 

@@ -12,7 +12,7 @@ function Header({ isInPannel }) {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/home";
+  const isHome = location.pathname === "/" || location.pathname === "/home";
   const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
   const { user, isLoading } = useAuth();
   useEffect(() => {
@@ -20,7 +20,7 @@ function Header({ isInPannel }) {
       return;
     }
     const handleScroll = () => {
-      if (window.scrollY > 700 && isHome) {
+      if (window.scrollY > 420 && isHome) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
