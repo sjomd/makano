@@ -34,6 +34,8 @@ function StayCard({
     ? price_per_night * (1 - discount / 100)
     : price_per_night;
   const isFavorite = favoriteIds.has(id);
+  const numericRating = Number(rating);
+  const hasRating = rating !== null && rating !== undefined && rating !== "" && Number.isFinite(numericRating) && numericRating > 0;
 
   // Only render feature labels that are actually supplied by the stay data.
   // Public stay queries return amenities through the property_amenity
@@ -77,10 +79,10 @@ function StayCard({
           onToggle={toggleFavorite}
           variant="icon"
         />
-        {rating && (
+        {hasRating && (
           <span className="inline-flex h-10 items-center gap-1 rounded-full border border-white/20 bg-black/45 px-3 text-xs text-white backdrop-blur-md">
             <HiStar className="text-amber-300" />
-            <span className="font-SansMedium">{rating}</span>
+            <span className="font-SansMedium">{numericRating.toFixed(1)}</span>
           </span>
         )}
       </div>
