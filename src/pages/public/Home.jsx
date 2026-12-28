@@ -43,7 +43,7 @@ function Home() {
           to={`/stays?price_per_night-lte=${ECONOMIC_MAX_PRICE}`}
           data={economicStays}
           cardComponent={StayCard}
-          bg="bg-green-800/15 dark:bg-green-800/15"
+          bg="bg-card/80 border-y border-border/60"
         />
 
         <CardSection

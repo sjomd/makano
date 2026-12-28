@@ -62,11 +62,11 @@ function StayCard({
       </div>
       {/* بخش اطلاعات */}
       <div className="p-4 sm:p-[1.125rem] flex flex-col grow">
-        <h3 className="font-PeydaBlack main text-sm sm:text-base mb-2 line-clamp-1">
+        <h3 className="font-PeydaBold text-main text-sm sm:text-base leading-6 mb-2 line-clamp-2 min-h-12">
           {title}
         </h3>
 
-        <div className="flex items-center gap-x-1 muted text-xs mb-1.5">
+        <div className="flex items-center gap-x-1 text-muted text-xs mb-1.5">
           <HiOutlineLocationMarker className="shrink-0" />
           <span className="font-SansRegular line-clamp-1">
             {cities?.name}، {neighborhood} | {rooms_count} اتاق خواب | تا{" "}
@@ -76,13 +76,13 @@ function StayCard({
         {/* بخش قیمت (دیزاین و منطق خودت با استایل‌های اصلاح‌شده) */}
         <div className="mt-auto pt-4 flex flex-col items-end">
           <div className="flex items-baseline gap-x-2 w-full justify-between">
-            <span className="text-[11px] muted font-SansRegular">هر شب از</span>
+            <span className="text-[11px] text-muted font-SansRegular">هر شب از</span>
 
             <div className="flex items-baseline gap-x-2">
               <span
                 className={`text-primary ${
                   discount
-                    ? "line-through text-sm muted opacity-70 font-SansMedium"
+                    ? "line-through text-sm text-muted opacity-70 font-SansMedium"
                     : "font-PeydaBlack sm:text-lg"
                 }`}
               >
@@ -93,7 +93,7 @@ function StayCard({
                 <span className="font-PeydaBlack text-primary sm:text-lg">
                   {discount > 0 && formatToman(finalPrice)}
                 </span>
-                <span className="text-[11px] font-SansRegular muted">
+                <span className="text-[11px] font-SansRegular text-muted">
                   تومان
                 </span>
               </div>

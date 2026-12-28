@@ -35,7 +35,7 @@ function Header({ isInPannel }) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-base border-b border-border transition-all duration-300`}
+      className={`${isInPannel ? "sticky" : "fixed"} top-0 inset-x-0 z-[100] w-full bg-base/95 backdrop-blur-xl border-b border-border/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-300` }
     >
       <div className="flex items-center justify-between w-full container min-[450px]:px-8 py-3">
         <div className="flex items-center gap-x-3 shrink-0">
