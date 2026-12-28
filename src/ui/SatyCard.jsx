@@ -102,7 +102,7 @@ function StayCard({
       </div>
 
       <div
-        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-black/55 sm:p-5"
+        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5"
       >
         <div className="mb-2 flex items-start justify-between gap-3">
           <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.85)] sm:text-base">
