@@ -13,11 +13,13 @@ import { useStays } from "@/hooks/stays/useStays";
 import { useSpecialOffer } from "@/hooks/stays/useSpecialOffer";
 import { SpecialOfferSkeleton } from "@/ui/Skeletons";
 
+const ECONOMIC_MAX_PRICE = 10_000_000;
+
 function Home() {
   const { regularCities = [], isLoading: isLoadingCities } = useRegularCities();
 
   const { stays: economicStays = [], isLoading: isLoadingEconomic } = useStays({
-    "price_per_night-lte": 2500000,
+    "price_per_night-lte": ECONOMIC_MAX_PRICE,
     sortBy: "price_per_night-asc",
   });
 
@@ -33,8 +35,18 @@ function Home() {
   return (
     <>
       <Hero />
-      <main className="">
+      <main>
         <CategoriesSection />
+
+        <CardSection
+          isLoading={isLoadingEconomic}
+          title="اقامتگاه‌های اقتصادی"
+          subtitle="گزینه‌های مقرون‌به‌صرفه برای سفری باکیفیت"
+          to={`/stays?price_per_night-lte=${ECONOMIC_MAX_PRICE}`}
+          data={economicStays}
+          cardComponent={StayCard}
+          bg="bg-green-800/15 dark:bg-green-800/15"
+        />
 
         <CardSection
           isLoading={isLoadingCities}
@@ -47,20 +59,9 @@ function Home() {
         />
 
         <CardSection
-          isLoading={isLoadingEconomic}
-          title="اقتصادی و به‌صرفه"
-          subtitle="پیشنهادهای ویژه با بیشترین تخفیف برای سفری باکیفیت و هوشمندانه"
-          to="/stays?price_per_night-lte=2500000"
-          data={economicStays}
-          isStays={true}
-          cardComponent={StayCard}
-          bg="bg-green-800/15 dark:bg-green-800/15"
-        />
-
-        <CardSection
           isLoading={isLoadingPool}
-          title="آخر هفته تو استخر"
-          subtitle="بهترین ویلاهای استخردار نزدیک تهران"
+          title="اقامتگاه‌های استخردار در تهران"
+          subtitle="گزینه‌های استخردار برای یک آخر هفته متفاوت"
           to="/stays?city-ilike=tehran&amenities-in=pool"
           data={tehAndpoolStays}
           cardComponent={StayCard}
@@ -70,13 +71,27 @@ function Home() {
           isLoading={isLoadingNorthern}
           skeletonType="city"
           title="اجاره اقامتگاه در شهرهای شمالی"
-          subtitle="اجاره ویلا و اقامت تو شهرهای شمالی با ما"
+          subtitle="مقصدهای محبوب شمال برای سفر و استراحت"
           to="/stays"
           data={northernCities}
           cardComponent={CityCard}
         />
 
-        {isLoadingSpecial ? <SpecialOfferSkeleton /> : specialStay ? <SpecialOfferSection {...specialStay} /> : null}
+        {isLoadingSpecial ? (
+          <SpecialOfferSkeleton />
+        ) : specialStay ? (
+          <section aria-label="اقامتگاه پیشنهادی مکانو">
+            <div className="max-w-[1570px] mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+              <h2 className="font-PeydaBlack text-xl sm:text-2xl text-main">
+                اقامتگاه پیشنهادی مکانو
+              </h2>
+              <p className="text-sm text-muted mt-1">
+                یکی از انتخاب‌های مکانو برای تجربه اقامتی متفاوت
+              </p>
+            </div>
+            <SpecialOfferSection {...specialStay} />
+          </section>
+        ) : null}
 
         <BlogSection />
         <TrustSection />
