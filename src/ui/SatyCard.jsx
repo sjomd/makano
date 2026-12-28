@@ -26,6 +26,7 @@ function StayCard({
   cover_image,
   features,
   amenities,
+  property_amenity,
 }) {
   const [isTouchExpanded, setIsTouchExpanded] = useState(false);
   const { favoriteIds } = useFavorite();
@@ -37,7 +38,15 @@ function StayCard({
   const isFavorite = favoriteIds.has(id);
 
   // Only render feature labels that are actually supplied by the stay data.
-  const stayFeatures = (features ?? amenities ?? [])
+  // Public stay queries return amenities through the property_amenity
+  // junction relation: [{ amenities: { name, ... } }].
+  const rawFeatures =
+    features ??
+    amenities ??
+    property_amenity?.map((item) => item?.amenities).filter(Boolean) ??
+    [];
+
+  const stayFeatures = rawFeatures
     .map((feature) =>
       typeof feature === "string"
         ? feature
