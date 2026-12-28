@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Slider } from "@/ui/slider";
@@ -19,21 +19,25 @@ export function PriceRangeContent({ onClose }) {
 
   const minBound = bounds?.min ?? 0;
   const maxBound = bounds?.max ?? 0;
-  const [range, setRange] = useState([minBound, maxBound]);
+  const urlMin = Number(searchParams.get("price_per_night-gte"));
+  const urlMax = Number(searchParams.get("price_per_night-lte"));
 
-  useEffect(() => {
-    if (!bounds) return;
-    const urlMin = Number(searchParams.get("price_per_night-gte"));
-    const urlMax = Number(searchParams.get("price_per_night-lte"));
-    setRange([
-      Number.isFinite(urlMin) && urlMin > 0
-        ? Math.min(maxBound, Math.max(minBound, urlMin))
-        : minBound,
-      Number.isFinite(urlMax) && urlMax > 0
-        ? Math.max(minBound, Math.min(maxBound, urlMax))
-        : maxBound,
-    ]);
-  }, [bounds, minBound, maxBound, searchParams]);
+  const initialRange = [
+    Number.isFinite(urlMin) && urlMin > 0
+      ? Math.min(maxBound, Math.max(minBound, urlMin))
+      : minBound,
+    Number.isFinite(urlMax) && urlMax > 0
+      ? Math.max(minBound, Math.min(maxBound, urlMax))
+      : maxBound,
+  ];
+
+  const rangeKey = `${minBound}-${maxBound}-${urlMin}-${urlMax}`;
+  const [rangeState, setRangeState] = useState(null);
+  const range = rangeState?.key === rangeKey ? rangeState.value : initialRange;
+
+  function updateRange(value) {
+    setRangeState({ key: rangeKey, value });
+  }
 
   function handleApply() {
     const params = new URLSearchParams(searchParams);
@@ -88,7 +92,7 @@ export function PriceRangeContent({ onClose }) {
             max={-minBound}
             step={STEP}
             value={[-range[1], -range[0]]}
-            onValueChange={(value) => setRange([-value[1], -value[0]])}
+            onValueChange={(value) => updateRange([-value[1], -value[0]])}
             className="w-full"
           />
         </div>

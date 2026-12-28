@@ -31,7 +31,24 @@ export default function AdminCityImagesPage() {
     setLoading(false);
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let active = true;
+
+    supabase
+      .from("cities")
+      .select("id,name,slug,image_url,is_northern")
+      .order("name")
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) toast.error("دریافت شهرها ناموفق بود.");
+        else setCities(data || []);
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
