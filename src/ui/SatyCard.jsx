@@ -147,7 +147,7 @@ function StayCard({
               ظرفیت {capacity} نفر
             </span>
           )}
-          <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white ${expandedMutedText}`}>
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
             <HiOutlineLocationMarker className="text-xs" />
             {cities?.name ?? "موقعیت اقامتگاه"}
           </span>
