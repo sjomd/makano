@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Section from "./Sections";
-import { CityCardSkeleton, StayCardSkeleton } from "./Skeletons";
+import { Skeleton, StayCardSkeleton } from "./Skeletons";
 
 function CardSection({
   title,
@@ -51,7 +51,16 @@ function CardSection({
           >
             {isLoading
               ? Array.from({ length: 6 }, (_, index) => (
-                  <CityCardSkeleton key={index} />
+                  <div
+                    key={index}
+                    className="flex min-h-24 w-full items-center gap-3 rounded-full border border-border/80 bg-card p-2.5 pr-3 shadow-sm sm:min-h-28 sm:gap-4 sm:p-3 sm:pr-4"
+                  >
+                    <Skeleton className="h-16 w-16 shrink-0 rounded-full sm:h-20 sm:w-20" />
+                    <div className="min-w-0 flex-1">
+                      <Skeleton className="h-4 w-24 max-w-full rounded-full sm:h-5" />
+                    </div>
+                    <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                  </div>
                 ))
               : data.map((item) => (
                   <CardComponent key={item.id} {...item} />
