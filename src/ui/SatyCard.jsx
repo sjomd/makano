@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { HiOutlineLocationMarker, HiStar, HiArrowLeft } from "react-icons/hi";
+import {
+  HiOutlineLocationMarker,
+  HiOutlineHome,
+  HiOutlineUserGroup,
+  HiOutlineSparkles,
+  HiStar,
+  HiArrowLeft,
+} from "react-icons/hi";
 import { Link } from "react-router";
 import { formatToman } from "../utils/helpers";
 import FavoriteButton from "./FavoriteButton";
@@ -17,6 +24,8 @@ function StayCard({
   discount,
   rating,
   cover_image,
+  features,
+  amenities,
 }) {
   const [isTouchExpanded, setIsTouchExpanded] = useState(false);
   const { favoriteIds } = useFavorite();
@@ -27,9 +36,17 @@ function StayCard({
     : price_per_night;
   const isFavorite = favoriteIds.has(id);
 
+  // Only render feature labels that are actually supplied by the stay data.
+  const stayFeatures = (features ?? amenities ?? [])
+    .map((feature) =>
+      typeof feature === "string"
+        ? feature
+        : feature?.name ?? feature?.title ?? feature?.label,
+    )
+    .filter(Boolean)
+    .slice(0, 3);
+
   const handleCardClick = (event) => {
-    // On touch devices, the first tap previews the immersive card;
-    // the next tap follows the existing stay-details link.
     if (
       window.matchMedia("(hover: none)").matches &&
       !isTouchExpanded
@@ -49,9 +66,8 @@ function StayCard({
     <Link
       to={`/stays/${id}`}
       onClick={handleCardClick}
-      className="group relative isolate flex min-h-[390px] w-full flex-col overflow-hidden rounded-[28px] border border-border/70 bg-card text-right shadow-[0_3px_18px_rgba(15,23,42,0.06)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-border hover:shadow-[0_18px_42px_rgba(15,23,42,0.16)] sm:min-h-[410px]"
+      className="group relative isolate flex min-h-[460px] w-full flex-col overflow-hidden rounded-[28px] border border-border/70 bg-card text-right shadow-[0_3px_18px_rgba(15,23,42,0.06)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-border hover:shadow-[0_18px_42px_rgba(15,23,42,0.16)] sm:min-h-[490px]"
     >
-      {/* The white panel masks the lower part of this single image at rest. */}
       <img
         src={cover_image}
         alt={title}
@@ -60,7 +76,7 @@ function StayCard({
       />
 
       <div
-        className={`pointer-events-none absolute inset-0 z-0 bg-linear-to-t from-black/85 via-black/25 to-black/5 transition-opacity duration-500 ${overlayActive}`}
+        className={`pointer-events-none absolute inset-0 z-0 bg-linear-to-t from-black/90 via-black/30 to-black/5 transition-opacity duration-500 ${overlayActive}`}
       />
 
       <div className="absolute left-3 top-3 z-20 flex items-start gap-2">
@@ -85,7 +101,7 @@ function StayCard({
       )}
 
       <div
-        className={`relative z-10 mt-auto flex min-h-[176px] flex-col rounded-t-[24px] bg-card p-4 transition-all duration-500 ease-out group-hover:min-h-[220px] group-hover:bg-transparent sm:p-5 ${isTouchExpanded ? "min-h-[220px] bg-transparent" : ""}`}
+        className={`relative z-10 mt-auto flex min-h-[190px] flex-col rounded-t-[24px] bg-card p-4 transition-all duration-500 ease-out group-hover:min-h-[250px] group-hover:bg-transparent sm:p-5 ${isTouchExpanded ? "min-h-[250px] bg-transparent" : ""}`}
       >
         <div className="mb-2 flex items-start justify-between gap-3">
           <h3 className={`line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-main transition-colors duration-500 group-hover:text-white sm:text-base ${expandedText}`}>
@@ -106,6 +122,20 @@ function StayCard({
           </div>
         </div>
 
+        {stayFeatures.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            {stayFeatures.map((feature) => (
+              <span
+                key={feature}
+                className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white/90 ${isTouchExpanded ? "border-white/25 bg-white/10 text-white/90" : ""}`}
+              >
+                <HiOutlineSparkles className="text-[11px]" />
+                {feature}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className={`mb-3 flex min-w-0 items-center gap-1.5 text-xs text-muted transition-colors duration-500 group-hover:text-white/80 ${expandedMutedText}`}>
           <HiOutlineLocationMarker className="shrink-0 text-sm" />
           <span className="truncate font-SansRegular">
@@ -113,10 +143,23 @@ function StayCard({
           </span>
         </div>
 
-        <div className={`mb-4 flex flex-wrap items-center gap-2 text-[11px] text-muted transition-colors duration-500 group-hover:text-white/80 ${expandedMutedText}`}>
-          {rooms_count != null && <span>{rooms_count} اتاق خواب</span>}
-          {rooms_count != null && capacity != null && <span className="text-border group-hover:text-white/40">•</span>}
-          {capacity != null && <span>ظرفیت {capacity} نفر</span>}
+        <div className="mb-4 flex flex-wrap items-center gap-1.5">
+          {rooms_count != null && (
+            <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white ${expandedMutedText}`}>
+              <HiOutlineHome className="text-xs" />
+              {rooms_count} اتاق خواب
+            </span>
+          )}
+          {capacity != null && (
+            <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white ${expandedMutedText}`}>
+              <HiOutlineUserGroup className="text-xs" />
+              ظرفیت {capacity} نفر
+            </span>
+          )}
+          <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white ${expandedMutedText}`}>
+            <HiOutlineLocationMarker className="text-xs" />
+            {cities?.name ?? "موقعیت اقامتگاه"}
+          </span>
         </div>
 
         <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-PeydaBold text-white transition-all duration-500 group-hover:bg-white group-hover:text-gray-900 group-hover:shadow-lg group-hover:shadow-black/10">
