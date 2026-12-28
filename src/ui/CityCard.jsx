@@ -13,7 +13,7 @@ function CityCard({
     >
       <div className="relative w-full">
         <div className="absolute -inset-1 rounded-t-[999px] rounded-b-md bg-primary/0 blur-md transition-all duration-500 group-hover:bg-primary/20" />
-        <div className="relative rounded-t-[999px] rounded-b-md border border-line/70 bg-card p-1 transition-all duration-300 group-hover:border-primary/60 group-hover:shadow-[0_12px_30px_-14px_var(--color-primary)]">
+        <div className="relative rounded-t-[999px] rounded-b-md border border-primary/20 bg-card p-1 transition-all duration-300 group-hover:border-primary/60 group-hover:shadow-[0_12px_30px_-14px_var(--color-primary)]">
           <div className="aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-sm">
             <img
               src={image_url}
