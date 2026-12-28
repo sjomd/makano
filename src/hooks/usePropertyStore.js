@@ -60,7 +60,7 @@ export const usePropertyStore = create((set, get) => ({
 
   initFromUrl: (searchParams) => {
     const city = searchParams.get("city-ilike") || "";
-    const checkIn = searchParams.get("check-in") || "";
+    const checkIn = searchParams.get("check_in") || "";
     const checkOut = searchParams.get("check_out") || "";
     const maxPrice = searchParams.get("price_per_night-lte") || 10000000;
     const minPrice = searchParams.get("price_per_night-gte") || 500000;
@@ -93,6 +93,7 @@ export const usePropertyStore = create((set, get) => ({
       rooms,
       maxPrice,
       minPrice,
+      totalBudget,
       propertyTypes,
       regionTypes,
       amenities,
@@ -131,7 +132,7 @@ export const usePropertyStore = create((set, get) => ({
     if (rating) params["rating-gte"] = rating;
     if (rooms) params["rooms_count-gte"] = rooms;
     if (minPrice > 500000) params["price_per_night-gte"] = String(minPrice);
-    if (maxPrice < 10000000) params["price_per_night-lte"] = String(maxPrice);
+    if (totalBudget && Number(maxPrice) > 0) params["price_per_night-lte"] = String(maxPrice);
     if (propertyTypes.length > 0)
       params["property_type-in"] = propertyTypes.join(",");
     if (regionTypes.length > 0)
