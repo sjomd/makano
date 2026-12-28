@@ -87,11 +87,19 @@ function StayCard({
         )}
       </div>
 
-      {discount > 0 && (
-        <span className="absolute right-3 top-3 z-20 rounded-full bg-white px-3 py-1.5 text-[11px] font-PeydaBold text-primary shadow-sm">
-          {discount}٪ تخفیف
-        </span>
-      )}
+      <div className="absolute right-3 top-3 z-20 flex max-w-[65%] flex-col items-end gap-2">
+        {cities?.name && (
+          <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-white/25 bg-[#F4EBDD]/95 px-4 py-2 font-PeydaBold text-sm text-[#45352B] shadow-[0_5px_18px_rgba(0,0,0,0.22)] backdrop-blur-md sm:text-base">
+            <HiOutlineLocationMarker className="shrink-0 text-base text-[#8B6048]" />
+            <span className="truncate">{cities.name}</span>
+          </span>
+        )}
+        {discount > 0 && (
+          <span className="rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-PeydaBold text-primary shadow-[0_3px_12px_rgba(0,0,0,0.18)] backdrop-blur-md">
+            {discount}٪ تخفیف
+          </span>
+        )}
+      </div>
 
       <div
         className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5"
