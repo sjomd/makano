@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
-import { Plus, FileText } from "lucide-react";
+import { Plus, FileText, Images, LoaderCircle } from "lucide-react";
 import { getArticles, deleteArticle, setArticleStatus } from "./articlesApi";
 import ArticlesToolbar from "./ArticlesToolbar";
 import ArticleItem from "./ArticleItem";
 import { AdminTableSkeleton } from "@/ui/Skeletons";
 import { useConfirm } from "@/context/ConfirmContext";
+import { importBatchArticleCoverImages } from "./articleImagesApi";
 
 const formatDate = (value) => value
   ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value))
@@ -20,6 +21,8 @@ export default function AdminArticlesPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
+  const [isImportingImages, setIsImportingImages] = useState(false);
+  const [importProgress, setImportProgress] = useState(null);
 
   const loadArticles = useCallback(async () => {
     setIsLoading(true);
@@ -54,7 +57,7 @@ export default function AdminArticlesPage() {
     });
   }, [articles, search, categoryFilter, statusFilter]);
 
-  const handleTogglePublish = async (article) => {
+  const handleImportArticleImages = async () => {\n    setIsImportingImages(true);\n    setImportProgress(null);\n    try {\n      const results = await importBatchArticleCoverImages(articles, setImportProgress);\n      const succeeded = results.filter((item) => item.success).length;\n      const failed = results.length - succeeded;\n      if (succeeded) toast.success(`${succeeded} تصویر با موفقیت به Storage منتقل شد.`);\n      if (failed) toast.error(`${failed} تصویر منتقل نشد؛ جزئیات در Console ثبت شد.`);\n      if (!results.length) toast.success("تصویر خارجیِ نیازمند انتقالی برای این ۱۰ مقاله باقی نمانده است.");\n      results.filter((item) => !item.success).forEach((item) => console.error(`Image import failed: ${item.slug}`, item.error));\n      await loadArticles();\n    } catch (error) {\n      console.error("Batch article image import failed:", error);\n      toast.error("انتقال تصاویر با خطا متوقف شد.");\n    } finally {\n      setIsImportingImages(false);\n      setImportProgress(null);\n    }\n  };\n\n  const handleTogglePublish = async (article) => {
     try {
       await setArticleStatus(article);
       toast.success(article.status === "published" ? "مقاله به پیش‌نویس تبدیل شد." : "مقاله منتشر شد.");
