@@ -94,12 +94,12 @@ function SpecialOfferSection({
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-8 lg:p-9 relative z-10">
+            <div className="lg:col-span-6 flex flex-col  justify-between p-6 sm:p-8 lg:p-9 relative z-10">
               <div className="space-y-4">
                 <div>
-                  <div className="flex items-center gap-x-1.5 text-primary text-xs sm:text-sm font-PeydaMedium mb-1.5">
+                  <div className="flex items-start gap-x-1.5 text-primary text-xs sm:text-sm font-PeydaMedium mb-1.5">
                     <HiOutlineLocationMarker className="shrink-0 text-base" />
-                    <span>
+                    <span className="font-SansDemiBold">
                       {cities?.name} {neighborhood ? `, ${neighborhood}` : ""}
                     </span>
                   </div>
@@ -108,7 +108,7 @@ function SpecialOfferSection({
                   </h3>
                 </div>
 
-                <p className="font-SansRegular text-muted text-xs sm:text-sm line-clamp-2 leading-relaxed">
+                <p className="font-SansMedium text-muted text-xs sm:text-sm line-clamp-2 leading-relaxed">
                   {description}
                 </p>
 
