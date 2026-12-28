@@ -62,7 +62,7 @@ function StayCard({
       </div>
       {/* بخش اطلاعات */}
       <div className="p-4 sm:p-[1.125rem] flex flex-col grow">
-        <h3 className="font-PeydaBold text-main text-sm sm:text-base leading-6 mb-2 line-clamp-2 min-h-12">
+        <h3 className="font-PeydaBold  text-main text-sm sm:text-[16px] leading-6 mb-2 line-clamp-2 min-h-12">
           {title}
         </h3>
 
@@ -76,7 +76,9 @@ function StayCard({
         {/* بخش قیمت (دیزاین و منطق خودت با استایل‌های اصلاح‌شده) */}
         <div className="mt-auto pt-4 flex flex-col items-end">
           <div className="flex items-baseline gap-x-2 w-full justify-between">
-            <span className="text-[11px] text-muted font-SansRegular">هر شب از</span>
+            <span className="text-[11px] text-muted font-SansRegular">
+              هر شب از
+            </span>
 
             <div className="flex items-baseline gap-x-2">
               <span
