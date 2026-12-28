@@ -14,6 +14,7 @@ async function fetchProfile(userId, forceRefresh = false) {
         .from("profiles")
         .select("id, role, is_active, can_manage_users, can_manage_roles")
         .eq("id", userId)
+        .abortSignal(AbortSignal.timeout(10000))
         .single();
 
       if (error) throw error;
