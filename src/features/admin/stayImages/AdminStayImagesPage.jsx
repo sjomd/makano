@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { HiOutlineCloudDownload, HiOutlinePhotograph, HiOutlineRefresh, HiOutlineCheckCircle } from "react-icons/hi";
+import { HiOutlineCloudDownload, HiOutlinePhotograph, HiOutlineRefresh } from "react-icons/hi";
 import { supabase } from "@/services/supabase";
 import toast from "react-hot-toast";
 
