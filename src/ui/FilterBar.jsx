@@ -39,8 +39,8 @@ function FilterBar() {
               <ChoiceChip label="قیمت" icon={HiOutlineCurrencyDollar} />
             </Modal.Open>
 
-            <Modal.Window name="city" title="انتخاب شهر"><CityFilterContent /></Modal.Window>
-            <Modal.Window name="more" title="فیلترهای بیشتر"><MoreFiltersContent /></Modal.Window>
+            <Modal.Window name="city" title="انتخاب شهر" fullHeight><CityFilterContent /></Modal.Window>
+            <Modal.Window name="more" title="فیلترهای بیشتر" fullHeight><MoreFiltersContent /></Modal.Window>
             <Modal.Window name="price" title="بازه قیمت"><PriceRangeContent /></Modal.Window>
           </Modal>
 

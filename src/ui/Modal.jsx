@@ -27,7 +27,7 @@ function Open({ children, opens: opensWindowName }) {
   return cloneElement(children, { onClick: () => open(opensWindowName) });
 }
 
-function Window({ children, name, title }) {
+function Window({ children, name, title, fullHeight = false }) {
   const { openName, close } = useContext(ModalContext);
   const isOpen = name === openName;
 
@@ -76,7 +76,11 @@ function Window({ children, name, title }) {
       />
 
       <div
-        className={`relative w-full max-w-lg bg-base border border-border/50 rounded-t-2xl sm:rounded-2xl shadow-2xl z-10 flex flex-col max-h-[min(82dvh,760px)] min-h-0 overflow-hidden transform transition-all duration-300 ease-in-out ${
+        className={`relative w-full max-w-lg bg-base border border-border/50 shadow-2xl z-10 flex flex-col min-h-0 overflow-hidden transform transition-all duration-300 ease-in-out ${
+          fullHeight
+            ? "h-dvh max-h-dvh rounded-none sm:h-[min(92dvh,900px)] sm:max-h-[min(92dvh,900px)] sm:rounded-2xl"
+            : "max-h-[min(82dvh,760px)] rounded-t-2xl sm:rounded-2xl"
+        } ${
           isClosing
             ? "translate-y-full opacity-0 sm:translate-y-8"
             : "translate-y-0 opacity-100 sm:translate-y-0"
