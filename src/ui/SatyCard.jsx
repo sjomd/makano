@@ -90,7 +90,7 @@ function StayCard({
       <div className="absolute right-3 top-3 z-20 flex max-w-[65%] flex-col items-end gap-2">
         {cities?.name && (
           <span className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-border/70 bg-background/95 px-4 py-2 font-PeydaBold text-sm text-main shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md sm:text-base">
-            <HiOutlineLocationMarker className="shrink-0 text-base text-muted" />
+            <HiOutlineLocationMarker className="shrink-0 text-base text-main" />
             <span className="truncate">{cities.name}</span>
           </span>
         )}
@@ -163,7 +163,7 @@ function StayCard({
           </span>
         </div>
 
-        <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-PeydaBold text-gray-900 shadow-lg shadow-black/10 transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-none">
+        <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-PeydaBold text-gray-900 shadow-lg shadow-black/10 transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-none [&_svg]:text-current">
           مشاهده و رزرو اقامتگاه
           <HiArrowLeft className="text-base transition-transform duration-300 group-hover:-translate-x-1" />
         </span>
