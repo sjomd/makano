@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { HiArrowLeft, HiOutlineLocationMarker, HiOutlineSparkles, HiX } from "react-icons/hi";
+import { ArrowLeft, MapPin, Sparkles, X } from "lucide-react";
 import { useStays } from "@/hooks/stays/useStays";
 import SatyCard from "@/ui/SatyCard";
 import SortBy from "@/ui/SortBy";
@@ -16,8 +16,8 @@ const CATEGORIES = [
 ];
 
 const FILTER_LABELS = {
-  city_id: "شهر",
-  "city_id-eq": "شهر",
+  city: "شهر",
+  "city-eq": "شهر",
   "property_type-in": "نوع اقامتگاه",
   "amenities-in": "امکانات",
   "rules-in": "قوانین",
@@ -70,7 +70,7 @@ function Stays() {
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-primary text-xs font-SansMedium">
-                <HiOutlineSparkles className="text-sm" />
+                <Sparkles className="text-sm" />
                 برای سفر بعدی‌ات، از اینجا شروع کن
               </div>
               <h1 className="font-PeydaBlack text-main text-2xl sm:text-3xl lg:text-4xl leading-tight">جایی برای خاطره‌ساختن پیدا کن</h1>
@@ -79,7 +79,7 @@ function Stays() {
               </p>
             </div>
             <div className="flex items-center gap-2 text-sm text-muted font-SansRegular">
-              <HiOutlineLocationMarker className="text-lg text-primary" />
+              <MapPin className="text-lg text-primary" />
               <span>{isLoading ? "در حال بررسی اقامتگاه‌ها..." : stays.length.toLocaleString("fa-IR") + " اقامتگاه برای بررسی"}</span>
             </div>
           </div>
@@ -90,7 +90,7 @@ function Stays() {
             <h2 className="font-PeydaBold text-main text-lg sm:text-xl">با چه حال‌وهوایی سفر می‌کنی؟</h2>
             <p className="mt-1 text-xs sm:text-sm text-muted font-SansRegular">یک سبک اقامت را انتخاب کن و گزینه‌ها را ببین.</p>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {CATEGORIES.map(({ title, value, Icon, description }) => {
               const isActive = searchParams.get("property_type-in") === value;
               return (
@@ -117,7 +117,7 @@ function Stays() {
             {activeFilters.map(([key, value]) => (
               <button key={key} type="button" onClick={() => removeFilter(key)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary/10">
-                <span>{(FILTER_LABELS[key] || key) + ": " + value}</span><HiX className="text-sm" />
+                <span>{(FILTER_LABELS[key] || key) + ": " + value}</span><X className="text-sm" />
               </button>
             ))}
             <button type="button" onClick={clearFilters} className="text-xs text-muted underline underline-offset-4 hover:text-primary">پاک کردن همه</button>
@@ -172,7 +172,7 @@ function Stays() {
           <div className="rounded-2xl border border-border bg-card py-16 text-center">
             <p className="font-PeydaBold text-main">با این فیلترها اقامتگاهی پیدا نکردیم.</p>
             <p className="mt-2 text-sm text-muted">فیلترها را کمی تغییر بده تا گزینه‌های بیشتری ببینی.</p>
-            {activeFilters.length > 0 && <button onClick={clearFilters} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm text-white">پاک کردن فیلترها <HiArrowLeft /></button>}
+            {activeFilters.length > 0 && <button onClick={clearFilters} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm text-white">پاک کردن فیلترها <ArrowLeft /></button>}
           </div>
         )}
       </div>
