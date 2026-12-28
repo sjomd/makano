@@ -196,7 +196,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
         </div>
       </div>
 
-      <aside className="sticky bottom-0 z-30 -mx-4 space-y-4 border border-border bg-card/95 p-4 shadow-[0_-12px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:static sm:mx-0 sm:rounded-[26px] sm:p-5 sm:shadow-xl lg:col-span-5">
+      <aside className="sticky bottom-[5.25rem] z-30 -mx-4 space-y-4 border border-border bg-card/95 p-4 shadow-[0_-12px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:static sm:mx-0 sm:rounded-[26px] sm:p-5 sm:shadow-xl lg:col-span-5">
         <h3 className="text-sm font-PeydaBold text-main">روش پرداخت</h3>
 
         <div className="p-3.5 rounded-2xl bg-primary/10 border border-primary flex items-center justify-between gap-3">
