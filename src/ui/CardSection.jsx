@@ -9,7 +9,7 @@ function CardSection({
   to = "/",
   data = [],
   bg = "bg-transparent",
-  cardComponent: CardComponent, // کامپوننت کارتی که قراره رندر بشه رو به عنوان پراپ می‌گیره
+  cardComponent: CardComponent,
   isLoading = false,
   skeletonType = "stay",
 }) {
@@ -18,6 +18,8 @@ function CardSection({
     align: "start",
     dragFree: true,
   });
+
+  const isCitySection = skeletonType === "city";
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -35,30 +37,46 @@ function CardSection({
         <Section.Titles title={title} subtitle={subtitle} />
         <Section.Actions
           to={to}
-          needSlider={true}
+          needSlider={!isCitySection}
           onNext={scrollNext}
           onPrev={scrollPrev}
         />
       </Section.Header>
 
       <Section.Content>
-        <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex gap-4 sm:gap-5 py-2">
+        {isCitySection ? (
+          <div
+            dir="rtl"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+          >
             {isLoading
-              ? Array.from({ length: 4 }, (_, index) => (
-                  <div key={index} className={skeletonType === "city" ? "w-50 sm:w-57.5 flex shrink-0" : "w-65 sm:w-70 flex shrink-0"}>
-                    {skeletonType === "city" ? <CityCardSkeleton /> : <StayCardSkeleton />}
-                  </div>
+              ? Array.from({ length: 6 }, (_, index) => (
+                  <CityCardSkeleton key={index} />
                 ))
               : data.map((item) => (
-                  <div key={item.id} className={skeletonType === "city" ? "w-50 sm:w-57.5 flex shrink-0" : "w-65 sm:w-70 flex shrink-0"}>
-                    <CardComponent {...item} />
-                  </div>
+                  <CardComponent key={item.id} {...item} />
                 ))}
           </div>
-        </div>
+        ) : (
+          <div className="overflow-hidden" ref={emblaRef}>
+            <div className="flex gap-4 py-2 sm:gap-5">
+              {isLoading
+                ? Array.from({ length: 4 }, (_, index) => (
+                    <div key={index} className="flex w-65 shrink-0 sm:w-70">
+                      <StayCardSkeleton />
+                    </div>
+                  ))
+                : data.map((item) => (
+                    <div key={item.id} className="flex w-65 shrink-0 sm:w-70">
+                      <CardComponent {...item} />
+                    </div>
+                  ))}
+            </div>
+          </div>
+        )}
       </Section.Content>
     </Section>
   );
 }
+
 export default CardSection;
