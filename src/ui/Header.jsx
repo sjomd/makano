@@ -10,32 +10,52 @@ import HeaderUserBadge from "./HeaderUserBadge";
 
 function Header({ isInPannel }) {
   const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileSearchPinned, setIsMobileSearchPinned] = useState(false);
   const navigate = useNavigate();
   const isHome = location.pathname === "/" || location.pathname === "/home";
-  const isStayRoute = location.pathname === "/stays" || location.pathname.startsWith("/stays/");
+  const isStayRoute =
+    location.pathname === "/stays" || location.pathname.startsWith("/stays/");
   const { user, isLoading } = useAuth();
+
   useEffect(() => {
     if (!isHome) {
+      setIsScrolled(false);
       return;
     }
-    const handleScroll = () => {
-      if (window.scrollY > 420 && isHome) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
 
+    const handleScroll = () => setIsScrolled(window.scrollY > 420);
     handleScroll();
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHome]);
 
+  useEffect(() => {
+    if (isInPannel) return;
+
+    const handleScroll = () => {
+      const headerPlaceholderHeight = window.innerWidth >= 640 ? 64 : 56;
+      setIsMobileSearchPinned(
+        window.innerWidth < 1024 && window.scrollY >= headerPlaceholderHeight,
+      );
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [isInPannel]);
+
   return (
     <header
-      className={`${isInPannel ? "sticky" : "fixed"} top-0 inset-x-0 z-[100] w-full bg-base/95 backdrop-blur-xl border-b border-border/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-300` }
+      className={`${isInPannel ? "sticky" : "fixed"} top-0 inset-x-0 z-[100] w-full bg-base/95 backdrop-blur-xl border-b border-border/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-[transform,opacity] duration-300 ease-in-out ${
+        isMobileSearchPinned && !isInPannel
+          ? "max-lg:-translate-y-full max-lg:opacity-0 max-lg:pointer-events-none"
+          : ""
+      }`}
     >
       <div className="flex items-center justify-between w-full container min-[450px]:px-8 py-3">
         <div className="flex items-center gap-x-3 shrink-0">
@@ -55,19 +75,18 @@ function Header({ isInPannel }) {
             </div>
           </Link>
         </div>
+
         <div className="hidden lg:flex w-full">
           {!isInPannel && !isStayRoute && (
             <CompositeSearchBar
               variant="header"
-              className={`
-              ${
+              className={`transition-all duration-300 ${
                 isHome
                   ? isScrolled
                     ? "opacity-100 scale-100 pointer-events-auto"
                     : "opacity-0 scale-95 pointer-events-none"
                   : "opacity-100 scale-100 pointer-events-auto"
-              }
-            `}
+              }`}
             />
           )}
         </div>
@@ -84,7 +103,6 @@ function Header({ isInPannel }) {
           </a>
           <DarkModeToggle />
           <div className="hidden lg:block w-px h-5 bg-border" />
-
           <div>
             {!user && <HeaderLoginBtn onClick={() => navigate("/login")} />}
             {!isLoading && user && <HeaderUserBadge />}
