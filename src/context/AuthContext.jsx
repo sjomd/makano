@@ -55,10 +55,16 @@ function AuthProvider({ children }) {
       .then((data) => {
         if (isCurrent) setProfile(data);
       })
-      .catch(async () => {
+      .catch(() => {
         if (!isCurrent) return;
         setProfile(null);
-        await supabase.auth.signOut();
+
+        // Do not block the route's loading state on a network sign-out request.
+        // A temporary connection failure must not leave the whole app on a
+        // permanent loading skeleton.
+        void supabase.auth.signOut().catch((error) => {
+          console.error("Could not sign out after profile loading failed:", error);
+        });
       })
       .finally(() => {
         if (isCurrent) setIsProfileLoading(false);
