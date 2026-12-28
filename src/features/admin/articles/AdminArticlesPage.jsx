@@ -57,7 +57,28 @@ export default function AdminArticlesPage() {
     });
   }, [articles, search, categoryFilter, statusFilter]);
 
-  const handleImportArticleImages = async () => {\n    setIsImportingImages(true);\n    setImportProgress(null);\n    try {\n      const results = await importBatchArticleCoverImages(articles, setImportProgress);\n      const succeeded = results.filter((item) => item.success).length;\n      const failed = results.length - succeeded;\n      if (succeeded) toast.success(`${succeeded} تصویر با موفقیت به Storage منتقل شد.`);\n      if (failed) toast.error(`${failed} تصویر منتقل نشد؛ جزئیات در Console ثبت شد.`);\n      if (!results.length) toast.success("تصویر خارجیِ نیازمند انتقالی برای این ۱۰ مقاله باقی نمانده است.");\n      results.filter((item) => !item.success).forEach((item) => console.error(`Image import failed: ${item.slug}`, item.error));\n      await loadArticles();\n    } catch (error) {\n      console.error("Batch article image import failed:", error);\n      toast.error("انتقال تصاویر با خطا متوقف شد.");\n    } finally {\n      setIsImportingImages(false);\n      setImportProgress(null);\n    }\n  };\n\n  const handleTogglePublish = async (article) => {
+  const handleImportArticleImages = async () => {
+    setIsImportingImages(true);
+    setImportProgress(null);
+    try {
+      const results = await importBatchArticleCoverImages(articles, setImportProgress);
+      const succeeded = results.filter((item) => item.success).length;
+      const failed = results.length - succeeded;
+      if (succeeded) toast.success(`${succeeded} تصویر با موفقیت به Storage منتقل شد.`);
+      if (failed) toast.error(`${failed} تصویر منتقل نشد؛ جزئیات در Console ثبت شد.`);
+      if (!results.length) toast.success("تصویر خارجیِ نیازمند انتقالی برای این ۱۰ مقاله باقی نمانده است.");
+      results.filter((item) => !item.success).forEach((item) => console.error(`Image import failed: ${item.slug}`, item.error));
+      await loadArticles();
+    } catch (error) {
+      console.error("Batch article image import failed:", error);
+      toast.error("انتقال تصاویر با خطا متوقف شد.");
+    } finally {
+      setIsImportingImages(false);
+      setImportProgress(null);
+    }
+  };
+
+  const handleTogglePublish = async (article) => {
     try {
       await setArticleStatus(article);
       toast.success(article.status === "published" ? "مقاله به پیش‌نویس تبدیل شد." : "مقاله منتشر شد.");
@@ -89,9 +110,15 @@ export default function AdminArticlesPage() {
           <h1 className="font-PeydaBold text-xl text-main">مقالات</h1>
           <p className="mt-1 text-xs text-muted">مقاله‌ها را در محیط ویرایشگر اختصاصی بنویس و مدیریت کن.</p>
         </div>
-        <button type="button" onClick={() => navigate("/admin/articles/new")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-PeydaBold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover">
-          <Plus size={16} /> نوشتن مقاله جدید
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={handleImportArticleImages} disabled={isImportingImages} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-PeydaBold text-main transition hover:bg-muted/10 disabled:cursor-not-allowed disabled:opacity-60">
+            {isImportingImages ? <LoaderCircle size={16} className="animate-spin" /> : <Images size={16} />}
+            {isImportingImages ? `در حال انتقال ${importProgress?.current || 0} از ${importProgress?.total || 10}` : "انتقال گروهی تصاویر مقالات"}
+          </button>
+          <button type="button" onClick={() => navigate("/admin/articles/new")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-PeydaBold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover">
+            <Plus size={16} /> نوشتن مقاله جدید
+          </button>
+        </div>
       </div>
 
       <ArticlesToolbar
