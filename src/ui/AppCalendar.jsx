@@ -234,7 +234,7 @@ export default function AppCalendar({
                       <span className="day-price-value">
                         {formatCleanPrice(priceData.price)}
                       </span>
-                      <span className="day-price-unit">م</span>
+                      <span className="day-price-unit">میلیون</span>
                     </span>
                   )}
                 </div>
