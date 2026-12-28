@@ -48,7 +48,7 @@ function CardSection({
         {isCitySection ? (
           <div
             dir="rtl"
-            className={`grid grid-flow-col auto-cols-[7rem] gap-4 overflow-x-auto overscroll-x-contain px-1 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[8rem] sm:gap-5 lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-5 lg:gap-x-6 lg:gap-y-7 lg:overflow-visible lg:px-0 lg:pb-0 ${cityColumns}`}
+            className={`grid grid-flow-col auto-cols-[7rem] gap-4 overflow-x-auto overscroll-x-contain px-1 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[8rem] sm:gap-5 lg:grid-flow-row lg:auto-cols-auto lg:gap-x-6 lg:gap-y-7 lg:overflow-visible lg:px-0 lg:pb-0 ${cityColumns}`}
           >
             {isLoading
               ? Array.from({ length: 6 }, (_, index) => (
