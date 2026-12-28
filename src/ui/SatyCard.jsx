@@ -163,7 +163,7 @@ function StayCard({
           )}
         </div>
 
-        <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-PeydaBold text-gray-900 shadow-lg shadow-black/10 transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-none [&_svg]:text-current">
+        <span className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/20 bg-primary px-4 text-xs font-PeydaBold text-white shadow-sm transition-all duration-300 hover:bg-primary/90 hover:shadow-none [&_svg]:text-current">
           مشاهده و رزرو اقامتگاه
           <HiArrowLeft className="text-base transition-transform duration-300 group-hover:-translate-x-1" />
         </span>
