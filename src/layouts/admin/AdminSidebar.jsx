@@ -46,8 +46,8 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
   return (
     <>
       {isMobileOpen && <div onClick={onCloseMobile} className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" />}
-      <aside className={`fixed lg:sticky top-0 right-0 z-50 h-screen bg-card border-l border-border flex flex-col justify-between transition-all duration-300 ${isCollapsed ? "lg:w-20" : "lg:w-64"} ${isMobileOpen ? "translate-x-0 w-64" : "translate-x-full lg:translate-x-0"}`}>
-        <div className="p-4 space-y-6 overflow-y-auto">
+      <aside className={`fixed lg:sticky top-0 right-0 z-50 h-[100dvh] max-h-[100dvh] overflow-y-auto overscroll-contain bg-card border-l border-border flex flex-col transition-all duration-300 ${isCollapsed ? "lg:w-20" : "lg:w-64"} ${isMobileOpen ? "translate-x-0 w-64" : "translate-x-full lg:translate-x-0"}`}>
+        <div className="shrink-0 p-4 space-y-6">
           <div className={`flex items-center ${isCollapsed ? "lg:justify-center" : "justify-between"} px-1`}>
             <Link to={profile?.role === "support" ? "/admin/tickets" : "/admin"} className="flex items-center gap-x-2.5">
               <span className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/40 text-primary font-PeydaBlack text-lg flex items-center justify-center shrink-0">م</span>
@@ -64,7 +64,7 @@ export default function AdminSidebar({ isCollapsed, isMobileOpen, onCloseMobile,
           </nav>
         </div>
 
-        <div className="p-4 border-t border-border/60 space-y-2">
+        <div className="mt-auto shrink-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-border/60 space-y-2">
           {profile?.role !== "support" && <Link to="/" target="_blank" className={`flex items-center gap-x-2.5 px-3.5 py-2.5 rounded-xl bg-base border border-border hover:border-primary/40 text-xs font-PeydaBold text-main transition-all ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}><HiOutlineExternalLink className="text-[16px] text-primary shrink-0" />{!isCollapsed && <span>مشاهده سایت</span>}</Link>}
           {signOutError && !isCollapsed && <p role="alert" className="px-2 text-[10px] text-rose-500">{signOutError}</p>}
           <button type="button" onClick={handleSignOut} disabled={isSigningOut} title={isCollapsed ? "خروج از حساب" : undefined} className={`w-full flex items-center gap-x-2.5 px-3.5 py-2.5 rounded-xl hover:bg-rose-500/10 text-xs font-PeydaBold text-muted hover:text-rose-400 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}>
