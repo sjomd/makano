@@ -46,3 +46,68 @@ export function getArticleContentImageUrls(content = "") {
   const document = new DOMParser().parseFromString(content, "text/html");
   return [...new Set([...document.querySelectorAll("img[src]")].map((img) => img.getAttribute("src")).filter(Boolean))];
 }
+
+
+const BATCH_ARTICLE_SLUGS = [
+  "ramsar-travel-guide",
+  "masal-highlands-travel-guide",
+  "chalous-road-trip-guide",
+  "lahijan-travel-guide",
+  "rasht-food-travel-guide",
+  "kish-island-travel-guide",
+  "tehran-city-break-guide",
+  "yazd-historic-city-guide",
+  "isfahan-two-day-itinerary",
+  "shiraz-two-day-travel-guide",
+];
+
+export async function importBatchArticleCoverImages(articles, onProgress) {
+  const targets = articles.filter(
+    (article) =>
+      BATCH_ARTICLE_SLUGS.includes(article.slug) &&
+      article.cover_image &&
+      !getStoragePath(article.cover_image),
+  );
+
+  const results = [];
+  for (let index = 0; index < targets.length; index += 1) {
+    const article = targets[index];
+    onProgress?.({ current: index + 1, total: targets.length, title: article.title });
+
+    let uploadedUrl = null;
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "import-stay-gallery-images",
+        { body: { action: "image", url: article.cover_image } },
+      );
+      if (error) throw error;
+      if (!data?.data) throw new Error(data?.error || "دریافت تصویر از منبع ناموفق بود.");
+
+      const binary = atob(data.data);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+
+      const mimeType = data.contentType || "image/jpeg";
+      const extension = mimeType.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+      const file = new File([bytes], `${article.slug}.${extension}`, { type: mimeType });
+      uploadedUrl = await uploadArticleImage(file, "cover");
+
+      const { error: updateError } = await supabase
+        .from("articles")
+        .update({ cover_image: uploadedUrl })
+        .eq("id", article.id);
+      if (updateError) throw updateError;
+
+      results.push({ slug: article.slug, success: true });
+    } catch (error) {
+      if (uploadedUrl) await removeArticleImage(uploadedUrl);
+      results.push({
+        slug: article.slug,
+        success: false,
+        error: error?.message || "خطای نامشخص",
+      });
+    }
+  }
+
+  return results;
+}
