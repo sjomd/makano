@@ -1,4 +1,6 @@
-import { Link } from "react-router"; // یا "react-router-dom"
+import { HiArrowLeft } from "react-icons/hi";
+import { Link } from "react-router";
+
 function CityCard({
   name,
   slug,
@@ -8,25 +10,27 @@ function CityCard({
   return (
     <Link
       to={link}
-      className="group relative flex flex-col w-50 sm:w-57.5 h-70 sm:h-80 shrink-0 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 snap-start focus:outline-none"
+      dir="rtl"
+      className="group flex min-h-24 w-full min-w-0 items-center gap-3 rounded-full border border-border/80 bg-card p-2.5 pr-3 shadow-sm transition-all duration-300 hover:border-primary/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:min-h-28 sm:gap-4 sm:p-3 sm:pr-4"
     >
-      {/* تصویر پوستر شهر با انیمیشن زوم */}
-      <img
-        src={image_url}
-        alt={name}
-        loading="lazy"
-        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-      />
+      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full sm:h-20 sm:w-20">
+        <img
+          src={image_url}
+          alt={name}
+          loading="lazy"
+          className="h-full w-full rounded-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      </div>
 
-      {/* گرادیان چندلایه حرفه‌ای: سنگین در پایین برای خوانایی متن، محو شونده در بالا */}
-      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent opacity-80 group-hover:opacity-95 transition-opacity pointer-events-none"></div>
-
-      {/* محتوای متنی کاملاً سفید و خوانا */}
-      <div className="absolute inset-x-0 bottom-0 p-4 flex flex-col items-start z-10 text-white">
-        <h3 className="font-PeydaBlack text-white sm:text-lg mb-1 group-hover:text-amber-400 transition-colors drop-shadow-md">
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate font-PeydaBold text-sm text-main transition-colors duration-300 group-hover:text-primary sm:text-base">
           {name}
         </h3>
       </div>
+
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-base text-muted transition-all duration-300 group-hover:-translate-x-1 group-hover:bg-primary group-hover:text-white">
+        <HiArrowLeft className="text-base" />
+      </span>
     </Link>
   );
 }
