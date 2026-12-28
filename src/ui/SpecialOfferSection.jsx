@@ -30,7 +30,7 @@ function SpecialOfferSection({
   region_types,
   property_amenity = [],
   property_rule = [],
-  link = ` /stays/${id}`,
+  link = `/stays/${id}`,
 }) {
   const finalPrice = calculateDiscountPrice(price_per_night, discount);
   const displayImage = cover_image || image_url;
