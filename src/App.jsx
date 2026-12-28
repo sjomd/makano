@@ -4,7 +4,6 @@ import {
   Route,
   Routes,
   useLocation,
-  useNavigate,
 } from "react-router";
 import { lazy, Suspense, useEffect } from "react";
 
@@ -127,32 +126,35 @@ function ScrollToTop() {
 
 const ADMIN_ROLES = ["owner", "admin", "developer", "blogger", "support", "demo"];
 
-// صفحه اصلی بدون معطلی نمایش داده می‌شود و ادمین‌ها پس از لود پروفایل هدایت می‌شوند
+// Resolve the role before rendering the public home page, so admin users
+// never see the customer-facing homepage for a moment after signing in.
 function IndexRoute() {
   const { profile, isLoading } = useAuth();
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!isLoading && ADMIN_ROLES.includes(profile?.role)) {
-      navigate("/admin", { replace: true });
-    }
-  }, [isLoading, profile?.role, navigate]);
+  if (isLoading) return <PageLoadingSkeleton />;
+
+  if (ADMIN_ROLES.includes(profile?.role)) {
+    return <Navigate to="/admin" replace />;
+  }
 
   return <Home />;
 }
 
-function DemoRoleRedirect() {
+// Keep users with dashboard roles out of public and authentication routes.
+function AdminRoleRedirect() {
   const { profile, isLoading } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isLoading || profile?.role !== "demo") return;
-    if (location.pathname.startsWith("/admin")) return;
-    navigate("/admin", { replace: true });
-  }, [isLoading, profile?.role, location.pathname, navigate]);
+  if (
+    isLoading ||
+    !ADMIN_ROLES.includes(profile?.role) ||
+    location.pathname.startsWith("/admin") ||
+    location.pathname === "/reset-password"
+  ) {
+    return null;
+  }
 
-  return null;
+  return <Navigate to="/admin" replace />;
 }
 
 function AuthenticatedProfileLayout() {
@@ -176,7 +178,7 @@ function App() {
         )}
         <BrowserRouter>
           <ScrollToTop />
-          <DemoRoleRedirect />
+          <AdminRoleRedirect />
           <ErrorBoundary
             FallbackComponent={ErrorFallback}
             onReset={() => window.location.reload()}
