@@ -5,11 +5,17 @@ function CityCard({
   slug,
   image_url,
   link = `/stays?city-ilike=${slug}`,
+  size = "default",
 }) {
+  const sizeClasses =
+    size === "large"
+      ? "w-40 sm:w-48 lg:w-56 xl:w-60"
+      : "w-32 sm:w-40 lg:w-44";
+
   return (
     <Link
       to={link}
-      className="group flex w-32 shrink-0 snap-start flex-col items-center text-center transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:w-40 lg:w-44"
+      className={`group flex ${sizeClasses} shrink-0 snap-start flex-col items-center text-center transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4`}
     >
       <div className="relative w-full">
         <div className="absolute -inset-1 rounded-t-[999px] rounded-b-md bg-primary/0 blur-md transition-all duration-500 group-hover:bg-primary/20" />
