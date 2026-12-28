@@ -566,7 +566,7 @@ html {
 
 /* وقتی در صفحه اقامتگاه هستیم و قیمت داریم، ارتفاع خانه بیشتر می‌شود */
 .clean-modern-calendar.with-price .rmdp-day {
-  height: 54px !important;
+  height: 68px !important;
 }
 
 /* خنثی کردن span.sd پیش‌فرض کتابخانه تا کادر اضافه نسازد */
@@ -624,34 +624,38 @@ html {
 
 .clean-modern-calendar .day-price-tag {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 2px;
-  direction: ltr;
+  gap: 1px;
+  direction: rtl;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
   font-family: "SansRegular", sans-serif;
-  font-size: 9px;
-  line-height: 1.15;
-  opacity: 0.8;
+  font-size: 10px;
+  line-height: 1.1;
+  opacity: 0.9;
   background: rgba(148, 163, 184, 0.12);
-  padding: 2px 1px;
+  padding: 3px 0 2px;
   border-radius: 5px;
   box-sizing: border-box;
 }
-.clean-modern-calendar .day-price-value,
-.clean-modern-calendar .day-price-unit {
-  display: inline-block;
-  flex: 0 0 auto;
+.clean-modern-calendar .day-price-value {
+  display: block;
+  max-width: 100%;
   white-space: nowrap;
-  line-height: 1;
+  line-height: 1.1;
+  font-size: 10px;
+  font-family: "SansMedium", sans-serif;
 }
 .clean-modern-calendar .day-price-unit {
-  font-size: 8px;
-  opacity: 0.8;
+  display: block;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 7px;
+  opacity: 0.9;
 }
 
 /* ۷. نقطه وضعیت تعطیلی و رنگ روزهای تعطیل */
