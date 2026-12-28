@@ -25,9 +25,9 @@ function FilterBar() {
   };
 
   return (
-    <div className="w-full bg-base z-40 py-3 sticky top-[9rem] lg:top-[4.5rem] mb-4">
-      <div className="max-w-[1570px] mx-auto">
-        <div className="flex items-center gap-x-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+    <div className="sticky top-0 z-40 mb-4 w-full bg-base py-3 lg:top-[68px]">
+      <div className="mx-auto max-w-[1570px] px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-x-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Modal>
             <Modal.Open opens="city">
               <ChoiceChip label="شهر" icon={HiOutlineLocationMarker} />
@@ -44,7 +44,7 @@ function FilterBar() {
             <Modal.Window name="price" title="بازه قیمت"><PriceRangeContent /></Modal.Window>
           </Modal>
 
-          <div className="w-px h-6 bg-border/80 shrink-0 mx-1" />
+          <div className="mx-1 h-6 w-px shrink-0 bg-border/80" />
           {QUICK_FILTERS.map((filter) => (
             <ChoiceChip
               key={filter.id}
