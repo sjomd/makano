@@ -4,7 +4,6 @@ import {
   HiOutlineCalendar,
   HiOutlineCheckCircle,
   HiOutlineHome,
-  HiOutlinePhotograph,
   HiOutlineLocationMarker,
   HiOutlineDocumentText,
   HiOutlineChartPie,
@@ -40,7 +39,6 @@ export const ADMIN_NAV_GROUPS = [
     title: "اقامتگاه و محتوا",
     items: [
       { to: "/admin/stays", label: "اقامتگاه‌ها", icon: HiOutlineHome },
-      { to: "/admin/stay-images", label: "تصاویر اقامتگاه‌ها", icon: HiOutlinePhotograph },
       { to: "/admin/city-images", label: "تصاویر شهرها", icon: HiOutlinePhotograph },
       { to: "/admin/category-images", label: "تصاویر دسته‌بندی‌ها", icon: HiOutlinePhotograph },
       { to: "/admin/cities", label: "شهرها", icon: HiOutlineLocationMarker },
@@ -82,7 +80,6 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/bookings": "مدیریت رزروها",
   "/admin/tasks": "مدیریت تسک‌ها",
   "/admin/stays": "مدیریت اقامتگاه‌ها",
-  "/admin/stay-images": "مدیریت تصاویر اقامتگاه‌ها",
   "/admin/city-images": "مدیریت تصاویر شهرها",
   "/admin/category-images": "مدیریت تصاویر دسته‌بندی‌ها",
   "/admin/cities": "مدیریت شهرها",
