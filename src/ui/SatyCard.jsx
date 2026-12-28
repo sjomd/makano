@@ -114,7 +114,7 @@ function StayCard({
                 {formatToman(price_per_night)}
               </span>
             )}
-            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] group-hover:[text-shadow:none] sm:text-base">
+            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_4px_14px_rgba(0,0,0,0.8)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB] group-hover:[text-shadow:none] sm:text-base">
               {formatToman(finalPrice)}
             </span>
             <span className="block text-left text-[10px] text-white/85 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] transition-colors duration-500 group-hover:text-[#1F2937] dark:group-hover:text-[#F9FAFB]">
