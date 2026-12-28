@@ -5,15 +5,14 @@ import { useStays } from "@/hooks/stays/useStays";
 import SatyCard from "@/ui/SatyCard";
 import SortBy from "@/ui/SortBy";
 import FilterBar from "@/ui/FilterBar";
-import { ApartmentIcon, EcoLodgeIcon, EconomicIcon, LuxuryIcon, SwissCabinIcon, VillaIcon } from "@/ui/CategoryIcons";
+import { ApartmentIcon, EcoLodgeIcon, LuxuryIcon, SwissCabinIcon, VillaIcon } from "@/ui/CategoryIcons";
 
 const CATEGORIES = [
   { title: "ویلا", value: "villa", Icon: VillaIcon, description: "فضای اختصاصی و دلباز" },
   { title: "آپارتمان", value: "apartment", Icon: ApartmentIcon, description: "اقامتی راحت در شهر" },
   { title: "کلبه سوئیسی", value: "cottage", Icon: SwissCabinIcon, description: "دنج میان طبیعت" },
   { title: "بوم‌گردی", value: "ecotourism", Icon: EcoLodgeIcon, description: "تجربه‌ای محلی" },
-  { title: "لوکس", value: "luxury", Icon: LuxuryIcon, description: "جزئیات خاص و متفاوت" },
-  { title: "اقتصادی", value: "economic", Icon: EconomicIcon, description: "انتخابی به‌صرفه" },
+  { title: "سوئیت", value: "suite", Icon: LuxuryIcon, description: "جمع‌وجور و راحت" },
 ];
 
 const FILTER_LABELS = {
