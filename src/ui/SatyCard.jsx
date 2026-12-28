@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   HiOutlineLocationMarker,
   HiOutlineHome,
@@ -93,22 +92,22 @@ function StayCard({
       )}
 
       <div
-        className={`relative z-10 mt-auto flex min-h-[190px] flex-col rounded-t-[24px] bg-card p-4 transition-all duration-500 ease-out min-h-[250px] bg-transparent sm:p-5 group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card`}
+        className="relative z-10 mt-auto flex min-h-[250px] flex-col bg-transparent p-4 transition-all duration-500 ease-out group-hover:min-h-[190px] group-hover:rounded-t-[24px] group-hover:bg-card sm:p-5"
       >
         <div className="mb-2 flex items-start justify-between gap-3">
-          <h3 className={`line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-main transition-colors duration-500 text-white sm:text-base group-hover:text-main`}>
+          <h3 className="line-clamp-2 min-h-12 flex-1 font-PeydaBold text-[15px] leading-6 text-white transition-colors duration-500 group-hover:text-main sm:text-base">
             {title}
           </h3>
           <div className="shrink-0 text-left">
             {discount > 0 && (
-              <span className={`mb-0.5 block text-[10px] text-muted line-through transition-colors text-white/65 group-hover:text-muted`}>
+              <span className="mb-0.5 block text-[10px] text-white/65 line-through transition-colors group-hover:text-muted">
                 {formatToman(price_per_night)}
               </span>
             )}
-            <span className={`block whitespace-nowrap font-PeydaBlack text-[15px] text-primary transition-colors text-white sm:text-base group-hover:text-primary`}>
+            <span className="block whitespace-nowrap font-PeydaBlack text-[15px] text-white transition-colors group-hover:text-primary sm:text-base">
               {formatToman(finalPrice)}
             </span>
-            <span className={`block text-left text-[10px] text-muted transition-colors text-white/75 group-hover:text-muted`}>
+            <span className="block text-left text-[10px] text-white/75 transition-colors group-hover:text-muted">
               تومان / شب
             </span>
           </div>
@@ -119,7 +118,7 @@ function StayCard({
             {stayFeatures.map((feature) => (
               <span
                 key={feature}
-                className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1 text-[10px] text-muted transition-colors duration-500 border-white/25 bg-white/10 text-white/90 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted`}
+                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[10px] text-white/90 transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted"
               >
                 <HiOutlineSparkles className="text-[11px]" />
                 {feature}
@@ -128,7 +127,7 @@ function StayCard({
           </div>
         )}
 
-        <div className={`mb-3 flex min-w-0 items-center gap-1.5 text-xs text-muted transition-colors duration-500 text-white/80 group-hover:text-muted`}>
+        <div className="mb-3 flex min-w-0 items-center gap-1.5 text-xs text-white/80 transition-colors duration-500 group-hover:text-muted">
           <HiOutlineLocationMarker className="shrink-0 text-sm" />
           <span className="truncate font-SansRegular">
             {[cities?.name, neighborhood].filter(Boolean).join("، ")}
@@ -137,13 +136,13 @@ function StayCard({
 
         <div className="mb-4 flex flex-wrap items-center gap-1.5">
           {rooms_count != null && (
-            <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 border-white/25 bg-white/10 text-white group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted`}>
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
               <HiOutlineHome className="text-xs" />
               {rooms_count} اتاق خواب
             </span>
           )}
           {capacity != null && (
-            <span className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-1.5 text-[10px] text-muted transition-colors duration-500 group-hover:border-white/25 group-hover:bg-white/10 group-hover:text-white ${expandedMutedText}`}>
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[10px] text-white transition-colors duration-500 group-hover:border-border/70 group-hover:bg-background/80 group-hover:text-muted">
               <HiOutlineUserGroup className="text-xs" />
               ظرفیت {capacity} نفر
             </span>
@@ -160,9 +159,6 @@ function StayCard({
         </span>
       </div>
 
-      <span className={`pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 text-[9px] text-white/70 opacity-0`}>
-        برای پیش‌نمایش، لمس کن
-      </span>
     </Link>
   );
 }
