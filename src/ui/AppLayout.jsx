@@ -18,7 +18,7 @@ function AppLayout() {
           : `relative ${isStayDetail ? "pb-0" : "pb-20.5 lg:pb-0"}`
       }
     >
-      <div className={isInPannel ? "relative z-50 shrink-0" : "relative h-14 sm:h-16 lg:h-[68px]"}>
+      <div className={isInPannel ? "relative z-50 shrink-0" : "relative h-[68px] sm:h-[76px] lg:h-[68px]"}>
         <Header isInPannel={isInPannel} />
       </div>
       {!isInPannel && !isStayRoute && <MobileSearchBox />}
