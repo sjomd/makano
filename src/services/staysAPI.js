@@ -58,6 +58,27 @@ async function removeStayStorageImage(publicUrl) {
   if (error) console.error("Stay image removal failed:", error);
 }
 
+export async function getStayPriceBounds() {
+  const { data, error } = await supabase
+    .from("stays")
+    .select("price_per_night")
+    .eq("is_active", true)
+    .not("price_per_night", "is", null);
+
+  if (error) throw new Error("محدوده قیمت اقامتگاه‌ها دریافت نشد: " + error.message);
+
+  const prices = (data ?? [])
+    .map((stay) => Number(stay.price_per_night))
+    .filter((price) => Number.isFinite(price) && price > 0);
+
+  if (!prices.length) return { min: 0, max: 0 };
+
+  return {
+    min: Math.min(...prices),
+    max: Math.max(...prices),
+  };
+}
+
 export async function getStays({ filters = [], sortBy = {} }) {
   const activeFilterFields = new Set(filters.map((filter) => filter.field));
   const inner = (fieldKey) => (activeFilterFields.has(fieldKey) ? "!inner" : "");

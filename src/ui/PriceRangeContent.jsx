@@ -1,87 +1,94 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-// مسیر ایمپورت دقیقاً روی پوشه‌ای تنظیم شده که با هم برای shadcn ساختیم
+import { useQuery } from "@tanstack/react-query";
 import { Slider } from "@/ui/slider";
 import { formatToman } from "@/utils/helpers";
-import { usePropertyStore } from "@/hooks/usePropertyStore";
+import { getStayPriceBounds } from "@/services/staysAPI";
 import FilterButton from "./FilterButton";
 
-const MIN_PRICE = 500000;
-const MAX_PRICE = 10000000;
 const STEP = 100000;
 
 export function PriceRangeContent({ onClose }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const {
-    minPrice,
-    maxPrice,
-    setMinPrice,
-    setMaxPrice,
-    getUrlParams,
-    initFromUrl,
-    resetSearch,
-  } = usePropertyStore();
+  const { data: bounds, isLoading, isError } = useQuery({
+    queryKey: ["stay-price-bounds"],
+    queryFn: getStayPriceBounds,
+    staleTime: 60 * 1000,
+  });
+
+  const minBound = bounds?.min ?? 0;
+  const maxBound = bounds?.max ?? 0;
+  const [range, setRange] = useState([minBound, maxBound]);
+
   useEffect(() => {
-    initFromUrl(searchParams);
-  }, [initFromUrl, searchParams]);
-
-  const currentMin = minPrice;
-  const currentMax = maxPrice;
-  const [range, setRange] = useState([currentMin, currentMax]);
-
-  const [prevMin, setPrevMin] = useState(currentMin);
-  const [prevMax, setPrevMax] = useState(currentMax);
-
-  if (currentMin !== prevMin || currentMax !== prevMax) {
-    setPrevMin(currentMin);
-    setPrevMax(currentMax);
-    setRange({ currentMin, currentMax });
-  }
+    if (!bounds) return;
+    const urlMin = Number(searchParams.get("price_per_night-gte"));
+    const urlMax = Number(searchParams.get("price_per_night-lte"));
+    setRange([
+      Number.isFinite(urlMin) && urlMin > 0
+        ? Math.min(maxBound, Math.max(minBound, urlMin))
+        : minBound,
+      Number.isFinite(urlMax) && urlMax > 0
+        ? Math.max(minBound, Math.min(maxBound, urlMax))
+        : maxBound,
+    ]);
+  }, [bounds, minBound, maxBound, searchParams]);
 
   function handleApply() {
-    const [selectedMin, selectedMax] = range;
-    if (selectedMax == MAX_PRICE && selectedMin === MIN_PRICE) onClose?.();
-    if (selectedMin > MIN_PRICE) {
-      setMinPrice(selectedMin);
+    const params = new URLSearchParams(searchParams);
+    params.delete("price_per_night-gte");
+    params.delete("price_per_night-lte");
+
+    if (range[0] > minBound) {
+      params.set("price_per_night-gte", String(range[0]));
     }
-    if (selectedMax < MAX_PRICE) {
-      setMaxPrice(selectedMax);
+    if (range[1] < maxBound) {
+      params.set("price_per_night-lte", String(range[1]));
     }
-    const rawParams = getUrlParams();
-    const queryParams = new URLSearchParams(rawParams);
-    console.log(queryParams.toString());
-    navigate(`/stays?${queryParams.toString()}`);
-    // بستن پنل بعد از اعمال فیلترها (اگر تابع onClose وجود داشت)
-    if (onClose) onClose();
+
+    navigate(params.toString() ? `/stays?${params.toString()}` : "/stays");
+    onClose?.();
   }
 
   function handleClear() {
-    setRange({ MIN_PRICE, MAX_PRICE });
-    navigate("/stays");
-    resetSearch();
-    if (onClose) onClose();
+    const params = new URLSearchParams(searchParams);
+    params.delete("price_per_night-gte");
+    params.delete("price_per_night-lte");
+    navigate(params.toString() ? `/stays?${params.toString()}` : "/stays");
+    onClose?.();
   }
+
+  if (isLoading) {
+    return (
+      <div className="min-w-75 p-6 text-center text-sm text-muted">
+        در حال دریافت بازه قیمت اقامتگاه‌ها...
+      </div>
+    );
+  }
+
+  if (isError || !bounds || minBound >= maxBound) {
+    return (
+      <div className="min-w-75 p-6 text-center text-sm text-muted">
+        دریافت محدوده قیمت با خطا مواجه شد.
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 w-full min-w-75 p-2">
       <div>
         <h4 className="font-SansMedium text-main mb-6 text-[16px] px-2">
           محدوده قیمت هر شب
         </h4>
-
         <div className="px-2 py-4">
           <Slider
             dir="ltr"
-            // با منفی کردن مقادیر، مینیمم و ماکزیمم جابجا می‌شوند
-            min={-MAX_PRICE}
-            max={-MIN_PRICE}
+            min={-maxBound}
+            max={-minBound}
             step={STEP}
-            // دستگیره چپ (val[0]) میشه حداکثر، دستگیره راست (val[1]) میشه حداقل
             value={[-range[1], -range[0]]}
-            onValueChange={(val) => {
-              // هنگام تغییر، دوباره اعداد رو مثبت می‌کنیم و سر جای درست می‌ذاریم
-              setRange([-val[1], -val[0]]);
-            }}
+            onValueChange={(value) => setRange([-value[1], -value[0]])}
             className="w-full"
           />
         </div>
@@ -101,21 +108,26 @@ export function PriceRangeContent({ onClose }) {
             </span>
           </div>
         </div>
+        <p className="mt-3 px-2 text-xs text-muted">
+          از {formatToman(minBound)} تا {formatToman(maxBound)} تومان در هر شب
+        </p>
       </div>
 
-      {/* دکمه‌های اکشن */}
       <div className="flex items-center gap-3 pt-4 border-t border-border font-PeydaBold">
         <FilterButton
           variant="clear"
           onClick={handleClear}
           className="px-4 py-2.5 text-sm text-main transition-colors cursor-pointer"
-          disabled={range[0] === MIN_PRICE && range[1] === MAX_PRICE}
+          disabled={
+            !searchParams.has("price_per_night-gte") &&
+            !searchParams.has("price_per_night-lte")
+          }
         >
           پاک کردن
         </FilterButton>
         <FilterButton
           onClick={handleApply}
-          className="flex-1 py-2.5 bg-card text-main rounded-xl text-sm font-medium  transition-all shadow-sm cursor-pointer"
+          className="flex-1 py-2.5 bg-card text-main rounded-xl text-sm font-medium transition-all shadow-sm cursor-pointer"
         >
           مشاهده اقامتگاه‌ها
         </FilterButton>
