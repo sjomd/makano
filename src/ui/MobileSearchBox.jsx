@@ -32,7 +32,7 @@ function MobileSearchBox({ onClose }) {
             </button>
           </section>
         </Modal.Open>
-        <Modal.Window name="search" title="انتخاب سریع">
+        <Modal.Window name="search" title="انتخاب سریع" fullHeight>
           <MobileSearchContent onClose={onClose} />
         </Modal.Window>
       </Modal>
