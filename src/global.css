@@ -530,12 +530,18 @@ html {
   margin: 0;
 }
 
-/* ۳. نام روزهای هفته (ش، ی، د...) */
+/* ۳. نام روزهای هفته و شبکه ثابت هفت‌ستونه */
 .clean-modern-calendar .rmdp-week {
   display: grid !important;
-  grid-template-columns: repeat(7, 1fr) !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 4px !important;
+  width: 100% !important;
   margin-bottom: 4px !important;
+}
+.clean-modern-calendar .rmdp-week > div,
+.clean-modern-calendar .rmdp-week .rmdp-day {
+  min-width: 0 !important;
+  max-width: 100% !important;
 }
 
 .clean-modern-calendar .rmdp-week-day {
@@ -565,7 +571,8 @@ html {
 
 /* خنثی کردن span.sd پیش‌فرض کتابخانه تا کادر اضافه نسازد */
 .clean-modern-calendar .rmdp-day span.sd {
-  position: static !important;
+  position: absolute !important;
+  inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   background: transparent !important;
@@ -573,7 +580,9 @@ html {
   border: none !important;
   padding: 0 !important;
   margin: 0 !important;
-  display: block !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
   color: inherit !important;
 }
 
@@ -581,6 +590,7 @@ html {
 .clean-modern-calendar .day-content-box {
   width: 100%;
   height: 100%;
+  min-width: 0;
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.18);
   background: rgba(148, 163, 184, 0.03);
@@ -588,11 +598,12 @@ html {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   position: relative;
   transition: all 0.15s ease;
-  padding: 3px 2px;
+  padding: 4px 1px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .clean-modern-calendar
@@ -612,18 +623,35 @@ html {
 }
 
 .clean-modern-calendar .day-price-tag {
-  font-family: "SansRegular", sans-serif;
-  font-size: 9.5px;
-  line-height: 1;
-  opacity: 0.75;
-  background: rgba(148, 163, 184, 0.12);
-  padding: 2px 4px;
-  border-radius: 5px;
-  white-space: nowrap;
-  max-width: 92%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  direction: ltr;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
+  white-space: nowrap;
+  font-family: "SansRegular", sans-serif;
+  font-size: 9px;
+  line-height: 1.15;
+  opacity: 0.8;
+  background: rgba(148, 163, 184, 0.12);
+  padding: 2px 1px;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+.clean-modern-calendar .day-price-value,
+.clean-modern-calendar .day-price-unit {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  line-height: 1;
+}
+.clean-modern-calendar .day-price-unit {
+  font-size: 8px;
+  opacity: 0.8;
 }
 
 /* ۷. نقطه وضعیت تعطیلی و رنگ روزهای تعطیل */
