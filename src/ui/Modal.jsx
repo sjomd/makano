@@ -97,7 +97,7 @@ function Window({ children, name, title }) {
           <h2 className="text-lg font-PeydaBlack text-main">{title}</h2>
         </div>
 
-        <div className="flex-1 overflow-y-auto hide-scrollbar p-5 flex flex-col justify-between">
+        <div className="flex-1 min-h-0 overflow-hidden p-5 flex flex-col">
           {cloneElement(children, { onClose: close })}
         </div>
       </div>

@@ -1,9 +1,10 @@
 import { useSearchParams } from "react-router";
-import { HiOutlineCurrencyDollar } from "react-icons/hi";
+import { HiOutlineCurrencyDollar, HiOutlineLocationMarker } from "react-icons/hi";
 import Modal from "./Modal";
 import { PriceRangeContent } from "./PriceRangeContent";
 import { TbFilterSearch } from "react-icons/tb";
 import { MoreFiltersContent } from "./MorefiltersContent";
+import CityFilterContent from "./CityFilterContent";
 import ChoiceChip from "./ChoiceChip";
 
 const QUICK_FILTERS = [
@@ -17,61 +18,47 @@ function FilterBar() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const toggleQuickFilter = (key, value) => {
-    const newParams = new URLSearchParams(searchParams);
-
-    // اگر فیلتر از قبل فعال بود، حذفش کن (Toggle off)
-    if (newParams.get(key) === value) {
-      newParams.delete(key);
-    } else {
-      // در غیر این صورت فعالش کن
-      newParams.set(key, value);
-    }
-
-    setSearchParams(newParams);
+    const params = new URLSearchParams(searchParams);
+    if (params.get(key) === value) params.delete(key);
+    else params.set(key, value);
+    setSearchParams(params);
   };
 
   return (
-    <>
-      <div className="w-full bg-base z-40 py-3 sticky top-[9rem] lg:top-[4.5rem] mb-4">
-        <div className="max-w-[1570px] mx-auto">
-          <div className="flex items-center gap-x-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
-            <Modal>
-              <Modal.Open opens="more">
-                <ChoiceChip label="فیلترهای بیشتر" icon={TbFilterSearch} />
-              </Modal.Open>
-              <Modal.Open opens="price">
-                <ChoiceChip label="قیمت" icon={HiOutlineCurrencyDollar} />
-              </Modal.Open>
+    <div className="w-full bg-base z-40 py-3 sticky top-[9rem] lg:top-[4.5rem] mb-4">
+      <div className="max-w-[1570px] mx-auto">
+        <div className="flex items-center gap-x-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+          <Modal>
+            <Modal.Open opens="city">
+              <ChoiceChip label="شهر" icon={HiOutlineLocationMarker} />
+            </Modal.Open>
+            <Modal.Open opens="more">
+              <ChoiceChip label="فیلترهای بیشتر" icon={TbFilterSearch} />
+            </Modal.Open>
+            <Modal.Open opens="price">
+              <ChoiceChip label="قیمت" icon={HiOutlineCurrencyDollar} />
+            </Modal.Open>
 
-              <Modal.Window name="more" title="فیلترهای بیشتر">
-                <MoreFiltersContent />
-              </Modal.Window>
-              <Modal.Window name="price" title="بازه قیمت" proFilter={true}>
-                <PriceRangeContent />
-              </Modal.Window>
-            </Modal>
+            <Modal.Window name="city" title="انتخاب شهر"><CityFilterContent /></Modal.Window>
+            <Modal.Window name="more" title="فیلترهای بیشتر"><MoreFiltersContent /></Modal.Window>
+            <Modal.Window name="price" title="بازه قیمت"><PriceRangeContent /></Modal.Window>
+          </Modal>
 
-            {/* خط جداکننده */}
-            <div className="w-px h-6 bg-border/80 shrink-0 mx-1" />
-
-            {/* فیلترهای سریع */}
-            {QUICK_FILTERS.map((filter) => {
-              const isActive = searchParams.get(filter.key) === filter.value;
-              return (
-                <ChoiceChip
-                  key={filter.id}
-                  label={filter.label}
-                  isActive={isActive}
-                  variant="outline"
-                  showSparkle={true}
-                  onClick={() => toggleQuickFilter(filter.key, filter.value)}
-                />
-              );
-            })}
-          </div>
+          <div className="w-px h-6 bg-border/80 shrink-0 mx-1" />
+          {QUICK_FILTERS.map((filter) => (
+            <ChoiceChip
+              key={filter.id}
+              label={filter.label}
+              isActive={searchParams.get(filter.key) === filter.value}
+              variant="outline"
+              showSparkle
+              onClick={() => toggleQuickFilter(filter.key, filter.value)}
+            />
+          ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
+
 export default FilterBar;
