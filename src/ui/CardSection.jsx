@@ -12,6 +12,7 @@ function CardSection({
   cardComponent: CardComponent,
   isLoading = false,
   skeletonType = "stay",
+  cityCardSize = "default",
 }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     direction: "rtl",
@@ -21,6 +22,10 @@ function CardSection({
   });
 
   const isCitySection = skeletonType === "city";
+  const cityWidth =
+    cityCardSize === "large"
+      ? "w-40 sm:w-48 lg:w-56 xl:w-60"
+      : "w-32 sm:w-40 lg:w-44";
 
   const scrollPrev = useCallback(() => {
     emblaApi?.scrollPrev();
@@ -45,10 +50,7 @@ function CardSection({
       </Section.Header>
 
       <Section.Content>
-        <div
-          ref={emblaRef}
-          className={isCitySection ? "overflow-hidden" : "overflow-hidden"}
-        >
+        <div ref={emblaRef} className="overflow-hidden">
           <div
             className={
               isCitySection
@@ -62,7 +64,7 @@ function CardSection({
                     key={index}
                     className={
                       isCitySection
-                        ? "flex w-32 shrink-0 flex-col items-center sm:w-40 lg:w-44"
+                        ? `flex ${cityWidth} shrink-0 flex-col items-center`
                         : "flex w-65 shrink-0 sm:w-70"
                     }
                   >
@@ -82,11 +84,14 @@ function CardSection({
                     key={item.id}
                     className={
                       isCitySection
-                        ? "flex w-32 shrink-0 sm:w-40 lg:w-44"
+                        ? `flex ${cityWidth} shrink-0`
                         : "flex w-65 shrink-0 sm:w-70"
                     }
                   >
-                    <CardComponent {...item} />
+                    <CardComponent
+                      {...item}
+                      {...(isCitySection ? { size: cityCardSize } : {})}
+                    />
                   </div>
                 ))}
           </div>
