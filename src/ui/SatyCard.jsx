@@ -60,7 +60,7 @@ function StayCard({
       />
 
       <div
-        className={`pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5 transition-opacity duration-500 ${overlayActive}`}
+        className={`pointer-events-none absolute inset-0 z-0 bg-linear-to-t from-black/85 via-black/25 to-black/5 transition-opacity duration-500 ${overlayActive}`}
       />
 
       <div className="absolute left-3 top-3 z-20 flex items-start gap-2">
@@ -125,7 +125,7 @@ function StayCard({
         </span>
       </div>
 
-      <span className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 text-[9px] text-white/70 opacity-0 [@media(hover:none)]:opacity-100">
+      <span className={`pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 text-[9px] text-white/70 [@media(hover:none)]:opacity-100 ${isTouchExpanded ? "hidden" : "opacity-0"}`}>
         برای پیش‌نمایش، لمس کن
       </span>
     </Link>
