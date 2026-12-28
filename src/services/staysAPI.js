@@ -1,5 +1,8 @@
 import { supabase } from "./supabase";
 import { processImage } from "@/utils/image/proccessImage";
+import DateObject from "react-date-object";
+import persian from "react-date-object/calendars/persian";
+import gregorian from "react-date-object/calendars/gregorian";
 
 const STAY_BUCKET = "stays-images";
 const STAY_SELECT =
@@ -80,7 +83,11 @@ export async function getStayPriceBounds() {
 }
 
 export async function getStays({ filters = [], sortBy = {} }) {
-  const activeFilterFields = new Set(filters.map((filter) => filter.field));
+  const checkInFilter = filters.find((filter) => filter.field === "check_in");
+  const checkOutFilter = filters.find((filter) => filter.field === "check_out");
+  const stayFilters = filters.filter((filter) => !["check_in", "check_out"].includes(filter.field));
+  const toGregorianDate = (value) => new DateObject({ date: value, calendar: persian }).convert(gregorian).format("YYYY-MM-DD");
+  const activeFilterFields = new Set(stayFilters.map((filter) => filter.field));
   const inner = (fieldKey) => (activeFilterFields.has(fieldKey) ? "!inner" : "");
   const selectQuery =
     "*, cities:city_id" + inner("city") + "(id, name, slug), " +
@@ -91,7 +98,7 @@ export async function getStays({ filters = [], sortBy = {} }) {
 
   let query = supabase.from("stays").select(selectQuery).eq("is_active", true);
 
-  filters.forEach(({ field, operator, value }) => {
+  stayFilters.forEach(({ field, operator, value }) => {
     const targetColumn = RELATION_MAP[field] || field;
     if (operator === "in" || Array.isArray(value)) {
       query = query.in(targetColumn, Array.isArray(value) ? value : [value]);
@@ -108,7 +115,27 @@ export async function getStays({ filters = [], sortBy = {} }) {
 
   const { data, error } = await query;
   if (error) throw new Error("اقامتگاه‌ها بارگذاری نشدند: " + error.message);
-  return data;
+
+  if (!checkInFilter?.value || !checkOutFilter?.value) return data ?? [];
+
+  const checkIn = toGregorianDate(checkInFilter.value);
+  const checkOut = toGregorianDate(checkOutFilter.value);
+
+  const availabilityResults = await Promise.all(
+    (data ?? []).map(async (stay) => {
+      const { data: unavailableRanges, error: availabilityError } =
+        await supabase.rpc("get_stay_unavailable_dates", { p_stay_id: stay.id });
+      if (availabilityError) {
+        throw new Error("بررسی ظرفیت اقامتگاه‌ها با مشکل روبه‌رو شد: " + availabilityError.message);
+      }
+      const hasOverlap = (unavailableRanges ?? []).some(
+        (range) => checkIn < range.check_out && checkOut > range.check_in,
+      );
+      return hasOverlap ? null : stay;
+    }),
+  );
+
+  return availabilityResults.filter(Boolean);
 }
 
 export async function getRandomFeaturedStay() {
