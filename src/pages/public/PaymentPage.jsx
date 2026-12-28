@@ -57,11 +57,16 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
   const finalAmount = booking.total_amount ?? booking.totalPrice ?? 0;
 
   if (step === "receipt" && receipt) {
-    return <PaymentReceipt booking={booking} receipt={receipt} />;
+    return (
+      <div className="flex min-h-[calc(100dvh-150px)] items-center justify-center px-4 py-8">
+        <PaymentReceipt booking={booking} receipt={receipt} />
+      </div>
+    );
   }
 
   if (step === "gateway") {
     return (
+      <div className="flex min-h-[calc(100dvh-150px)] items-center justify-center px-4 py-8">
       <OnlineGatewayForm
         amount={finalAmount}
         bookingCode={booking.booking_code}
@@ -74,6 +79,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
           setStep("receipt");
         }}
       />
+      </div>
     );
   }
 
@@ -88,7 +94,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
     });
   }
   return (
-    <div className="container mt-30 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div className="container mx-auto grid min-h-[calc(100dvh-150px)] grid-cols-1 items-start gap-5 py-6 lg:grid-cols-12 lg:items-center">
       <div className="lg:col-span-7 space-y-4">
         <div className="bg-card border border-border rounded-[26px] p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -190,7 +196,7 @@ export default function PaymentPage({ onCompletePayment, isPaying = false }) {
         </div>
       </div>
 
-      <aside className="lg:col-span-5 bg-card border border-border rounded-[26px] p-4 sm:p-5 shadow-xl space-y-4">
+      <aside className="sticky bottom-0 z-30 -mx-4 space-y-4 border border-border bg-card/95 p-4 shadow-[0_-12px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:static sm:mx-0 sm:rounded-[26px] sm:p-5 sm:shadow-xl lg:col-span-5">
         <h3 className="text-sm font-PeydaBold text-main">روش پرداخت</h3>
 
         <div className="p-3.5 rounded-2xl bg-primary/10 border border-primary flex items-center justify-between gap-3">
