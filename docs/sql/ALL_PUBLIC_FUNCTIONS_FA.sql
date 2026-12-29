@@ -6,6 +6,8 @@
 -- table/type DDL, or migration history. Review dependencies/security before applying.
 
 -- [1/63] add_support_ticket_message(p_ticket_id uuid, p_message text)
+-- عنوان فارسی: add support ticket message
+-- کاربرد: ثبت پیام جدید در تیکت پشتیبانی؛ مالک تیکت یا کارمند فعال پشتیبانی می‌تواند پیام بفرستد و حساب دمو فقط‌خواندنی است.
 CREATE OR REPLACE FUNCTION public.add_support_ticket_message(p_ticket_id uuid, p_message text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -57,6 +59,8 @@ END;
 $function$
 
 -- [2/63] admin_create_stay(p_stay jsonb, p_amenity_ids integer[], p_rule_ids integer[])
+-- عنوان فارسی: admin create stay
+-- کاربرد: ایجاد اقامتگاه از اطلاعات ورودی، همراه با ثبت امکانات و قوانین انتخاب‌شده و اعتبارسنجی داده‌ها.
 CREATE OR REPLACE FUNCTION public.admin_create_stay(p_stay jsonb, p_amenity_ids integer[] DEFAULT ARRAY[]::integer[], p_rule_ids integer[] DEFAULT ARRAY[]::integer[])
  RETURNS integer
  LANGUAGE plpgsql
@@ -139,6 +143,8 @@ END;
 $function$
 
 -- [3/63] admin_delete_stay_review(p_review_id integer)
+-- عنوان فارسی: admin delete stay review
+-- کاربرد: حذف نظر مربوط به اقامتگاه با بررسی مجوز مدیریتی و شناسه نظر.
 CREATE OR REPLACE FUNCTION public.admin_delete_stay_review(p_review_id integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -172,6 +178,8 @@ end;
 $function$
 
 -- [4/63] admin_manage_booking(p_booking_id bigint, p_action text, p_reason text)
+-- عنوان فارسی: admin manage booking
+-- کاربرد: مدیریت وضعیت رزرو توسط مدیر مجاز؛ شامل لغو، ثبت ورود مهمان و تکمیل رزرو با کنترل وضعیت و دلیل لازم.
 CREATE OR REPLACE FUNCTION public.admin_manage_booking(p_booking_id bigint, p_action text, p_reason text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -235,6 +243,8 @@ END;
 $function$
 
 -- [5/63] admin_set_stay_review_visibility(p_review_id integer, p_is_visible boolean)
+-- عنوان فارسی: admin set stay review visibility
+-- کاربرد: نمایش یا مخفی‌کردن نظر اقامتگاه بدون حذف آن، با کنترل دسترسی مدیر.
 CREATE OR REPLACE FUNCTION public.admin_set_stay_review_visibility(p_review_id integer, p_is_visible boolean)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -268,6 +278,8 @@ end;
 $function$
 
 -- [6/63] admin_set_user_active(p_user_id uuid, p_is_active boolean)
+-- عنوان فارسی: admin set user active
+-- کاربرد: فعال یا غیرفعال‌کردن حساب کاربر با کنترل نقش مدیر و محافظت از مالک‌های فعال.
 CREATE OR REPLACE FUNCTION public.admin_set_user_active(p_user_id uuid, p_is_active boolean)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -314,6 +326,8 @@ end;
 $function$
 
 -- [7/63] admin_update_stay(p_stay_id integer, p_stay jsonb, p_amenity_ids integer[], p_rule_ids integer[])
+-- عنوان فارسی: admin update stay
+-- کاربرد: ویرایش اطلاعات اقامتگاه و جایگزینی ارتباط‌های امکانات و قوانین آن پس از اعتبارسنجی.
 CREATE OR REPLACE FUNCTION public.admin_update_stay(p_stay_id integer, p_stay jsonb, p_amenity_ids integer[] DEFAULT ARRAY[]::integer[], p_rule_ids integer[] DEFAULT ARRAY[]::integer[])
  RETURNS integer
  LANGUAGE plpgsql
@@ -385,6 +399,8 @@ END;
 $function$
 
 -- [8/63] admin_update_support_ticket(p_ticket_id uuid, p_status text, p_priority text)
+-- عنوان فارسی: admin update support ticket
+-- کاربرد: تغییر وضعیت و اولویت تیکت پشتیبانی توسط نیروی فعال پشتیبانی؛ حساب دمو اجازه تغییر ندارد.
 CREATE OR REPLACE FUNCTION public.admin_update_support_ticket(p_ticket_id uuid, p_status text, p_priority text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -422,6 +438,8 @@ END;
 $function$
 
 -- [9/63] admin_update_user_permissions(p_user_id uuid, p_can_manage_users boolean, p_can_manage_roles boolean)
+-- عنوان فارسی: admin update user permissions
+-- کاربرد: تنظیم مجوزهای مدیریتی کاربر؛ این عملیات فقط در اختیار مالک فعال است.
 CREATE OR REPLACE FUNCTION public.admin_update_user_permissions(p_user_id uuid, p_can_manage_users boolean, p_can_manage_roles boolean)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -459,6 +477,8 @@ end;
 $function$
 
 -- [10/63] admin_update_user_role(p_user_id uuid, p_role text)
+-- عنوان فارسی: admin update user role
+-- کاربرد: تغییر نقش کاربر با کنترل نقش‌های مجاز و جلوگیری از تغییرات ناامن در مالک‌های فعال.
 CREATE OR REPLACE FUNCTION public.admin_update_user_role(p_user_id uuid, p_role text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -502,6 +522,8 @@ end;
 $function$
 
 -- [11/63] approve_booking(p_booking_id bigint)
+-- عنوان فارسی: approve booking
+-- کاربرد: تأیید درخواست رزرو و انتقال آن به مرحله انتظار پرداخت؛ هم‌زمانی رزرو و مهلت پرداخت بررسی/تنظیم می‌شود.
 CREATE OR REPLACE FUNCTION public.approve_booking(p_booking_id bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -581,6 +603,8 @@ END;
 $function$
 
 -- [12/63] calculate_stay_price(p_stay_id integer, p_check_in date, p_check_out date, p_guest_count integer)
+-- عنوان فارسی: calculate stay price
+-- کاربرد: محاسبه قیمت رزرو بر اساس شب‌ها، تخفیف، تعطیلات، آخر هفته و مهمان اضافه؛ خروجی شامل جزئیات مبلغ است.
 CREATE OR REPLACE FUNCTION public.calculate_stay_price(p_stay_id integer, p_check_in date, p_check_out date, p_guest_count integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -786,6 +810,8 @@ END;
 $function$
 
 -- [13/63] can_manage_stays()
+-- عنوان فارسی: can manage stays
+-- کاربرد: بررسی می‌کند کاربر واردشده و فعال، مجوز مدیریتی اقامتگاه‌ها را دارد یا نه.
 CREATE OR REPLACE FUNCTION public.can_manage_stays()
  RETURNS boolean
  LANGUAGE sql
@@ -801,6 +827,8 @@ AS $function$
 $function$
 
 -- [14/63] cancel_booking_by_guest(p_booking_id bigint)
+-- عنوان فارسی: cancel booking by guest
+-- کاربرد: لغو رزرو توسط صاحب رزرو، با بررسی مالکیت رزرو و وضعیت فعلی آن.
 CREATE OR REPLACE FUNCTION public.cancel_booking_by_guest(p_booking_id bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -846,6 +874,8 @@ END;
 $function$
 
 -- [15/63] cancel_payment_attempt(p_attempt_id uuid)
+-- عنوان فارسی: cancel payment attempt
+-- کاربرد: لغو تلاش پرداخت متعلق به کاربر و به‌روزرسانی وضعیت آن طبق چرخه پرداخت.
 CREATE OR REPLACE FUNCTION public.cancel_payment_attempt(p_attempt_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -927,6 +957,8 @@ END;
 $function$
 
 -- [16/63] capture_admin_activity()
+-- عنوان فارسی: capture admin activity
+-- کاربرد: ثبت خودکار رویداد فعالیت مدیر و جزئیات تغییرات رکورد برای گزارش فعالیت‌ها.
 CREATE OR REPLACE FUNCTION public.capture_admin_activity()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -1010,6 +1042,8 @@ end;
 $function$
 
 -- [17/63] claim_booking_email_events(p_limit integer)
+-- عنوان فارسی: claim booking email events
+-- کاربرد: برداشتن دسته‌ای از ایمیل‌های رزروِ آماده ارسال یا گیرکرده در پردازش، برای اجرای امن صف ارسال.
 CREATE OR REPLACE FUNCTION public.claim_booking_email_events(p_limit integer DEFAULT 15)
  RETURNS TABLE(id bigint, booking_id bigint, event_type text, payload jsonb, attempt_count integer)
  LANGUAGE sql
@@ -1027,6 +1061,8 @@ AS $function$
 $function$
 
 -- [18/63] complete_test_payment(p_attempt_id uuid)
+-- عنوان فارسی: complete test payment
+-- کاربرد: تکمیل پرداخت آزمایشی و به‌روزرسانی وضعیت تلاش پرداخت و رزرو مرتبط؛ بدون اتصال به درگاه واقعی.
 CREATE OR REPLACE FUNCTION public.complete_test_payment(p_attempt_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1192,6 +1228,8 @@ END;
 $function$
 
 -- [19/63] create_admin_task(p_title text, p_assigned_to uuid, p_priority text, p_description text, p_due_at timestamp with time zone)
+-- عنوان فارسی: create admin task
+-- کاربرد: ایجاد وظیفه مدیریتی و تعیین مسئول، اولویت، توضیحات و زمان سررسید.
 CREATE OR REPLACE FUNCTION public.create_admin_task(p_title text, p_assigned_to uuid, p_priority text DEFAULT 'medium'::text, p_description text DEFAULT NULL::text, p_due_at timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1231,6 +1269,8 @@ end;
 $function$
 
 -- [20/63] create_booking(p_stay_id integer, p_check_in date, p_check_out date, p_guest_count integer)
+-- عنوان فارسی: create booking
+-- کاربرد: ایجاد درخواست رزرو با محاسبه قیمت، کنترل ظرفیت و تداخل تاریخ و ذخیره جزئیات قیمت در رکورد رزرو.
 CREATE OR REPLACE FUNCTION public.create_booking(p_stay_id integer, p_check_in date, p_check_out date, p_guest_count integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1351,6 +1391,8 @@ END;
 $function$
 
 -- [21/63] create_city(p_name text, p_slug text, p_image_url text, p_is_northern boolean)
+-- عنوان فارسی: create city
+-- کاربرد: ایجاد شهر جدید با نام، شناسه متنی، تصویر و تعیین اینکه شهر در دسته شهرهای شمالی است یا نه.
 CREATE OR REPLACE FUNCTION public.create_city(p_name text, p_slug text, p_image_url text DEFAULT NULL::text, p_is_northern boolean DEFAULT false)
  RETURNS cities
  LANGUAGE plpgsql
@@ -1379,6 +1421,8 @@ END;
 $function$
 
 -- [22/63] create_payment_attempt(p_booking_id bigint)
+-- عنوان فارسی: create payment attempt
+-- کاربرد: ایجاد رکورد تلاش پرداخت برای رزرو متعلق به کاربر و کنترل وضعیت و مبلغ قابل پرداخت.
 CREATE OR REPLACE FUNCTION public.create_payment_attempt(p_booking_id bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1481,6 +1525,8 @@ END;
 $function$
 
 -- [23/63] create_stay_review(p_stay_id integer, p_rating integer, p_comment text)
+-- عنوان فارسی: create stay review
+-- کاربرد: ثبت امتیاز و نظر کاربر برای اقامتگاه با کنترل ورود کاربر و اعتبارسنجی نظر.
 CREATE OR REPLACE FUNCTION public.create_stay_review(p_stay_id integer, p_rating integer, p_comment text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1531,6 +1577,8 @@ end;
 $function$
 
 -- [24/63] delete_admin_task(p_task_id bigint)
+-- عنوان فارسی: delete admin task
+-- کاربرد: حذف وظیفه مدیریتی پس از بررسی مجوز مدیریت وظایف.
 CREATE OR REPLACE FUNCTION public.delete_admin_task(p_task_id bigint)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -1553,6 +1601,8 @@ end;
 $function$
 
 -- [25/63] delete_city(p_city_id integer)
+-- عنوان فارسی: delete city
+-- کاربرد: حذف شهر با کنترل دسترسی مدیر/مالک و اعتبارسنجی شناسه شهر.
 CREATE OR REPLACE FUNCTION public.delete_city(p_city_id integer)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -1578,6 +1628,8 @@ END;
 $function$
 
 -- [26/63] enqueue_booking_email_event(p_booking_id bigint, p_event_type text, p_event_key text)
+-- عنوان فارسی: enqueue booking email event
+-- کاربرد: افزودن رویداد ایمیل رزرو به صف ارسال؛ کلید یکتا مانع ثبت تکراری یک رویداد می‌شود.
 CREATE OR REPLACE FUNCTION public.enqueue_booking_email_event(p_booking_id bigint, p_event_type text, p_event_key text)
  RETURNS void
  LANGUAGE sql
@@ -1586,6 +1638,8 @@ CREATE OR REPLACE FUNCTION public.enqueue_booking_email_event(p_booking_id bigin
 AS $function$ insert into public.booking_email_events(booking_id,event_type,event_key) values(p_booking_id,p_event_type,p_event_key) on conflict(event_key) do nothing; $function$
 
 -- [27/63] expire_pending_bookings()
+-- عنوان فارسی: expire pending bookings
+-- کاربرد: پیداکردن و منقضی‌کردن رزروهای پرداخت‌نشده‌ای که مهلتشان تمام شده، با پردازش دسته‌ای و کنترل قفل رزرو.
 CREATE OR REPLACE FUNCTION public.expire_pending_bookings()
  RETURNS integer
  LANGUAGE plpgsql
@@ -1680,6 +1734,8 @@ END;
 $function$
 
 -- [28/63] get_admin_customers()
+-- عنوان فارسی: get admin customers
+-- کاربرد: دریافت فهرست مشتریان برای پنل مدیریت، با اجازه مشاهده برای مدیران مجاز و حساب دمو.
 CREATE OR REPLACE FUNCTION public.get_admin_customers()
  RETURNS TABLE(id uuid, full_name text, phone text, is_active boolean, created_at timestamp with time zone, bookings_count bigint, transactions_count bigint, successful_payments_count bigint, total_paid_amount numeric, last_payment_at timestamp with time zone)
  LANGUAGE plpgsql
@@ -1714,6 +1770,8 @@ end;
 $function$
 
 -- [29/63] get_admin_stay_reviews()
+-- عنوان فارسی: get admin stay reviews
+-- کاربرد: دریافت فهرست نظرات اقامتگاه‌ها برای پنل مدیریت و مشاهده توسط حساب دمو.
 CREATE OR REPLACE FUNCTION public.get_admin_stay_reviews()
  RETURNS TABLE(id integer, stay_id integer, stay_title text, user_id uuid, user_name text, avatar_url text, rating integer, comment text, created_at timestamp without time zone, is_verified boolean, is_visible boolean)
  LANGUAGE plpgsql
@@ -1752,6 +1810,8 @@ end;
 $function$
 
 -- [30/63] get_admin_support_tickets()
+-- عنوان فارسی: get admin support tickets
+-- کاربرد: دریافت فهرست تیکت‌های پشتیبانی و اطلاعات خلاصه آن‌ها برای پنل مدیریت.
 CREATE OR REPLACE FUNCTION public.get_admin_support_tickets()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1784,6 +1844,8 @@ end;
 $function$
 
 -- [31/63] get_admin_tasks()
+-- عنوان فارسی: get admin tasks
+-- کاربرد: دریافت وظایف پنل مدیریت بر اساس سطح دسترسی کاربر.
 CREATE OR REPLACE FUNCTION public.get_admin_tasks()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1833,6 +1895,8 @@ end;
 $function$
 
 -- [32/63] get_admin_transactions()
+-- عنوان فارسی: get admin transactions
+-- کاربرد: دریافت فهرست تراکنش‌ها و تلاش‌های پرداخت برای پنل مدیریت.
 CREATE OR REPLACE FUNCTION public.get_admin_transactions()
  RETURNS TABLE(id uuid, booking_id bigint, booking_code text, stay_id integer, stay_title text, user_id uuid, customer_name text, customer_phone text, amount bigint, provider text, status text, payment_reference text, failure_reason text, created_at timestamp with time zone, completed_at timestamp with time zone, check_in date, check_out date)
  LANGUAGE plpgsql
@@ -1872,6 +1936,8 @@ end;
 $function$
 
 -- [33/63] get_admin_user_directory()
+-- عنوان فارسی: get admin user directory
+-- کاربرد: دریافت فهرست کاربران و اطلاعات نقش/وضعیت آن‌ها برای مدیریت کاربران.
 CREATE OR REPLACE FUNCTION public.get_admin_user_directory()
  RETURNS TABLE(id uuid, email text, full_name text, phone text, role text, is_active boolean, can_manage_users boolean, can_manage_roles boolean, created_at timestamp with time zone, bookings_count bigint, transactions_count bigint, successful_payments_count bigint, total_paid_amount numeric, last_payment_at timestamp with time zone)
  LANGUAGE plpgsql
@@ -1917,6 +1983,8 @@ END;
 $function$
 
 -- [34/63] get_my_support_tickets()
+-- عنوان فارسی: get my support tickets
+-- کاربرد: دریافت تیکت‌های پشتیبانی متعلق به کاربر واردشده.
 CREATE OR REPLACE FUNCTION public.get_my_support_tickets()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1948,6 +2016,8 @@ end;
 $function$
 
 -- [35/63] get_my_transactions()
+-- عنوان فارسی: get my transactions
+-- کاربرد: دریافت تراکنش‌ها و تلاش‌های پرداخت مربوط به کاربر واردشده.
 CREATE OR REPLACE FUNCTION public.get_my_transactions()
  RETURNS TABLE(id uuid, booking_id bigint, booking_code text, stay_id integer, stay_title text, amount bigint, provider text, status text, payment_reference text, failure_reason text, created_at timestamp with time zone, completed_at timestamp with time zone, check_in date, check_out date)
  LANGUAGE plpgsql
@@ -1986,6 +2056,8 @@ end;
 $function$
 
 -- [36/63] get_stay_reviews(p_stay_id integer)
+-- عنوان فارسی: get stay reviews
+-- کاربرد: دریافت نظرات قابل‌نمایش یک اقامتگاه به همراه مشخصات نمایشی نویسنده و نشان مرتبط با رزرو.
 CREATE OR REPLACE FUNCTION public.get_stay_reviews(p_stay_id integer)
  RETURNS TABLE(id integer, rating integer, comment text, created_at timestamp without time zone, user_name text, avatar_url text, is_verified boolean, is_own boolean)
  LANGUAGE sql
@@ -2015,6 +2087,8 @@ AS $function$
 $function$
 
 -- [37/63] get_stay_unavailable_dates(p_stay_id integer)
+-- عنوان فارسی: get stay unavailable dates
+-- کاربرد: دریافت بازه‌های تاریخ اشغال اقامتگاه بر اساس رزروهای پرداخت‌شده یا ورودثبت‌شده.
 CREATE OR REPLACE FUNCTION public.get_stay_unavailable_dates(p_stay_id integer)
  RETURNS TABLE(check_in date, check_out date)
  LANGUAGE sql
@@ -2030,6 +2104,8 @@ AS $function$
 $function$
 
 -- [38/63] get_support_ticket_detail(p_ticket_id uuid)
+-- عنوان فارسی: get support ticket detail
+-- کاربرد: دریافت جزئیات یک تیکت و پیام‌های آن؛ دسترسی برای صاحب تیکت یا نیروی مجاز پشتیبانی است.
 CREATE OR REPLACE FUNCTION public.get_support_ticket_detail(p_ticket_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2068,6 +2144,8 @@ end;
 $function$
 
 -- [39/63] get_task_team_members()
+-- عنوان فارسی: get task team members
+-- کاربرد: دریافت اعضای تیم و اطلاعات لازم برای تخصیص وظایف.
 CREATE OR REPLACE FUNCTION public.get_task_team_members()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2111,6 +2189,8 @@ end;
 $function$
 
 -- [40/63] handle_booking_email_event()
+-- عنوان فارسی: handle booking email event
+-- کاربرد: تریگر داخلی رزرو؛ با ایجاد رزرو یا تغییر وضعیت آن، رویداد ایمیل مناسب را به صف اضافه می‌کند.
 CREATE OR REPLACE FUNCTION public.handle_booking_email_event()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2141,6 +2221,8 @@ end;
 $function$
 
 -- [41/63] handle_new_user()
+-- عنوان فارسی: handle new user
+-- کاربرد: تریگر ثبت‌نام؛ هنگام ایجاد کاربر در Auth، پروفایل اولیه او را با نقش مشتری می‌سازد.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2164,6 +2246,8 @@ END;
 $function$
 
 -- [42/63] handle_payment_email_event()
+-- عنوان فارسی: handle payment email event
+-- کاربرد: تریگر پرداخت؛ در صورت ناموفق‌شدن تلاش پرداخت، رویداد ایمیل اطلاع‌رسانی را در صف قرار می‌دهد.
 CREATE OR REPLACE FUNCTION public.handle_payment_email_event()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2179,6 +2263,8 @@ end;
 $function$
 
 -- [43/63] is_active_support_staff()
+-- عنوان فارسی: is active support staff
+-- کاربرد: بررسی می‌کند کاربر فعلی، عضو فعال تیم پشتیبانی با یکی از نقش‌های مجاز هست یا نه.
 CREATE OR REPLACE FUNCTION public.is_active_support_staff()
  RETURNS boolean
  LANGUAGE sql
@@ -2195,6 +2281,8 @@ AS $function$
 $function$
 
 -- [44/63] is_active_task_staff()
+-- عنوان فارسی: is active task staff
+-- کاربرد: بررسی می‌کند کاربر واردشده عضو فعال تیم مجاز برای مشاهده/کار با وظایف هست یا نه.
 CREATE OR REPLACE FUNCTION public.is_active_task_staff()
  RETURNS boolean
  LANGUAGE sql
@@ -2210,6 +2298,8 @@ AS $function$
 $function$
 
 -- [45/63] is_active_task_staff(p_user_id uuid)
+-- عنوان فارسی: is active task staff
+-- کاربرد: بررسی فعال‌بودن یک کاربر مشخص و اینکه نقش او برای فعالیت در بخش وظایف مجاز است یا نه.
 CREATE OR REPLACE FUNCTION public.is_active_task_staff(p_user_id uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -2225,6 +2315,8 @@ AS $function$
 $function$
 
 -- [46/63] is_article_manager()
+-- عنوان فارسی: is article manager
+-- کاربرد: بررسی می‌کند کاربر فعلی برای مدیریت مقالات و محتوای وبلاگ مجوز دارد یا نه.
 CREATE OR REPLACE FUNCTION public.is_article_manager()
  RETURNS boolean
  LANGUAGE sql
@@ -2240,6 +2332,8 @@ AS $function$
 $function$
 
 -- [47/63] is_read_only_viewer()
+-- عنوان فارسی: is read only viewer
+-- کاربرد: بررسی می‌کند حساب فعلی فعال و از نوع دموِ فقط‌خواندنی است یا نه.
 CREATE OR REPLACE FUNCTION public.is_read_only_viewer()
  RETURNS boolean
  LANGUAGE sql
@@ -2255,6 +2349,8 @@ AS $function$
 $function$
 
 -- [48/63] is_task_manager()
+-- عنوان فارسی: is task manager
+-- کاربرد: بررسی می‌کند کاربر فعلی مجوز مدیریتی لازم برای ایجاد یا حذف وظایف را دارد یا نه.
 CREATE OR REPLACE FUNCTION public.is_task_manager()
  RETURNS boolean
  LANGUAGE sql
@@ -2270,6 +2366,8 @@ AS $function$
 $function$
 
 -- [49/63] process_auto_booking_batch(p_stay_id integer)
+-- عنوان فارسی: process auto booking batch
+-- کاربرد: پردازش یک دسته رزرو خودکار برای اقامتگاه؛ درخواست‌های واجد شرایط را طبق تنظیمات و زمان‌بندی بررسی می‌کند.
 CREATE OR REPLACE FUNCTION public.process_auto_booking_batch(p_stay_id integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2398,6 +2496,8 @@ END;
 $function$
 
 -- [50/63] process_due_auto_booking_batches()
+-- عنوان فارسی: process due auto booking batches
+-- کاربرد: پیداکردن و اجرای دسته‌های رزرو خودکاری که زمان پردازششان رسیده است.
 CREATE OR REPLACE FUNCTION public.process_due_auto_booking_batches()
  RETURNS integer
  LANGUAGE plpgsql
@@ -2424,6 +2524,8 @@ END;
 $function$
 
 -- [51/63] protect_profile_permissions()
+-- عنوان فارسی: protect profile permissions
+-- کاربرد: تریگر حفاظتی پروفایل؛ از تغییر مستقیم نقش و وضعیت فعال‌بودن حساب از سمت کلاینت جلوگیری می‌کند.
 CREATE OR REPLACE FUNCTION public.protect_profile_permissions()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2447,6 +2549,8 @@ END;
 $function$
 
 -- [52/63] refresh_stay_review_stats(p_stay_id integer)
+-- عنوان فارسی: refresh stay review stats
+-- کاربرد: به‌روزرسانی میانگین امتیاز و تعداد نظرات اقامتگاه بر اساس نظرات قابل‌نمایش.
 CREATE OR REPLACE FUNCTION public.refresh_stay_review_stats(p_stay_id integer)
  RETURNS void
  LANGUAGE sql
@@ -2471,6 +2575,8 @@ AS $function$
 $function$
 
 -- [53/63] reject_booking(p_booking_id bigint, p_reason text)
+-- عنوان فارسی: reject booking
+-- کاربرد: رد درخواست رزرو توسط نقش مجاز و ثبت دلیل رد، با کنترل مالکیت/وضعیت و دسترسی.
 CREATE OR REPLACE FUNCTION public.reject_booking(p_booking_id bigint, p_reason text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2529,6 +2635,8 @@ END;
 $function$
 
 -- [54/63] reject_read_only_viewer_mutation()
+-- عنوان فارسی: reject read only viewer mutation
+-- کاربرد: تریگر امنیتی؛ هر عملیات تغییردهنده حساب دمو را مسدود می‌کند.
 CREATE OR REPLACE FUNCTION public.reject_read_only_viewer_mutation()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2545,6 +2653,8 @@ END;
 $function$
 
 -- [55/63] select_optimal_bookings(p_stay_id integer)
+-- عنوان فارسی: select optimal bookings
+-- کاربرد: انتخاب مجموعه مناسب درخواست‌های رزرو برای پردازش خودکار، با درنظرگرفتن بازه‌ها و معیارهای اولویت.
 CREATE OR REPLACE FUNCTION public.select_optimal_bookings(p_stay_id integer)
  RETURNS bigint[]
  LANGUAGE plpgsql
@@ -2732,6 +2842,8 @@ END;
 $function$
 
 -- [56/63] set_articles_updated_at()
+-- عنوان فارسی: set articles updated at
+-- کاربرد: تریگر مقالات؛ هنگام ویرایش مقاله، زمان updated_at را به زمان فعلی تغییر می‌دهد.
 CREATE OR REPLACE FUNCTION public.set_articles_updated_at()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -2744,6 +2856,8 @@ end;
 $function$
 
 -- [57/63] set_auto_booking_enabled(p_enabled boolean)
+-- عنوان فارسی: set auto booking enabled
+-- کاربرد: فعال یا غیرفعال‌کردن قابلیت رزرو خودکار با بررسی هویت، نقش و وضعیت فعال کاربر.
 CREATE OR REPLACE FUNCTION public.set_auto_booking_enabled(p_enabled boolean)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -2782,6 +2896,8 @@ END;
 $function$
 
 -- [58/63] submit_support_ticket(p_full_name text, p_email text, p_subject text, p_message text)
+-- عنوان فارسی: submit support ticket
+-- کاربرد: ثبت تیکت جدید پشتیبانی با اعتبارسنجی نام، ایمیل، موضوع و متن پیام؛ برای کاربر واردشده یا مهمان طبق منطق تابع.
 CREATE OR REPLACE FUNCTION public.submit_support_ticket(p_full_name text, p_email text, p_subject text, p_message text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2818,6 +2934,8 @@ end;
 $function$
 
 -- [59/63] update_admin_task(p_task_id bigint, p_title text, p_assigned_to uuid, p_priority text, p_description text, p_due_at timestamp with time zone, p_status text)
+-- عنوان فارسی: update admin task
+-- کاربرد: ویرایش مشخصات وظیفه مدیریتی شامل عنوان، مسئول، اولویت، توضیحات، سررسید و وضعیت.
 CREATE OR REPLACE FUNCTION public.update_admin_task(p_task_id bigint, p_title text, p_assigned_to uuid, p_priority text, p_description text DEFAULT NULL::text, p_due_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_status text DEFAULT 'todo'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2866,6 +2984,8 @@ end;
 $function$
 
 -- [60/63] update_admin_task_status(p_task_id bigint, p_status text)
+-- عنوان فارسی: update admin task status
+-- کاربرد: تغییر وضعیت یک وظیفه به یکی از وضعیت‌های مجاز و کنترل دسترسی عضو فعال تیم.
 CREATE OR REPLACE FUNCTION public.update_admin_task_status(p_task_id bigint, p_status text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2902,6 +3022,8 @@ end;
 $function$
 
 -- [61/63] update_city(p_city_id integer, p_name text, p_slug text, p_image_url text, p_is_northern boolean)
+-- عنوان فارسی: update city
+-- کاربرد: ویرایش اطلاعات شهر شامل نام، شناسه متنی، تصویر و دسته‌بندی شمالی‌بودن، با دسترسی مدیر/مالک.
 CREATE OR REPLACE FUNCTION public.update_city(p_city_id integer, p_name text, p_slug text, p_image_url text DEFAULT NULL::text, p_is_northern boolean DEFAULT false)
  RETURNS cities
  LANGUAGE plpgsql
@@ -2933,6 +3055,8 @@ END;
 $function$
 
 -- [62/63] update_settings(p_settings jsonb)
+-- عنوان فارسی: update settings
+-- کاربرد: به‌روزرسانی تنظیمات سامانه با کنترل نقش و اعتبارسنجی کلیدها و مقادیر مجاز.
 CREATE OR REPLACE FUNCTION public.update_settings(p_settings jsonb)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -3096,6 +3220,8 @@ END;
 $function$
 
 -- [63/63] update_updated_at()
+-- عنوان فارسی: update updated at
+-- کاربرد: تریگر عمومی؛ هنگام ویرایش رکورد، مقدار updated_at را با زمان فعلی جایگزین می‌کند.
 CREATE OR REPLACE FUNCTION public.update_updated_at()
  RETURNS trigger
  LANGUAGE plpgsql
