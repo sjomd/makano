@@ -1,15 +1,9 @@
--- MAKANO: استخراج تعریف واقعی توابع دیتابیس Supabase
--- Project: xtcwvhvssiltpbwgjjey
--- Extracted: 2026-12-29
--- Source: pg_get_functiondef(pg_proc.oid)
--- تعداد توابع و overloadها: 63
---
--- هشدار مهم:
--- این فایل snapshot تعاریف فعلی توابع schema public است؛ اجرای یک‌جای آن به‌عنوان migration توصیه نمی‌شود.
--- این خروجی به‌تنهایی شامل GRANT/REVOKE، policyهای RLS، تعریف triggerها و وابستگی‌های جدول/نوع نیست.
--- قبل از restore یا اعمال روی محیط دیگر، ابتدا schema و وابستگی‌ها را همسان‌سازی و دسترسی‌ها را جداگانه ممیزی کنید.
---
--- هر تابع با نام و identity arguments اصلی دیتابیس مشخص شده است.
+-- MAKANO: complete public PostgreSQL function definitions
+-- Extracted from live Supabase project xtcwvhvssiltpbwgjjey on 2026-12-29.
+-- Includes every public-schema function returned by pg_proc at extraction time,
+-- including overloaded signatures. Definitions are reconstructed by pg_get_functiondef().
+-- Not included: GRANT/REVOKE, trigger bindings, RLS policies, indexes, extensions,
+-- table/type DDL, or migration history. Review dependencies/security before applying.
 
 -- [1/63] add_support_ticket_message(p_ticket_id uuid, p_message text)
 CREATE OR REPLACE FUNCTION public.add_support_ticket_message(p_ticket_id uuid, p_message text)
