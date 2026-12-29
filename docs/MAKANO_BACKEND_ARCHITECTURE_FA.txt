@@ -1,0 +1,667 @@
+مکانو | مستند جامع معماری، پایگاه داده، امنیت و اتوماسیون
+========================================================
+
+نسخه مستند: 2026-12-29
+مخزن کد: sjomd/makano
+پروژه Supabase بررسی‌شده: xtcwvhvssiltpbwgjjey (Makano-projext)
+
+هدف و روش تهیه
+-------------
+این مستند برای توضیح جامع بخش‌های سمت سرور مکانو تهیه شده است: ساختار جداول، روابط داده، احراز هویت، نقش‌ها، RLS، توابع SQL/RPC، Triggerها، Storage، Edge Functionها، Cron Jobها، صف ایمیل، چرخه رزرو، تداخل تاریخ، قفل تقویم، پرداخت آزمایشی و اتوماسیون انتخاب درخواست‌های رزرو.
+
+مبنای مستند، ساختار زنده دیتابیس و فهرست Migrationهای ثبت‌شده در Supabase و کد Edge Functionهای Deployشده در زمان بررسی است. این سند جایگزین فایل Migration یا کد اجرایی نیست. هرجا بین تاریخچه Migration و وضعیت زنده تفاوت دیده شده، آن تفاوت جداگانه ذکر شده است.
+
+نکته مهم درباره دامنه
+--------------------
+این مستند همه جدول‌های برنامه در schema عمومی public را پوشش می‌دهد و جدول‌های داخلی مدیریت‌شده توسط Supabase مانند auth.users را فقط در حد نقش معماری معرفی می‌کند. جدول‌های داخلی schemaهای auth، storage، vault و cron متعلق به زیرساخت Supabase/PostgreSQL هستند و فهرست کامل ستون‌های آن‌ها موضوع این مستند کاربردی نیست.
+
+۱. نمای کلی معماری
+------------------
+مکانو یک سامانه خصوصی رزرو اقامتگاه است، نه بازارگاه عمومی چندمیزبانه.
+
+اجزای اصلی:
+- React/Vite: رابط کاربری سایت و پنل‌های کاربر و مدیریت.
+- Supabase Auth: ثبت‌نام، ورود، نشست و JWT.
+- PostgreSQL: داده‌ها، قوانین کسب‌وکار، رزرو، قیمت، نقش‌ها و تاریخچه.
+- RLS: کنترل دسترسی سطح ردیف برای درخواست‌های Data API.
+- SQL Functions / RPC: اجرای عملیات حساس و تراکنشی در دیتابیس.
+- Database Triggers: اجرای واکنش خودکار هنگام درج/تغییر/حذف داده.
+- Supabase Storage: فایل‌های تصویر.
+- Supabase Edge Functions: پردازش ایمیل ورودی/خروجی، اعلان رزرو و واردکردن تصاویر.
+- pg_cron: اجرای دوره‌ای کارهای زمان‌بندی‌شده.
+- pg_net: ارسال HTTP از دیتابیس به Edge Function.
+- Supabase Vault: نگهداری رمزها و کلیدهای مورد استفاده Cron.
+
+مسیرهای مهم در مخزن:
+- supabase/migrations/: تاریخچه تغییرات ساختار دیتابیس.
+- supabase/functions/: سورس Edge Functionها.
+- docs/: مستندات پروژه.
+
+۲. جداول برنامه در schema public
+--------------------------------
+در بررسی زنده، ۲۵ جدول برنامه در public مشاهده شد.
+
+۲.۱. هویت، کاربران و دسترسی
+---------------------------
+profiles
+- پروفایل تکمیلی متناظر با auth.users.
+- فیلدهای مهم: id، full_name، phone، avatar_url، national_code، iban، role، is_active، can_manage_users، can_manage_roles، created_at، updated_at.
+- نقش پیش‌فرض حساب تازه‌ثبت‌نام‌شده customer است.
+- نقش و فعال‌بودن از دیتابیس خوانده می‌شوند؛ user_metadata قابل اعتماد برای اعطای نقش نیست.
+
+admin_activity_logs
+- تاریخچه فعالیت مدیریتی.
+- فیلدهای مهم: actor_id، actor_name، actor_role، action، entity، entity_id، summary، changed_fields، old_values، new_values، created_at.
+- رویدادها از Trigger capture_admin_activity تولید می‌شوند؛ خواندن برای کارکنان مدیریتی فعال و نقش فقط‌خواندنی طبق Policyهای موجود کنترل می‌شود.
+
+۲.۲. اقامتگاه‌ها و داده‌های مرجع
+--------------------------------
+stays
+- اطلاعات اصلی اقامتگاه و داده‌های مورد استفاده برای نمایش، جست‌وجو و رزرو.
+- دارای شناسه اقامتگاه و ارتباط با شهر، نوع ملک و نوع منطقه؛ جزئیات کامل ستون‌ها در ساختار زنده جدول و Migrationهای مربوط نگهداری می‌شود.
+- درج و ویرایش مدیریتی از مسیر RPCهای مدیریت اقامتگاه انجام می‌شود.
+
+stay_images
+- تصاویر گالری اقامتگاه، نشانی تصویر و ترتیب نمایش؛ با stay_id به اقامتگاه مرتبط است.
+
+cities
+- شهرها؛ شامل id، name، slug، image_url، is_northern و created_at.
+
+property_types
+- فرهنگ نوع ملک؛ name و slug.
+
+region_types
+- فرهنگ نوع منطقه؛ name و slug.
+
+amenities
+- فرهنگ امکانات اقامتگاه.
+
+rules
+- فرهنگ قوانین اقامتگاه.
+
+property_amenity
+- جدول واسط ارتباط اقامتگاه و امکانات؛ property_id و amenity_id.
+
+property_rule
+- جدول واسط ارتباط اقامتگاه و قوانین؛ property_id و rule_id.
+
+properties
+- جدول قدیمی/موازی اطلاعات ملک که در دیتابیس زنده وجود دارد و در بعضی ارتباط‌ها و Policyها دیده می‌شود. نباید بدون بررسی وابستگی‌ها با stays یکی فرض یا حذف شود.
+
+holidays
+- تقویم تعطیلات؛ holiday_date، title، jalali_date و created_at.
+- در محاسبه نرخ تعطیلات و نمایش/مدیریت تقویم استفاده می‌شود.
+
+home_category_backgrounds
+- تصویر پس‌زمینه دسته‌بندی‌های صفحه اصلی.
+- کلید دسته‌بندی، image_url، storage_path و updated_at را نگه می‌دارد.
+
+۲.۳. رزرو، پرداخت و اتوماسیون
+-----------------------------
+bookings
+- جدول مرکزی رزرو.
+- فیلدهای هویتی و زمانی: id، booking_code، stay_id، user_id، check_in، check_out، guest_count.
+- فیلدهای Snapshot قیمت: base_price_per_night، base_amount، weekend_markup_amount، holiday_markup_amount، extra_guest_amount، discount_amount، total_amount، weekend_markup_percent، holiday_markup_percent، extra_guest_price_per_night.
+- فیلدهای چرخه رزرو: status، approved_at، expires_at، payment_reference، paid_at، cancelled_at، cancellation_reason، created_at، updated_at.
+- قیمت در زمان ایجاد رزرو ثبت می‌شود تا تغییر تنظیمات بعدی مبلغ رزرو قبلی را بازنویسی نکند.
+
+payment_attempts
+- هر تلاش پرداخت آزمایشی؛ شامل booking_id، user_id، provider، amount، status، payment_reference، failure_reason، created_at و completed_at.
+- provider فعلی مسیر تست test_gateway است.
+- دسترسی مستقیم anon و authenticated با Policy منع شده و عملیات از RPC کنترل‌شده انجام می‌شود.
+
+booking_email_events
+- صف پایدار رویدادهای ایمیل رزرو.
+- فیلدها: id، booking_id، event_type، event_key، payload، status، attempt_count، next_attempt_at، claimed_at، sent_at، provider_message_id، last_error و created_at.
+- event_key برای جلوگیری از ثبت چندباره یک رویداد منطقی استفاده می‌شود.
+- وضعیت‌های صف شامل pending، processing، sent و failed هستند.
+
+auto_booking_batches
+- صف/زمان‌بندی تجمیعی اتوماسیون درخواست‌های رزرو برای هر اقامتگاه.
+- فیلدها: stay_id، started_at، process_at، created_at.
+- برای هر اقامتگاه یک Batch فعال نگهداری می‌شود؛ درخواست‌های جدید در پنجره زمانی مشخص در یک نوبت بررسی می‌شوند.
+- دسترسی مستقیم کلاینت با Policy صریحاً رد شده است.
+- این جدول در دیتابیس زنده وجود دارد؛ اما در فهرست Migrationهای ثبت‌شده‌ای که در زمان بررسی از Supabase دریافت شد، Migration مستقلی با نام auto booking دیده نشد. این یک اختلاف قابل پیگیری میان وضعیت زنده و تاریخچه Migration است و باید قبل از بازسازی محیط جدید تعیین تکلیف شود.
+
+settings
+- تنظیمات سراسری با رکورد id=1.
+- فیلدهای مهم: weekend_markup_percent، holiday_markup_percent، platform_commission_percent، default_check_in، default_check_out، min_nights_limit، support_phone، extraGuest_markup_percent و auto_booking_enabled.
+- نکته نام‌گذاری: extraGuest_markup_percent در منطق فعلی مبلغ ثابت پولی هر مهمان اضافه است، نه درصد.
+- در زمان بررسی زنده، RLS این جدول غیرفعال بود، هرچند Policy ثبت‌شده برای نقش demo وجود داشت. تا فعال‌سازی RLS و آزمون مجدد، Policy روی این جدول عملاً محافظت ردیفی اعمال نمی‌کند.
+
+۲.۴. حساب کاربری و تعامل
+------------------------
+favorites
+- علاقه‌مندی کاربران؛ user_id و stay_id و created_at.
+- کاربر فقط علاقه‌مندی‌های خودش را می‌خواند، اضافه یا حذف می‌کند.
+
+reviews
+- نظر و امتیاز اقامتگاه؛ stay_id، user_id، rating، comment، created_at و is_visible.
+- نمایش عمومی محدود به نظرهای قابل مشاهده است؛ ثبت نظر از RPC کنترل‌شده انجام می‌شود.
+
+۲.۵. محتوا
+-----------
+articles
+- محتوای بلاگ؛ title، slug، category، status، excerpt، content، views، created_by، created_at، updated_at، published_at و cover_image.
+- وضعیت انتشار تعیین می‌کند مقاله برای عموم قابل خواندن باشد یا فقط مدیر محتوا.
+- Trigger set_articles_updated_at زمان updated_at را هنگام UPDATE تازه می‌کند.
+
+۲.۶. پشتیبانی
+-------------
+support_tickets
+- اطلاعات اصلی درخواست پشتیبانی، کاربر/فرستنده، ایمیل، موضوع، وضعیت، اولویت، شماره تیکت و اطلاعات مسیر پاسخ ایمیلی.
+- دسترسی خواندن برای مالک تیکت یا کارکنان فعال پشتیبانی طبق Policy کنترل می‌شود.
+
+support_ticket_messages
+- پیام‌های رفت‌وبرگشت تیکت؛ ticket_id، sender_id، sender_type، message و شناسه پیام ایمیل ورودی در صورت وجود.
+- مالک تیکت و کارکنان پشتیبانی مجاز به خواندن پیام‌ها هستند.
+
+۲.۷. وظایف تیم
+--------------
+tasks
+- وظایف داخلی؛ عنوان، شرح، مسئول، اولویت، وضعیت، سررسید و زمان‌های ایجاد/به‌روزرسانی/تکمیل.
+- مدیر وظایف می‌تواند وظایف را مدیریت کند؛ عضو فعال تیم طبق Policy و RPC فقط وظایف تخصیص‌یافته را می‌بیند و وضعیت مجاز آن‌ها را به‌روزرسانی می‌کند.
+
+۳. روابط کلیدی داده
+-------------------
+- auth.users.id ← profiles.id
+- auth.users.id ← bookings.user_id
+- auth.users.id ← favorites.user_id
+- auth.users.id ← reviews.user_id
+- auth.users.id ← payment_attempts.user_id
+- stays.id ← bookings.stay_id
+- stays.id ← stay_images.stay_id
+- stays.id ← reviews.stay_id
+- stays.id ← favorites.stay_id
+- property_types.id و region_types.id ← مراجع نوع ملک و منطقه در داده اقامتگاه
+- جدول‌های property_amenity و property_rule روابط چندبه‌چند با فرهنگ امکانات و قوانین را نگه می‌دارند.
+- bookings.id ← payment_attempts.booking_id
+- bookings.id ← booking_email_events.booking_id
+- support_tickets.id ← support_ticket_messages.ticket_id
+- profiles.id ← tasks.assigned_to (در مدل تخصیص وظایف)
+
+توجه: برای تعیین جزئیات دقیق همه Foreign Keyها و رفتار ON DELETE باید به تعریف فعلی constraintها در دیتابیس و Migrationها رجوع کرد؛ این بخش روابط مفهومی اصلی را نشان می‌دهد و جایگزین DDL کامل نیست.
+
+۴. احراز هویت و چرخه حساب
+-------------------------
+- ثبت‌نام و ورود با Supabase Auth انجام می‌شود.
+- پس از ایجاد auth.users، Trigger مربوطه تابع handle_new_user را اجرا می‌کند تا profiles متناظر ساخته شود.
+- نقش اولیه customer است.
+- auth.uid() شناسه کاربر درخواست جاری را از JWT معتبر استخراج می‌کند.
+- عملیات حساس باید وجود کاربر و مجوز نقش/فعال‌بودن او را سمت دیتابیس بررسی کند.
+- اطلاعات قابل تغییر توسط کاربر در raw_user_meta_data نباید مبنای اعطای دسترسی مدیریتی باشد.
+- نقش‌ها در profiles نگهداری می‌شوند.
+
+۵. نقش‌ها و مدل مجوز
+--------------------
+نقش‌های اصلی موجود در مدل برنامه:
+- customer: کاربر عادی؛ دسترسی به داده‌های متعلق به خودش و عملیات مجاز کاربری.
+- admin: مدیریت بخش‌های مدیریتی مجاز.
+- owner: دسترسی مدیریتی سطح بالا طبق کنترل هر RPC.
+- developer: دسترسی فنی/مدیریتی در بخش‌هایی که صریحاً در مجوز تابع آمده است.
+- blogger: مدیریت محتوا از مسیر is_article_manager و Policyهای articles.
+- demo: حساب مشاهده‌گر فقط‌خواندنی در منطق تابع is_read_only_viewer فعلی.
+
+نکته نام‌گذاری مهم:
+در تاریخچه توسعه از عنوان viewer نیز استفاده شده، اما تابع زنده is_read_only_viewer در زمان بررسی مقدار role برابر demo را بررسی می‌کرد. Migrationهای unify_demo_and_read_only_viewer_role و مرتبط با demo نیز در تاریخچه وجود دارند. بنابراین در مستند و منطق اجرایی، معیار واقعی تابع دیتابیس است و نباید بدون بازبینی تابع و داده‌ها صرفاً به نام viewer تکیه کرد.
+
+کنترل فقط‌خواندنی:
+- Policyهای SELECT برای خواندن بخش‌های مدیریتی در جداول مشخص وجود دارد.
+- Trigger reject_read_only_viewer_mutation روی جداول متعدد عملیات INSERT/UPDATE/DELETE نقش فقط‌خواندنی را رد می‌کند.
+- محدودیت UI به‌تنهایی کافی نیست؛ کنترل دیتابیس لایه اصلی دفاع است.
+- در برخی جداول داخلی مانند auto_booking_batches و payment_attempts، دسترسی مستقیم کلاینت با Policy false مسدود است.
+
+مجوزهای تخصصی:
+- can_manage_stays(): مجوز مدیریت اقامتگاه.
+- is_article_manager(): مجوز مدیریت مقاله.
+- is_task_manager(): مجوز مدیریت وظایف.
+- is_active_task_staff(): عضویت فعال تیم وظایف.
+- is_active_support_staff(): عضویت فعال تیم پشتیبانی.
+- is_read_only_viewer(): تشخیص حساب مشاهده‌گر فقط‌خواندنی.
+
+۶. RLS و سیاست‌های امنیتی
+-------------------------
+RLS کنترل می‌کند هر نقش/کاربر چه ردیف‌هایی را از طریق Data API بخواند یا تغییر دهد. داشتن JWT به معنی دسترسی به همه داده‌ها نیست.
+
+الگوهای موجود:
+- داده خصوصی کاربر با auth.uid() = user_id محدود می‌شود.
+- داده عمومی مانند اقامتگاه‌های قابل نمایش، شهرها، امکانات، قوانین و تعطیلات Policy خواندن عمومی دارد.
+- نظرها برای عموم فقط در صورت is_visible=true قابل مشاهده‌اند.
+- مقاله‌ها برای anon فقط در وضعیت published قابل خواندن‌اند.
+- رزروها برای مالک رزرو و نقش‌های مدیریتی فعال قابل خواندن‌اند.
+- payment_attempts و auto_booking_batches دسترسی مستقیم عمومی/کاربر عادی ندارند.
+- تیکت‌ها و پیام‌ها فقط برای مالک یا پشتیبان فعال قابل خواندن‌اند.
+- Policyهای مدیریتی با نقش/فعال‌بودن از profiles یا helper functionهای کنترل مجوز تصمیم می‌گیرند.
+
+هشدار امنیتی قطعی زمان بررسی:
+- جدول public.settings در دیتابیس زنده RLS غیرفعال داشت، در حالی که Policy «Demo can read settings» وجود داشت. Policy بدون ENABLE ROW LEVEL SECURITY اعمال نمی‌شود. این مورد در گزارش امنیتی Supabase با شدت Critical دیده شده بود.
+- این مستند هیچ تغییر امنیتی در دیتابیس اعمال نکرده است. فعال‌کردن RLS باید با بررسی مسیرهای خواندن تنظیمات، RPCها، نقش demo و آزمون رگرسیون انجام شود.
+
+موارد دیگر گزارش امنیتی که باید پیگیری شوند:
+- چند تابع SECURITY DEFINER برای anon قابل اجرا گزارش شده بودند؛ هرکدام باید با بررسی بدنه و GRANT/REVOKE تعیین تکلیف شوند. ممکن است بعضی توابع عمداً عمومی باشند.
+- Leaked Password Protection در تنظیمات Auth غیرفعال گزارش شده بود.
+- pg_net در schema عمومی نصب است و Advisor انتقال آن به schema مناسب را پیشنهاد کرده بود.
+- این هشدارها به‌تنهایی اثبات نفوذ نیستند.
+
+اصول امنیتی:
+- service_role و secret key هرگز نباید در مرورگر یا متغیرهای VITE_* قرار گیرند.
+- SECURITY DEFINER به‌معنی امن‌بودن خودکار تابع نیست؛ بدنه باید احراز هویت، نقش، ورودی‌ها و search_path را کنترل کند.
+- برای UPDATE در RLS هم USING و هم WITH CHECK باید متناسب با مدل مالکیت تعریف شوند.
+- Storage نیز به Policyهای storage.objects وابسته است؛ عمومی بودن Bucket فقط دسترسی خواندن فایل را عمومی می‌کند و نباید مجوز نوشتن عمومی ایجاد کند.
+
+۷. RPCها و توابع دیتابیس
+------------------------
+فهرست زیر از توابع زنده public در زمان بررسی استخراج شده است. توابع trigger/helper نیز آورده شده‌اند تا فهرست صرفاً به RPCهای فرانت‌اند محدود نباشد.
+
+۷.۱. اقامتگاه و شهر
+- admin_create_stay(p_stay, p_amenity_ids, p_rule_ids): اعتبارسنجی و ساخت اقامتگاه و روابط امکانات/قوانین.
+- admin_update_stay(p_stay_id, p_stay, p_amenity_ids, p_rule_ids): ویرایش اقامتگاه و بازسازی روابط امکانات/قوانین.
+- can_manage_stays(): helper مجوز مدیریت اقامتگاه.
+- create_city(...): ساخت شهر با بررسی نقش.
+- update_city(...): ویرایش شهر با بررسی نقش و داده.
+- delete_city(p_city_id): حذف شهر با کنترل مدیریتی.
+
+۷.۲. قیمت و رزرو
+- calculate_stay_price(p_stay_id, p_check_in, p_check_out, p_guest_count): محاسبه authoritative قیمت در دیتابیس.
+- create_booking(p_stay_id, p_check_in, p_check_out, p_guest_count): ایجاد رزرو با auth.uid، قفل هم‌زمانی، محاسبه قیمت و Snapshot.
+- approve_booking(p_booking_id): تأیید دستی درخواست؛ انتقال به pending_payment و ایجاد مهلت ۳۰ دقیقه‌ای.
+- reject_booking(p_booking_id, p_reason): رد درخواست pending_approval با دلیل اجباری.
+- cancel_booking_by_guest(p_booking_id): لغو رزرو توسط مالک با کنترل وضعیت و مالکیت.
+- admin_manage_booking(p_booking_id, p_action, p_reason): عملیات مدیریتی مانند لغو، ثبت ورود و تکمیل اقامت.
+- expire_pending_bookings(): انقضای خودکار رزروهای pending_payment که expires_at آن‌ها گذشته است.
+- get_stay_unavailable_dates(p_stay_id): برگرداندن بازه‌های قطعی آینده برای نمایش تقویم؛ وضعیت‌های paid و checked_in را لحاظ می‌کند.
+
+۷.۳. پرداخت
+- create_payment_attempt(p_booking_id): ساخت تلاش پرداخت برای رزرو مجاز.
+- complete_test_payment(p_attempt_id): تکمیل پرداخت آزمایشی؛ فقط test_gateway، کنترل مالکیت، مبلغ، وضعیت، مهلت و availability.
+- cancel_payment_attempt(p_attempt_id): لغو تلاش پرداخت مجاز.
+
+۷.۴. صف ایمیل رزرو
+- enqueue_booking_email_event(p_booking_id, p_event_type, p_event_key): ثبت رویداد در صف با کلید idempotency.
+- claim_booking_email_events(p_limit): claim دسته‌ای رویدادهای قابل پردازش با FOR UPDATE SKIP LOCKED؛ batch بین ۱ تا ۵۰ و پیش‌فرض ۱۵؛ رویداد processing قدیمی‌تر از ۱۵ دقیقه نیز قابل claim مجدد است.
+- handle_booking_email_event(): Trigger Function برای تولید رویداد ایمیل هنگام ایجاد رزرو یا تغییر وضعیت.
+- handle_payment_email_event(): Trigger Function برای تولید اعلان payment_failed.
+
+۷.۵. اتوماسیون انتخاب درخواست
+- set_auto_booking_enabled(p_enabled): فعال/غیرفعال‌کردن اتوماسیون با کنترل نقش مدیریتی.
+- process_due_auto_booking_batches(): پردازش Batchهای سررسیدشده.
+- process_auto_booking_batch(p_stay_id): انتخاب درخواست‌های مناسب یک اقامتگاه و انتقال منتخب‌ها به pending_payment.
+- select_optimal_bookings(p_stay_id): انتخاب ترکیب غیرمتداخل درخواست‌ها با برنامه‌ریزی پویا.
+
+۷.۶. کاربران و داشبورد
+- get_admin_customers(): آمار مشتریان و پرداخت‌هایشان برای داشبورد.
+- get_admin_user_directory(): فهرست مدیریتی کاربران، نقش‌ها و آمار.
+- admin_update_user_role(p_user_id, p_role): تغییر نقش با اعتبارسنجی و محدودیت‌های مدیریتی.
+- admin_set_user_active(p_user_id, p_is_active): فعال/غیرفعال‌کردن حساب.
+- admin_update_user_permissions(...): تغییر پرچم‌های مدیریت کاربران/نقش‌ها.
+- protect_profile_permissions(): Trigger Function محافظت از فیلدهای حساس پروفایل.
+
+۷.۷. نظرات
+- create_stay_review(p_stay_id, p_rating, p_comment): ثبت نظر با کنترل سمت دیتابیس.
+- get_stay_reviews(p_stay_id): دریافت نظرات قابل نمایش و اطلاعات نویسنده.
+- get_admin_stay_reviews(): فهرست مدیریتی نظرات.
+- admin_set_stay_review_visibility(p_review_id, p_is_visible): نمایش/عدم نمایش نظر.
+- admin_delete_stay_review(p_review_id): حذف نظر.
+- refresh_stay_review_stats(p_stay_id): به‌روزرسانی آمار مرتبط با نظر.
+
+۷.۸. پشتیبانی
+- submit_support_ticket(...): ثبت تیکت از فرم عمومی/کاربری با اعتبارسنجی.
+- add_support_ticket_message(p_ticket_id, p_message): افزودن پیام با کنترل مالکیت/نقش.
+- admin_update_support_ticket(p_ticket_id, p_status, p_priority): مدیریت وضعیت و اولویت.
+- get_my_support_tickets(): تیکت‌های کاربر جاری.
+- get_support_ticket_detail(p_ticket_id): جزئیات تیکت مجاز.
+- get_admin_support_tickets(): فهرست مدیریتی تیکت‌ها.
+- is_active_support_staff(): helper مجوز کارکنان پشتیبانی.
+
+۷.۹. وظایف تیم
+- create_admin_task(...): ساخت وظیفه توسط مدیر مجاز.
+- update_admin_task(...): ویرایش وظیفه توسط مدیر وظایف.
+- update_admin_task_status(p_task_id, p_status): تغییر وضعیت مجاز برای مدیر یا مسئول وظیفه.
+- delete_admin_task(p_task_id): حذف وظیفه با کنترل مجوز.
+- get_admin_tasks(): دریافت وظایف قابل مشاهده مدیریتی.
+- get_task_team_members(): فهرست اعضای تیم.
+- is_task_manager(): helper مدیر وظایف.
+- is_active_task_staff(...): helper عضویت فعال تیم.
+
+۷.۱۰. تنظیمات، مقاله و لاگ
+- update_settings(p_settings): تغییر whitelist تنظیمات با اعتبارسنجی نقش و مقادیر.
+- is_article_manager(): helper مجوز مدیریت محتوا.
+- set_articles_updated_at(): Trigger Function به‌روزرسانی updated_at مقاله.
+- capture_admin_activity(): Trigger Function ثبت رویداد مدیریتی.
+- reject_read_only_viewer_mutation(): Trigger Function جلوگیری از تغییر داده توسط demo/مشاهده‌گر.
+- handle_new_user(): ساخت پروفایل هنگام ثبت‌نام.
+- update_updated_at(): Trigger Function عمومی به‌روزرسانی updated_at.
+
+۸. منطق قیمت‌گذاری
+------------------
+تابع calculate_stay_price منبع معتبر محاسبه قیمت است؛ فرانت‌اند نباید مبلغ نهایی ارسالی خودش را مبنای اعتماد دیتابیس قرار دهد.
+
+قواعد مشاهده‌شده:
+- تعداد شب = check_out - check_in.
+- شب خروج محاسبه نمی‌شود.
+- تخفیف از مبلغ پایه کسر می‌شود.
+- شب تعطیل در گروه holiday محاسبه می‌شود و در صورت تعطیل‌بودن هم‌زمان با آخر هفته، تعطیلی اولویت دارد.
+- آخر هفته از روزهای هفته تعریف‌شده در تابع فعلی تشخیص داده می‌شود.
+- هزینه مهمان اضافه به ازای تعداد نفر اضافه نسبت به ظرفیت پایه و تعداد شب محاسبه می‌شود.
+- تنظیمات فعلی پیش‌فرض: آخر هفته ۳۰٪، تعطیلات ۳۵٪، کمیسیون پلتفرم ۱۰٪، check-in ساعت ۱۴:۰۰، check-out ساعت ۱۲:۰۰، حداقل یک شب، مبلغ مهمان اضافه ۱۵۰٬۰۰۰ تومان برای هر نفر/شب.
+- مبلغ و درصدهای مؤثر در رزرو Snapshot می‌شوند.
+
+۹. چرخه رزرو و وضعیت‌ها
+-----------------------
+وضعیت‌های مورد استفاده:
+- pending_approval: درخواست ثبت شده و در انتظار تصمیم.
+- pending_payment: درخواست تأیید شده و منتظر پرداخت در مهلت.
+- paid: پرداخت موفق و رزرو قطعی.
+- checked_in: ورود ثبت شده.
+- completed: اقامت تکمیل شده.
+- cancelled_by_guest: لغو توسط کاربر.
+- cancelled_by_host: رد یا لغو توسط میزبان/مدیریت.
+- expired: مهلت پرداخت پایان یافته.
+
+جریان دستی:
+۱) create_booking رزرو را با وضعیت pending_approval ثبت می‌کند.
+۲) Trigger ایمیل booking_requested را در صف قرار می‌دهد.
+۳) مدیر با approve_booking درخواست را تأیید می‌کند.
+۴) رزرو به pending_payment می‌رود و expires_at برابر زمان جاری + ۳۰ دقیقه ثبت می‌شود.
+۵) کاربر تلاش پرداخت می‌سازد.
+۶) complete_test_payment پرداخت آزمایشی را اعتبارسنجی و در صورت موفقیت رزرو را paid می‌کند.
+۷) مدیر می‌تواند وضعیت را به checked_in و سپس completed ببرد.
+۸) رد درخواست با reject_booking و دلیل اجباری انجام می‌شود.
+۹) لغو توسط کاربر یا میزبان از RPCهای مجاز انجام می‌شود.
+۱۰) Cron رزروهای پرداخت‌نشده منقضی‌شده را expired می‌کند.
+
+نکته: در تابع approve_booking فقط رزروهای paid و checked_in به‌عنوان بازه مسدودکننده بررسی می‌شوند. pending_approval و pending_payment به‌تنهایی در شرط اصلی overlap قفل قطعی محسوب نمی‌شوند.
+
+۱۰. تداخل زمانی و قفل تقویم
+---------------------------
+شرط هم‌پوشانی بازه‌ها:
+existing.check_in < requested.check_out
+AND existing.check_out > requested.check_in
+
+این مقایسه بازه نیمه‌باز [check_in, check_out) را پیاده می‌کند؛ بنابراین خروج یک رزرو و ورود رزرو بعدی در همان تاریخ، به‌خودی‌خود هم‌پوشانی شبانه محسوب نمی‌شود.
+
+وضعیت‌هایی که تقویم را در منطق فعلی مسدود می‌کنند:
+- paid
+- checked_in
+
+get_stay_unavailable_dates همین وضعیت‌ها را برای بازه‌هایی که خروجشان از current_date گذشته برمی‌گرداند.
+
+قفل هم‌زمانی:
+- create_booking از pg_advisory_xact_lock با کلید مبتنی بر stay_id استفاده می‌کند.
+- approve_booking از همان خانواده قفل استفاده می‌کند.
+- complete_test_payment نیز برای تأیید پرداخت از همان قفل اقامتگاه استفاده می‌کند.
+- expire_pending_bookings برای هر اقامتگاه قفل می‌گیرد.
+- process_auto_booking_batch نیز همان قفل را می‌گیرد.
+- علاوه بر advisory lock، در مسیر ایجاد رزرو ردیف اقامتگاه با FOR UPDATE و در مسیر تأیید رزرو خود رزرو با FOR UPDATE قفل می‌شود.
+
+هدف این سازوکار، سریال‌کردن عملیات حساس مربوط به یک اقامتگاه است تا دو درخواست هم‌زمان نتوانند از یک بررسی availability عبور کنند و هم‌زمان رزرو قطعی متداخل بسازند.
+
+نکته مهم درباره pending_payment:
+pending_payment تا قبل از پرداخت موفق، در شرط اصلی تقویم قطعی نیست. در عین حال اتوماسیون رزرو می‌تواند چند درخواست غیرمتداخل را هم‌زمان به مرحله پرداخت بفرستد؛ در صورت پرداخت موفق یکی، درخواست‌های pending دیگر که با آن تداخل دارند لغو و تلاش‌های پرداخت pending آن‌ها cancel می‌شود. بنابراین این طراحی یک «قفل موقت انحصاری برای هر درخواست» نیست؛ مرحله پرداخت با بررسی نهایی و قفل تراکنشی محافظت می‌شود.
+
+۱۱. اتوماسیون انتخاب درخواست‌های رزرو
+-------------------------------------
+تنظیم اصلی:
+settings.auto_booking_enabled
+
+فعال‌سازی:
+- set_auto_booking_enabled(p_enabled) فقط برای کاربر authenticated فعال با نقش admin، owner یا developer مجاز است.
+- مقدار در settings.id=1 ذخیره می‌شود.
+
+هنگام ثبت درخواست:
+- create_booking ابتدا رزرو را pending_approval ثبت می‌کند.
+- اگر auto_booking_enabled فعال باشد، یک ردیف auto_booking_batches برای stay_id درج می‌شود.
+- مقدار پیش‌فرض process_at در جدول ۱۵ دقیقه بعد از started_at است.
+- ON CONFLICT (stay_id) DO NOTHING باعث می‌شود برای هر اقامتگاه یک Batch در صف وجود داشته باشد و درخواست‌های بعدی به همان پنجره تجمیع اضافه شوند.
+
+اجرای دوره‌ای:
+- Cron Job شماره ۲ هر دقیقه process_due_auto_booking_batches() را اجرا می‌کند.
+- تابع Batchهایی را که process_at <= now() دارند پیدا می‌کند و process_auto_booking_batch(stay_id) را اجرا می‌کند.
+
+انتخاب بهینه:
+- select_optimal_bookings فقط درخواست‌های pending_approval را برای همان اقامتگاه بررسی می‌کند.
+- درخواست‌هایی که با رزرو paid یا checked_in تداخل دارند کنار گذاشته می‌شوند.
+- الگوریتم برنامه‌ریزی پویا مجموعه‌ای از درخواست‌های غیرمتداخل را انتخاب می‌کند.
+- معیار اصلی، بیشینه‌کردن مجموع total_amount درخواست‌های منتخب است.
+- در تساوی درآمد، تعداد شب کمتر ترجیح داده می‌شود.
+- در تساوی‌های باقی‌مانده، ترتیب قدیمی‌تر بودن درخواست‌ها برای شکستن تساوی استفاده می‌شود.
+
+نتیجه Batch:
+- درخواست‌های منتخب از pending_approval به pending_payment منتقل می‌شوند.
+- برای هرکدام approved_at و expires_at (۳۰ دقیقه بعد) ثبت می‌شود.
+- درخواست‌های باقی‌مانده اگر وجود داشته باشند، Batch برای زمان انقضای نزدیک‌ترین رزرو pending_payment تنظیم می‌شود؛ اگر رزرو پرداختی در انتظار نباشد، زمان بعدی ۱۵ دقیقه بعد قرار می‌گیرد.
+- اگر درخواست معلقی باقی نماند، ردیف Batch حذف می‌شود.
+- اگر اتوماسیون در زمان پردازش غیرفعال شده باشد، Batch حذف و پردازش متوقف می‌شود.
+
+پس از انقضای پرداخت:
+- expire_pending_bookings رزروهای منقضی‌شده را expired می‌کند.
+- تلاش‌های پرداخت pending مربوطه را cancelled می‌کند.
+- اگر درخواست pending_approval دیگری برای همان اقامتگاه باقی مانده و اتوماسیون فعال باشد، Batch فوری برای پردازش مجدد درج/به‌روزرسانی می‌شود.
+
+ملاحظه معماری:
+این الگوریتم «انتخاب ترکیب رزروها با بیشترین مجموع مبلغ» است، نه الزاماً FIFO ساده. همچنین مبلغ total_amount رزرو معیار بهینه‌سازی است؛ این مقدار را نباید بدون تحلیل کسب‌وکار معادل سود خالص یا درآمد قطعی پلتفرم تلقی کرد.
+
+۱۲. پرداخت آزمایشی
+------------------
+- create_payment_attempt تلاش پرداخت را برای رزرو مجاز می‌سازد.
+- complete_test_payment فقط provider برابر test_gateway را قبول می‌کند.
+- مالکیت تلاش و رزرو، وضعیت pending، وضعیت رزرو pending_payment، پایان‌نیافتن مهلت، برابری مبلغ و نبود رزرو قطعی متداخل بررسی می‌شود.
+- سپس payment_attempt به succeeded و booking به paid می‌رود.
+- برای بازه متداخل، درخواست‌های pending_approval و pending_payment دیگر به cancelled_by_host منتقل می‌شوند و تلاش‌های پرداخت pending مربوطه cancelled می‌شوند.
+- این سیستم در وضعیت فعلی پرداخت آزمایشی است و به‌معنی اتصال به درگاه واقعی بانکی نیست.
+
+۱۳. صف ایمیل و اعلان خودکار
+---------------------------
+Triggerها:
+- درج رزرو با وضعیت pending_approval → booking_requested.
+- تغییر وضعیت به pending_payment از pending_approval → booking_approved.
+- paid → booking_paid.
+- checked_in → booking_checked_in.
+- completed → booking_completed.
+- expired → booking_expired.
+- cancelled_by_guest → booking_cancelled_by_guest.
+- cancelled_by_host از pending_approval → booking_rejected.
+- cancelled_by_host در سایر وضعیت‌ها → booking_cancelled_by_host.
+- تغییر payment_attempt به failed → payment_failed.
+
+ثبت صف:
+- enqueue_booking_email_event رویداد را در booking_email_events ثبت می‌کند.
+- event_key برای جلوگیری از duplicate منطقی به‌کار می‌رود.
+- payload داده لازم برای پردازش رویداد را نگه می‌دارد.
+
+Claim و پردازش:
+- Cron سوم هر دقیقه Edge Function send-booking-notifications را با pg_net صدا می‌زند.
+- Edge Function رویدادهای قابل پردازش را از claim_booking_email_events می‌گیرد.
+- claim از FOR UPDATE SKIP LOCKED استفاده می‌کند تا چند پردازشگر یک رویداد را هم‌زمان برندارند.
+- batch پیش‌فرض ۱۵ و سقف ۵۰ است.
+- pendingهایی که next_attempt_at آن‌ها رسیده و processingهایی که claimed_at آن‌ها بیش از ۱۵ دقیقه قدیمی است، قابل claim هستند.
+- Edge Function ایمیل را با Resend ارسال می‌کند.
+- نتیجه ارسال، شناسه پیام ارائه‌دهنده، زمان ارسال یا خطا باید در وضعیت رویداد منعکس شود. جزئیات retry و سقف تلاش باید با کد نسخه Deployشده تطبیق داده شود؛ این مستند از بیان عددی که در منبع بررسی‌شده تثبیت نشده خودداری می‌کند.
+
+رویدادهای قالب ایمیل در نسخه Deployشده send-booking-notifications:
+booking_requested, booking_approved, booking_rejected, booking_paid, booking_cancelled_by_guest, booking_cancelled_by_host, booking_expired, booking_checked_in, booking_completed, payment_failed.
+
+۱۴. Cron Jobهای فعال
+--------------------
+در جدول cron.job زنده، سه Job فعال مشاهده شد. هر سه با schedule برابر * * * * * یعنی هر دقیقه اجرا می‌شوند.
+
+Job 1:
+- فرمان: SELECT public.expire_pending_bookings();
+- وظیفه: انقضای رزروهای pending_payment که expires_at آن‌ها گذشته است و لغو تلاش‌های پرداخت pending مرتبط.
+
+Job 2:
+- فرمان: SELECT public.process_due_auto_booking_batches();
+- وظیفه: اجرای Batchهای اتوماسیون رزرو که زمان process_at آن‌ها رسیده است.
+
+Job 3:
+- فرمان: net.http_post به /functions/v1/send-booking-notifications.
+- وظیفه: فراخوانی Edge Function اعلان رزرو با pg_net.
+- URL پروژه و anon key از Vault خوانده می‌شوند؛ secretها نباید در سورس یا مستند عمومی درج شوند.
+- timeout درخواست ۱۰ ثانیه تنظیم شده است.
+- درخواست دارای Content-Type، apikey و Authorization است.
+
+هر سه Job در زمان مشاهده active=true بودند. این وضعیت ممکن است در آینده تغییر کند؛ پیش از عملیات نگهداری یا مهاجرت باید مجدداً cron.job بررسی شود.
+
+۱۵. Edge Functionهای Deployشده
+------------------------------
+۱) send-booking-notifications
+- نسخه Deployشده هنگام بررسی: 2
+- verify_jwt: true
+- کاربرد: claim صف ایمیل رزرو و ارسال قالب‌های اعلان با Resend.
+- توسط Cron با HTTP POST فراخوانی می‌شود.
+
+۲) send-support-ticket-reply
+- نسخه Deployشده: 5
+- verify_jwt: true
+- کاربرد: ارسال ایمیل به مشتری هنگام ثبت پاسخ پشتیبانی.
+- از اطلاعات تیکت/پیام و تنظیمات ایمیل استفاده می‌کند.
+
+۳) receive-support-ticket-reply
+- نسخه Deployشده: 10
+- verify_jwt: false
+- کاربرد: دریافت webhook ایمیل ورودی Resend، بررسی امضای Svix، تطبیق فرستنده با ایمیل تیکت و reply token، پاک‌سازی متن quoted reply و ثبت پیام مشتری در support_ticket_messages.
+- با وجود verify_jwt=false، کد خودش امضای webhook را با RESEND_WEBHOOK_SECRET بررسی می‌کند و timestamp را محدود می‌کند. این کنترل باید حفظ شود و هر تغییر باید با تست امضای معتبر/نامعتبر و replay انجام شود.
+
+۴) import-stay-gallery-images
+- نسخه Deployشده: 1
+- verify_jwt: true
+- کاربرد: کشف URL تصاویر صفحه منبع و دریافت محتوای تصویر برای جریان واردکردن گالری.
+- در ابتدای درخواست JWT را با getUser بررسی می‌کند و نقش فعال owner/admin/developer را لازم دارد.
+- محدودیت حجم تصویر در کد دیده می‌شود.
+
+۱۶. پشتیبانی ایمیلی
+-------------------
+- submit_support_ticket تیکت را می‌سازد و پیام آغازین را ثبت می‌کند.
+- پاسخ مدیر از پنل از مسیر RPC/Edge Function ارسال می‌شود.
+- send-support-ticket-reply ایمیل پاسخ را برای مشتری می‌فرستد.
+- آدرس Reply-To/مسیر اختصاصی تیکت در ایمیل امکان پاسخ مشتری از inbox را فراهم می‌کند.
+- receive-support-ticket-reply webhook ورودی Resend را دریافت می‌کند.
+- امضای Svix با HMAC-SHA256، شناسه webhook و timestamp بررسی می‌شود.
+- reply token آدرس مقصد به تیکت متصل می‌شود.
+- ایمیل فرستنده باید با ایمیل ثبت‌شده تیکت مطابقت داشته باشد.
+- پیام quoted قبلی پاک‌سازی می‌شود و پیام جدید با sender_type=customer ذخیره می‌شود.
+- شناسه ایمیل ورودی برای جلوگیری از ثبت دوباره استفاده می‌شود.
+- وضعیت تیکت به waiting_for_support برمی‌گردد.
+
+۱۷. Storage و فایل‌ها
+--------------------
+Bucketهای زنده مشاهده‌شده:
+- stays-images: تصاویر اقامتگاه‌ها؛ public.
+- avatars: آواتار؛ public؛ محدودیت ۲ MiB؛ MIMEهای jpeg/png/webp.
+- cities-images: تصاویر شهر؛ public؛ محدودیت ۵ MiB؛ jpeg/png/webp/avif.
+- articles-images: تصاویر مقاله؛ public؛ محدودیت ۱.۵ MiB؛ webp.
+- home-category-images: تصاویر پس‌زمینه دسته‌بندی خانه؛ public؛ محدودیت ۵ MiB؛ webp.
+
+Public بودن Bucket به معنی عمومی‌بودن خواندن فایل است؛ نوشتن، جایگزینی و حذف باید با Policyهای storage.objects محدود شود. در توسعه آپلود، بررسی INSERT/SELECT/UPDATE و مسیر فایل ضروری است.
+
+۱۸. Triggerها و رویدادهای خودکار
+--------------------------------
+Triggerهای مهم مشاهده‌شده:
+- handle_new_user روی ایجاد کاربر Auth: ساخت پروفایل.
+- handle_booking_email_event روی INSERT و تغییر status در bookings: enqueue اعلان ایمیل.
+- handle_payment_email_event روی تغییر وضعیت payment_attempts به failed: enqueue payment_failed.
+- capture_admin_activity روی INSERT/UPDATE/DELETE تعدادی از جداول مدیریتی: ثبت Activity Log.
+- reject_read_only_viewer_mutation روی عملیات تغییردهنده جداول مختلف: جلوگیری از تغییر توسط نقش demo/مشاهده‌گر.
+- protect_profile_permissions روی UPDATE پروفایل: حفاظت از پرچم‌های حساس.
+- set_articles_updated_at روی UPDATE articles: به‌روزرسانی updated_at.
+- update_updated_at روی UPDATE profiles: به‌روزرسانی updated_at.
+
+Triggerهای واقعی را باید با query روی information_schema.triggers و pg_trigger بررسی کرد؛ فهرست بالا Triggerهای محوری است، نه جایگزین dump کامل Triggerها.
+
+۱۹. Migrationها و همگام‌سازی محیط
+---------------------------------
+Migrationهای ثبت‌شده در Supabase در زمان بررسی شامل گروه‌های زیر بودند:
+- سخت‌سازی viewها، triggerها، RLS و قفل رزرو.
+- محدودکردن پرداخت تستی به test_gateway.
+- خصوصی‌سازی جداول داخلی.
+- مدیریت شهر و تصاویر شهر.
+- مدیریت اقامتگاه.
+- عملیات داشبورد رزرو و اعتبارسنجی.
+- وظایف تیم.
+- نظرات و moderation.
+- تراکنش‌های کاربر و مدیریت.
+- مدیریت امن کاربران و نقش‌ها، محافظت از آخرین owner فعال.
+- پشتیبانی و پاسخ ایمیلی.
+- اعلان‌های ایمیلی رزرو و زمان‌بندی آن.
+- مدیریت مقاله و تصاویر مقاله.
+- Activity Logs.
+- lookup تاریخ‌های غیرقابل رزرو.
+- سخت‌سازی Triggerهای ایمیل.
+- اصلاح Policyهای عمومی.
+- نقش demo/فقط‌خواندنی.
+- پس‌زمینه دسته‌بندی صفحه اصلی.
+
+اختلاف قابل توجه:
+در دیتابیس زنده، auto_booking_batches و توابع set_auto_booking_enabled، process_due_auto_booking_batches، process_auto_booking_batch و select_optimal_bookings وجود دارند و Cron مربوطه فعال است؛ اما در فهرست Migrationهای ثبت‌شده که در همان بررسی از Supabase دریافت شد، Migration مستقل اتوماسیون رزرو دیده نشد. این اختلاف ممکن است ناشی از تغییر مستقیم دیتابیس، Migration ثبت‌نشده یا تفاوت شاخه/محیط باشد. قبل از ساخت محیط تازه، deploy مجدد یا reset دیتابیس باید منبع ایجاد این اجزا مشخص و به Migration قابل بازتولید تبدیل شود. این مستند عمداً Migration ساختگی برای آن‌ها معرفی نمی‌کند.
+
+۲۰. نکات امنیتی و عملیاتی برای نگهداری
+-------------------------------------
+- RLS جدول public.settings باید به‌عنوان مورد Critical پیگیری شود.
+- مجوز EXECUTE توابع SECURITY DEFINER، به‌ویژه مواردی که anon می‌تواند فراخوانی کند، باید به تفکیک تابع بررسی شود.
+- secretهای Vault و Edge Function هرگز در مستند یا مخزن عمومی درج نشوند.
+- webhook ورودی Resend باید signature verification فعال و آزموده داشته باشد.
+- تغییر وضعیت رزرو فقط از RPCهای کنترل‌شده انجام شود.
+- هر تغییر در منطق قفل باید هم‌زمان create_booking، approve_booking، complete_test_payment، expire_pending_bookings و process_auto_booking_batch را بررسی کند؛ استفاده از یک کلید advisory مشترک بخشی از تضمین هماهنگی است.
+- برای تست تقویم، ورود در روز خروج رزرو قبلی، بازه‌های هم‌پوشان، پرداخت هم‌زمان، انقضای هم‌زمان و لغو رزرو باید پوشش داده شوند.
+- برای صف ایمیل، ارسال تکراری، خطای provider، پردازش طولانی، claim مجدد processing قدیمی و event_key تکراری تست شود.
+- برای اتوماسیون، غیرفعال‌سازی هنگام وجود Batch، ورود چند درخواست در پنجره ۱۵ دقیقه‌ای، تساوی درآمد، رزروهای متداخل و انقضای پرداخت تست شوند.
+- پس از هر تغییر schema یا RLS، تست واقعی مجوزها و Security Advisor اجرا شود.
+- برای محیط جدید، Migrationهای ثبت‌شده و وضعیت زنده باید با هم تطبیق داده شوند؛ صرف داشتن سورس فرانت‌اند برای بازسازی کامل دیتابیس کافی نیست.
+
+۲۱. مرجع بررسی و پرس‌وجوهای مفید
+--------------------------------
+فهرست جداول public:
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema='public' AND table_type='BASE TABLE'
+ORDER BY table_name;
+
+فهرست ستون‌ها:
+SELECT table_name, column_name, data_type, is_nullable, column_default
+FROM information_schema.columns
+WHERE table_schema='public'
+ORDER BY table_name, ordinal_position;
+
+فهرست توابع:
+SELECT p.proname, pg_get_function_identity_arguments(p.oid),
+       pg_get_function_result(p.oid), p.prosecdef
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE n.nspname='public'
+ORDER BY p.proname;
+
+متن تعریف تابع:
+SELECT pg_get_functiondef('public.function_name(argument_types)'::regprocedure);
+
+فهرست Policyها:
+SELECT *
+FROM pg_policies
+WHERE schemaname='public'
+ORDER BY tablename, policyname;
+
+وضعیت RLS:
+SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity
+FROM pg_class c
+JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname='public' AND c.relkind='r'
+ORDER BY c.relname;
+
+فهرست Triggerها:
+SELECT event_object_table, trigger_name, event_manipulation, action_statement
+FROM information_schema.triggers
+WHERE trigger_schema='public'
+ORDER BY event_object_table, trigger_name;
+
+Cron Jobها:
+SELECT jobid, schedule, command, active
+FROM cron.job
+ORDER BY jobid;
+
+Bucketها:
+SELECT id, name, public, file_size_limit, allowed_mime_types
+FROM storage.buckets
+ORDER BY name;
+
+پایان
+-----
+این مستند نمای جامع معماری سمت سرور مکانو بر اساس وضعیت مشاهده‌شده در 2026-12-29 است. دیتابیس زنده ممکن است بعداً تغییر کند. قبل از هر عملیات حساس، وضعیت فعلی پروژه را دوباره بخوانید و این سند را با Migrationها و کد Deployشده همگام کنید.
