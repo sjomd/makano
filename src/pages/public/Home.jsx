@@ -68,6 +68,7 @@ function Home() {
         <CardSection
           isLoading={isLoadingNorthern}
           skeletonType="city"
+          cityCardSize="large"
           title="اجاره اقامتگاه در شهرهای شمالی"
           subtitle="مقصدهای محبوب شمال برای سفر و استراحت"
           to="/stays"
