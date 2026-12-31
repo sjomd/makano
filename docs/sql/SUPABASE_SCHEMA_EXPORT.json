@@ -1,0 +1,2509 @@
+{
+  "views": [
+    {
+      "name": "public_booking_settings",
+      "definition": " SELECT weekend_markup_percent,\n    holiday_markup_percent,\n    \"extraGuest_markup_percent\",\n    min_nights_limit,\n    default_check_in,\n    default_check_out,\n    support_phone,\n    auto_booking_enabled\n   FROM settings;"
+    }
+  ],
+  "tables": [
+    {
+      "name": "admin_activity_logs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "actor_name",
+          "type": "text",
+          "default": "'مدیر'::text",
+          "not_null": true
+        },
+        {
+          "name": "actor_role",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "entity",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "entity_id",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "changed_fields",
+          "type": "text[]",
+          "default": "'{}'::text[]",
+          "not_null": true
+        },
+        {
+          "name": "old_values",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "not_null": true
+        },
+        {
+          "name": "new_values",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX admin_activity_logs_pkey ON public.admin_activity_logs USING btree (id)",
+        "CREATE INDEX admin_activity_logs_created_at_idx ON public.admin_activity_logs USING btree (created_at DESC)",
+        "CREATE INDEX admin_activity_logs_actor_id_idx ON public.admin_activity_logs USING btree (actor_id, created_at DESC)",
+        "CREATE INDEX admin_activity_logs_entity_action_idx ON public.admin_activity_logs USING btree (entity, action, created_at DESC)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Active admins can read activity logs",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.is_active IS TRUE) AND (p.role = ANY (ARRAY['owner'::text, 'admin'::text, 'developer'::text])))))"
+        },
+        {
+          "cmd": "r",
+          "name": "Demo can read admin activity logs",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON admin_activity_logs FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "admin_activity_logs_action_check",
+          "definition": "CHECK (action = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text, 'status_change'::text, 'role_change'::text, 'publish'::text]))"
+        },
+        {
+          "name": "admin_activity_logs_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "amenities",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('amenities_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "character varying(100)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX amenities_pkey ON public.amenities USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Public can read amenities",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON amenities FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "amenities_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "articles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "default": "'راهنمای سفر'::text",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'draft'::text",
+          "not_null": true
+        },
+        {
+          "name": "excerpt",
+          "type": "text",
+          "default": "''::text",
+          "not_null": true
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "default": "''::text",
+          "not_null": true
+        },
+        {
+          "name": "views",
+          "type": "integer",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "cover_image",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX articles_pkey ON public.articles USING btree (id)",
+        "CREATE UNIQUE INDEX articles_slug_key ON public.articles USING btree (slug)",
+        "CREATE INDEX articles_status_updated_at_idx ON public.articles USING btree (status, updated_at DESC)"
+      ],
+      "policies": [
+        {
+          "cmd": "a",
+          "name": "Article managers can create articles",
+          "check": "(( SELECT is_article_manager() AS is_article_manager) AND ((created_by IS NULL) OR (created_by = ( SELECT auth.uid() AS uid))))",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "d",
+          "name": "Article managers can delete articles",
+          "check": null,
+          "roles": "{16485}",
+          "using": "( SELECT is_article_manager() AS is_article_manager)"
+        },
+        {
+          "cmd": "w",
+          "name": "Article managers can update articles",
+          "check": "( SELECT is_article_manager() AS is_article_manager)",
+          "roles": "{16485}",
+          "using": "( SELECT is_article_manager() AS is_article_manager)"
+        },
+        {
+          "cmd": "r",
+          "name": "Authenticated users can read published articles and managers al",
+          "check": null,
+          "roles": "{16485}",
+          "using": "((status = 'published'::text) OR ( SELECT is_article_manager() AS is_article_manager))"
+        },
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Published articles are public",
+          "check": null,
+          "roles": "{16484}",
+          "using": "(status = 'published'::text)"
+        },
+        {
+          "cmd": "r",
+          "name": "Viewers can read all articles",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON articles FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON articles FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()",
+        "CREATE TRIGGER set_articles_updated_at BEFORE UPDATE ON articles FOR EACH ROW EXECUTE FUNCTION set_articles_updated_at()"
+      ],
+      "constraints": [
+        {
+          "name": "articles_created_by_fkey",
+          "definition": "FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "articles_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "articles_slug_check",
+          "definition": "CHECK (char_length(btrim(slug)) >= 1 AND char_length(btrim(slug)) <= 220)"
+        },
+        {
+          "name": "articles_slug_key",
+          "definition": "UNIQUE (slug)"
+        },
+        {
+          "name": "articles_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'published'::text]))"
+        },
+        {
+          "name": "articles_title_check",
+          "definition": "CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 200)"
+        },
+        {
+          "name": "articles_views_check",
+          "definition": "CHECK (views >= 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "auto_booking_batches",
+      "columns": [
+        {
+          "name": "stay_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "process_at",
+          "type": "timestamp with time zone",
+          "default": "(now() + '00:15:00'::interval)",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX auto_booking_batches_pkey ON public.auto_booking_batches USING btree (stay_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "No direct client access",
+          "check": "false",
+          "roles": "{16484,16485}",
+          "using": "false"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON auto_booking_batches FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "auto_booking_batches_pkey",
+          "definition": "PRIMARY KEY (stay_id)"
+        },
+        {
+          "name": "auto_booking_batches_stay_id_fkey",
+          "definition": "FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "booking_email_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "event_key",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pending'::text",
+          "not_null": true
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "next_attempt_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "provider_message_id",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX booking_email_events_pkey ON public.booking_email_events USING btree (id)",
+        "CREATE UNIQUE INDEX booking_email_events_event_key_key ON public.booking_email_events USING btree (event_key)",
+        "CREATE INDEX booking_email_events_pending_idx ON public.booking_email_events USING btree (next_attempt_at, id) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]))"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON booking_email_events FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "booking_email_events_booking_id_fkey",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "booking_email_events_event_key_key",
+          "definition": "UNIQUE (event_key)"
+        },
+        {
+          "name": "booking_email_events_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "booking_email_events_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'processing'::text, 'sent'::text, 'failed'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "bookings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "booking_code",
+          "type": "text",
+          "default": "('MEK-'::text || upper(substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 10)))",
+          "not_null": true
+        },
+        {
+          "name": "stay_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "check_in",
+          "type": "date",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "check_out",
+          "type": "date",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "guest_count",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "base_price_per_night",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "base_amount",
+          "type": "bigint",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "weekend_markup_amount",
+          "type": "bigint",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "holiday_markup_amount",
+          "type": "bigint",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "extra_guest_amount",
+          "type": "bigint",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "discount_amount",
+          "type": "bigint",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "total_amount",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "weekend_markup_percent",
+          "type": "numeric(5,2)",
+          "default": "30",
+          "not_null": true
+        },
+        {
+          "name": "holiday_markup_percent",
+          "type": "numeric(5,2)",
+          "default": "35",
+          "not_null": true
+        },
+        {
+          "name": "extra_guest_price_per_night",
+          "type": "bigint",
+          "default": "150000",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pending_approval'::text",
+          "not_null": true
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "payment_reference",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "cancellation_reason",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX bookings_pkey ON public.bookings USING btree (id)",
+        "CREATE UNIQUE INDEX bookings_booking_code_key ON public.bookings USING btree (booking_code)",
+        "CREATE UNIQUE INDEX bookings_payment_reference_key ON public.bookings USING btree (payment_reference)",
+        "CREATE INDEX idx_bookings_stay_dates ON public.bookings USING btree (stay_id, check_in, check_out)",
+        "CREATE INDEX idx_bookings_user ON public.bookings USING btree (user_id)",
+        "CREATE INDEX idx_bookings_status_expiration ON public.bookings USING btree (status, expires_at)",
+        "CREATE INDEX idx_bookings_booking_code ON public.bookings USING btree (booking_code)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Viewers can read dashboard bookings",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "bookings_select_policy",
+          "check": null,
+          "roles": "{16485}",
+          "using": "((user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'owner'::text, 'developer'::text])) AND (p.is_active IS TRUE)))))"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()",
+        "CREATE TRIGGER bookings_email_event_insert AFTER INSERT ON bookings FOR EACH ROW EXECUTE FUNCTION handle_booking_email_event()",
+        "CREATE TRIGGER bookings_email_event_status_update AFTER UPDATE OF status ON bookings FOR EACH ROW EXECUTE FUNCTION handle_booking_email_event()"
+      ],
+      "constraints": [
+        {
+          "name": "bookings_booking_code_key",
+          "definition": "UNIQUE (booking_code)"
+        },
+        {
+          "name": "bookings_payment_reference_key",
+          "definition": "UNIQUE (payment_reference)"
+        },
+        {
+          "name": "bookings_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "bookings_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['pending_approval'::text, 'pending_payment'::text, 'paid'::text, 'checked_in'::text, 'completed'::text, 'cancelled_by_guest'::text, 'cancelled_by_host'::text, 'expired'::text, 'cancelled'::text]))"
+        },
+        {
+          "name": "bookings_stay_id_fkey",
+          "definition": "FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "bookings_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "bookings_valid_dates",
+          "definition": "CHECK (check_out > check_in)"
+        },
+        {
+          "name": "bookings_valid_guest_count",
+          "definition": "CHECK (guest_count > 0)"
+        },
+        {
+          "name": "bookings_valid_markup_percent",
+          "definition": "CHECK (weekend_markup_percent >= 0::numeric AND holiday_markup_percent >= 0::numeric)"
+        },
+        {
+          "name": "bookings_valid_prices",
+          "definition": "CHECK (base_price_per_night >= 0 AND base_amount >= 0 AND weekend_markup_amount >= 0 AND holiday_markup_amount >= 0 AND extra_guest_amount >= 0 AND discount_amount >= 0 AND total_amount >= 0 AND extra_guest_price_per_night >= 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "cities",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('cities_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "is_northern",
+          "type": "boolean",
+          "default": "false",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "timezone('utc'::text, now())",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX cities_pkey ON public.cities USING btree (id)",
+        "CREATE UNIQUE INDEX cities_slug_key ON public.cities USING btree (slug)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public read cities",
+          "check": null,
+          "roles": "{0}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON cities FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON cities FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "cities_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "cities_slug_key",
+          "definition": "UNIQUE (slug)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "favorites",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "stay_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "timezone('utc'::text, now())",
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX favorites_pkey ON public.favorites USING btree (id)",
+        "CREATE UNIQUE INDEX favorites_user_id_stay_id_key ON public.favorites USING btree (user_id, stay_id)",
+        "CREATE INDEX idx_favorites_stay_id ON public.favorites USING btree (stay_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "a",
+          "name": "Users can add their own favorites",
+          "check": "(( SELECT auth.uid() AS uid) = user_id)",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "d",
+          "name": "Users can delete their own favorites",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(( SELECT auth.uid() AS uid) = user_id)"
+        },
+        {
+          "cmd": "r",
+          "name": "Users can view their own favorites",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(( SELECT auth.uid() AS uid) = user_id)"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON favorites FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "favorites_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "favorites_stay_id_fkey",
+          "definition": "FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "favorites_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "favorites_user_id_stay_id_key",
+          "definition": "UNIQUE (user_id, stay_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "holidays",
+      "columns": [
+        {
+          "name": "holiday_date",
+          "type": "date",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "jalali_date",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX holidays_pkey ON public.holidays USING btree (holiday_date)",
+        "CREATE UNIQUE INDEX holidays_jalali_date_key ON public.holidays USING btree (jalali_date)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read holidays",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON holidays FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "holidays_jalali_date_key",
+          "definition": "UNIQUE (jalali_date)"
+        },
+        {
+          "name": "holidays_pkey",
+          "definition": "PRIMARY KEY (holiday_date)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "home_category_backgrounds",
+      "columns": [
+        {
+          "name": "category_key",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "storage_path",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX home_category_backgrounds_pkey ON public.home_category_backgrounds USING btree (category_key)"
+      ],
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "Active admins can manage home category backgrounds",
+          "check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['owner'::text, 'admin'::text, 'developer'::text])) AND (p.is_active IS TRUE))))",
+          "roles": "{16485}",
+          "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['owner'::text, 'admin'::text, 'developer'::text])) AND (p.is_active IS TRUE))))"
+        },
+        {
+          "cmd": "r",
+          "name": "Anyone can view home category backgrounds",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "home_category_backgrounds_category_key_check",
+          "definition": "CHECK (category_key = ANY (ARRAY['ecotourism'::text, 'cottage'::text, 'suite'::text, 'villa'::text, 'apartment'::text]))"
+        },
+        {
+          "name": "home_category_backgrounds_pkey",
+          "definition": "PRIMARY KEY (category_key)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "payment_attempts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "default": "'test_gateway'::text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pending'::text",
+          "not_null": true
+        },
+        {
+          "name": "payment_reference",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "failure_reason",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX payment_attempts_payment_reference_key ON public.payment_attempts USING btree (payment_reference)",
+        "CREATE INDEX idx_payment_attempts_booking_id ON public.payment_attempts USING btree (booking_id)",
+        "CREATE UNIQUE INDEX payment_attempts_pkey ON public.payment_attempts USING btree (id)",
+        "CREATE INDEX idx_payment_attempts_user_id ON public.payment_attempts USING btree (user_id)",
+        "CREATE INDEX idx_payment_attempts_status ON public.payment_attempts USING btree (status)",
+        "CREATE UNIQUE INDEX unique_active_payment_attempt_per_booking ON public.payment_attempts USING btree (booking_id) WHERE (status = 'pending'::text)"
+      ],
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "No direct client access",
+          "check": "false",
+          "roles": "{16484,16485}",
+          "using": "false"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON payment_attempts FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON payment_attempts FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()",
+        "CREATE TRIGGER payment_attempts_email_event_update AFTER UPDATE OF status ON payment_attempts FOR EACH ROW EXECUTE FUNCTION handle_payment_email_event()"
+      ],
+      "constraints": [
+        {
+          "name": "payment_attempts_amount_check",
+          "definition": "CHECK (amount > 0)"
+        },
+        {
+          "name": "payment_attempts_booking_id_fkey",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES bookings(id)"
+        },
+        {
+          "name": "payment_attempts_payment_reference_key",
+          "definition": "UNIQUE (payment_reference)"
+        },
+        {
+          "name": "payment_attempts_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "payment_attempts_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text]))"
+        },
+        {
+          "name": "payment_attempts_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)"
+        },
+        {
+          "name": "payment_reference_required_for_success",
+          "definition": "CHECK (status <> 'succeeded'::text OR payment_reference IS NOT NULL)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "profiles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "avatar_url",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "national_code",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "iban",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "default": "'customer'::text",
+          "not_null": true
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "can_manage_users",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        },
+        {
+          "name": "can_manage_roles",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "w",
+          "name": "Users can update their own profile",
+          "check": "(( SELECT auth.uid() AS uid) = id)",
+          "roles": "{16485}",
+          "using": "(( SELECT auth.uid() AS uid) = id)"
+        },
+        {
+          "cmd": "r",
+          "name": "Users can view their own profile",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(( SELECT auth.uid() AS uid) = id)"
+        },
+        {
+          "cmd": "r",
+          "name": "Viewers can read dashboard profiles",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()",
+        "CREATE TRIGGER protect_profile_permissions_trigger BEFORE UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION protect_profile_permissions()",
+        "CREATE TRIGGER set_profiles_updated_at BEFORE UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+      ],
+      "constraints": [
+        {
+          "name": "profiles_id_fkey",
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "profiles_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "profiles_role_check",
+          "definition": "CHECK (role = ANY (ARRAY['customer'::text, 'admin'::text, 'owner'::text, 'support'::text, 'blogger'::text, 'developer'::text, 'demo'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "properties",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('properties_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "title",
+          "type": "character varying(255)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "property_type_id",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "region_type_id",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX properties_pkey ON public.properties USING btree (id)",
+        "CREATE INDEX idx_properties_property_type_id ON public.properties USING btree (property_type_id)",
+        "CREATE INDEX idx_properties_region_type_id ON public.properties USING btree (region_type_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read properties",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON properties FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "properties_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "properties_property_type_id_fkey",
+          "definition": "FOREIGN KEY (property_type_id) REFERENCES property_types(id)"
+        },
+        {
+          "name": "properties_region_type_id_fkey",
+          "definition": "FOREIGN KEY (region_type_id) REFERENCES region_types(id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "property_amenity",
+      "columns": [
+        {
+          "name": "property_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "amenity_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX property_amenity_pkey ON public.property_amenity USING btree (property_id, amenity_id)",
+        "CREATE INDEX idx_property_amenity_amenity_id ON public.property_amenity USING btree (amenity_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read property amenities",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        },
+        {
+          "cmd": "d",
+          "name": "Stay managers can delete amenities",
+          "check": null,
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        },
+        {
+          "cmd": "a",
+          "name": "Stay managers can insert amenities",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "w",
+          "name": "Stay managers can update amenities",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON property_amenity FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "property_amenity_amenity_id_fkey",
+          "definition": "FOREIGN KEY (amenity_id) REFERENCES amenities(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "property_amenity_pkey",
+          "definition": "PRIMARY KEY (property_id, amenity_id)"
+        },
+        {
+          "name": "property_amenity_property_id_fkey",
+          "definition": "FOREIGN KEY (property_id) REFERENCES stays(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "property_rule",
+      "columns": [
+        {
+          "name": "property_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "rule_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX property_rule_pkey ON public.property_rule USING btree (property_id, rule_id)",
+        "CREATE INDEX idx_property_rule_rule_id ON public.property_rule USING btree (rule_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read property rules",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        },
+        {
+          "cmd": "d",
+          "name": "Stay managers can delete rules",
+          "check": null,
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        },
+        {
+          "cmd": "a",
+          "name": "Stay managers can insert rules",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "w",
+          "name": "Stay managers can update rules",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON property_rule FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "property_rule_pkey",
+          "definition": "PRIMARY KEY (property_id, rule_id)"
+        },
+        {
+          "name": "property_rule_property_id_fkey",
+          "definition": "FOREIGN KEY (property_id) REFERENCES stays(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "property_rule_rule_id_fkey",
+          "definition": "FOREIGN KEY (rule_id) REFERENCES rules(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "property_types",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('property_types_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "character varying(100)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX property_types_pkey ON public.property_types USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read property types",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON property_types FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "property_types_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "region_types",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('region_types_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "character varying(100)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX region_types_pkey ON public.region_types USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read region types",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON region_types FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "region_types_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "reviews",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('reviews_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "stay_id",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "default": "CURRENT_TIMESTAMP",
+          "not_null": false
+        },
+        {
+          "name": "is_visible",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX reviews_pkey ON public.reviews USING btree (id)",
+        "CREATE INDEX idx_reviews_stay_id ON public.reviews USING btree (stay_id)",
+        "CREATE INDEX idx_reviews_user_id ON public.reviews USING btree (user_id)",
+        "CREATE UNIQUE INDEX reviews_stay_user_unique ON public.reviews USING btree (stay_id, user_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read visible reviews",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "(is_visible IS TRUE)"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON reviews FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON reviews FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "reviews_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "reviews_rating_check",
+          "definition": "CHECK (rating >= 1 AND rating <= 5)"
+        },
+        {
+          "name": "reviews_stay_id_fkey",
+          "definition": "FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "reviews_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "rules",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('rules_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "character varying(255)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX rules_pkey ON public.rules USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read rules",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON rules FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "rules_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "settings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "1",
+          "not_null": true
+        },
+        {
+          "name": "weekend_markup_percent",
+          "type": "numeric",
+          "default": "'30'::numeric",
+          "not_null": false
+        },
+        {
+          "name": "holiday_markup_percent",
+          "type": "numeric",
+          "default": "'35'::numeric",
+          "not_null": false
+        },
+        {
+          "name": "platform_commission_percent",
+          "type": "numeric",
+          "default": "10.0",
+          "not_null": false
+        },
+        {
+          "name": "default_check_in",
+          "type": "text",
+          "default": "'14:00'::text",
+          "not_null": false
+        },
+        {
+          "name": "default_check_out",
+          "type": "text",
+          "default": "'12:00'::text",
+          "not_null": false
+        },
+        {
+          "name": "min_nights_limit",
+          "type": "integer",
+          "default": "1",
+          "not_null": false
+        },
+        {
+          "name": "support_phone",
+          "type": "text",
+          "default": "'021-91000000'::text",
+          "not_null": false
+        },
+        {
+          "name": "extraGuest_markup_percent",
+          "type": "numeric",
+          "default": "'150000'::numeric",
+          "not_null": false
+        },
+        {
+          "name": "auto_booking_enabled",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX settings_pkey ON public.settings USING btree (id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read settings",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON settings FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON settings FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "settings_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "single_row",
+          "definition": "CHECK (id = 1)"
+        }
+      ],
+      "rls_enabled": false
+    },
+    {
+      "name": "stay_images",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": "nextval('stay_images_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "stay_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "default": "0",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX stay_images_pkey ON public.stay_images USING btree (id)",
+        "CREATE INDEX idx_stay_images_stay_id ON public.stay_images USING btree (stay_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Enable public read access for stay images",
+          "check": null,
+          "roles": "{0}",
+          "using": "true"
+        },
+        {
+          "cmd": "d",
+          "name": "Stay managers can delete stay images",
+          "check": null,
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        },
+        {
+          "cmd": "a",
+          "name": "Stay managers can insert stay images",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "w",
+          "name": "Stay managers can update stay images",
+          "check": "( SELECT can_manage_stays() AS can_manage_stays)",
+          "roles": "{16485}",
+          "using": "( SELECT can_manage_stays() AS can_manage_stays)"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON stay_images FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "stay_images_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "stay_images_stay_id_fkey",
+          "definition": "FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "stays",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "default": "nextval('stays_id_seq'::regclass)",
+          "not_null": true
+        },
+        {
+          "name": "title",
+          "type": "character varying(255)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "property_type_id",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "region_type_id",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "city_id",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "neighborhood",
+          "type": "character varying(150)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "price_per_night",
+          "type": "numeric(12,0)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "discount",
+          "type": "integer",
+          "default": "0",
+          "not_null": false
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "rooms_count",
+          "type": "integer",
+          "default": "0",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": false
+        },
+        {
+          "name": "rating",
+          "type": "numeric(3,2)",
+          "default": "0.00",
+          "not_null": false
+        },
+        {
+          "name": "total_bookings",
+          "type": "integer",
+          "default": "0",
+          "not_null": false
+        },
+        {
+          "name": "cover_image",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "latitude",
+          "type": "numeric(10,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "longitude",
+          "type": "numeric(11,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "default": "CURRENT_TIMESTAMP",
+          "not_null": false
+        },
+        {
+          "name": "extra_capacity",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "reviews_count",
+          "type": "integer",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "source_url",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "source_name",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "source_listing_id",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "area_sqm",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX stays_pkey ON public.stays USING btree (id)",
+        "CREATE INDEX idx_stays_city_id ON public.stays USING btree (city_id)",
+        "CREATE INDEX idx_stays_property_type_id ON public.stays USING btree (property_type_id)",
+        "CREATE INDEX idx_stays_region_type_id ON public.stays USING btree (region_type_id)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Public can read stays",
+          "check": null,
+          "roles": "{16484,16485}",
+          "using": "true"
+        },
+        {
+          "cmd": "a",
+          "name": "Stay managers can insert stays",
+          "check": "can_manage_stays()",
+          "roles": "{16485}",
+          "using": null
+        },
+        {
+          "cmd": "w",
+          "name": "Stay managers can update stays",
+          "check": "can_manage_stays()",
+          "roles": "{16485}",
+          "using": "can_manage_stays()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON stays FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON stays FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "stays_city_id_fkey",
+          "definition": "FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "stays_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "stays_property_type_id_fkey",
+          "definition": "FOREIGN KEY (property_type_id) REFERENCES property_types(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "stays_region_type_id_fkey",
+          "definition": "FOREIGN KEY (region_type_id) REFERENCES region_types(id) ON DELETE SET NULL"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "support_ticket_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "ticket_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "sender_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "sender_type",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "inbound_email_id",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX support_ticket_messages_pkey ON public.support_ticket_messages USING btree (id)",
+        "CREATE INDEX support_ticket_messages_ticket_created_idx ON public.support_ticket_messages USING btree (ticket_id, created_at)",
+        "CREATE INDEX support_ticket_messages_sender_idx ON public.support_ticket_messages USING btree (sender_id)",
+        "CREATE UNIQUE INDEX support_ticket_messages_inbound_email_id_uidx ON public.support_ticket_messages USING btree (inbound_email_id) WHERE (inbound_email_id IS NOT NULL)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read support ticket messages",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Support staff or ticket owner can read messages",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(is_active_support_staff() OR (EXISTS ( SELECT 1\n   FROM support_tickets t\n  WHERE ((t.id = support_ticket_messages.ticket_id) AND (t.user_id = ( SELECT auth.uid() AS uid))))))"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON support_ticket_messages FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON support_ticket_messages FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "support_ticket_messages_message_check",
+          "definition": "CHECK (char_length(btrim(message)) >= 1 AND char_length(btrim(message)) <= 5000)"
+        },
+        {
+          "name": "support_ticket_messages_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "support_ticket_messages_sender_id_fkey",
+          "definition": "FOREIGN KEY (sender_id) REFERENCES profiles(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "support_ticket_messages_sender_type_check",
+          "definition": "CHECK (sender_type = ANY (ARRAY['customer'::text, 'staff'::text]))"
+        },
+        {
+          "name": "support_ticket_messages_ticket_id_fkey",
+          "definition": "FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "support_tickets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "ticket_number",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "default": "'contact_form'::text",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'new'::text",
+          "not_null": true
+        },
+        {
+          "name": "priority",
+          "type": "text",
+          "default": "'normal'::text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "reply_token",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX support_tickets_pkey ON public.support_tickets USING btree (id)",
+        "CREATE UNIQUE INDEX support_tickets_ticket_number_key ON public.support_tickets USING btree (ticket_number)",
+        "CREATE INDEX support_tickets_user_created_idx ON public.support_tickets USING btree (user_id, created_at DESC)",
+        "CREATE INDEX support_tickets_status_updated_idx ON public.support_tickets USING btree (status, updated_at DESC)",
+        "CREATE UNIQUE INDEX support_tickets_reply_token_uidx ON public.support_tickets USING btree (reply_token)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Demo can read support tickets",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Support staff or ticket owner can read tickets",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(is_active_support_staff() OR ((user_id IS NOT NULL) AND (user_id = ( SELECT auth.uid() AS uid))))"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON support_tickets FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON support_tickets FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "support_tickets_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "support_tickets_priority_check",
+          "definition": "CHECK (priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text]))"
+        },
+        {
+          "name": "support_tickets_source_check",
+          "definition": "CHECK (source = ANY (ARRAY['contact_form'::text, 'support'::text]))"
+        },
+        {
+          "name": "support_tickets_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['new'::text, 'in_progress'::text, 'waiting_for_customer'::text, 'waiting_for_support'::text, 'resolved'::text, 'closed'::text]))"
+        },
+        {
+          "name": "support_tickets_ticket_number_key",
+          "definition": "UNIQUE (ticket_number)"
+        },
+        {
+          "name": "support_tickets_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "name": "tasks",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'todo'::text",
+          "not_null": true
+        },
+        {
+          "name": "priority",
+          "type": "text",
+          "default": "'medium'::text",
+          "not_null": true
+        },
+        {
+          "name": "assigned_to",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "due_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)",
+        "CREATE INDEX tasks_assigned_to_idx ON public.tasks USING btree (assigned_to)",
+        "CREATE INDEX tasks_created_by_idx ON public.tasks USING btree (created_by)",
+        "CREATE INDEX tasks_status_idx ON public.tasks USING btree (status)",
+        "CREATE INDEX tasks_due_at_idx ON public.tasks USING btree (due_at)"
+      ],
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "Active staff can view permitted tasks",
+          "check": null,
+          "roles": "{16485}",
+          "using": "(is_task_manager() OR (is_active_task_staff() AND (assigned_to = ( SELECT auth.uid() AS uid))))"
+        },
+        {
+          "cmd": "r",
+          "name": "Demo can read admin section data",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        },
+        {
+          "cmd": "r",
+          "name": "Viewers can read dashboard tasks",
+          "check": null,
+          "roles": "{16485}",
+          "using": "is_read_only_viewer()"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER audit_admin_activity AFTER INSERT OR DELETE OR UPDATE ON tasks FOR EACH ROW EXECUTE FUNCTION capture_admin_activity()",
+        "CREATE TRIGGER block_viewer_mutations BEFORE INSERT OR DELETE OR UPDATE ON tasks FOR EACH ROW EXECUTE FUNCTION reject_read_only_viewer_mutation()"
+      ],
+      "constraints": [
+        {
+          "name": "tasks_assigned_to_fkey",
+          "definition": "FOREIGN KEY (assigned_to) REFERENCES profiles(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "tasks_created_by_fkey",
+          "definition": "FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "tasks_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "tasks_priority_check",
+          "definition": "CHECK (priority = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'urgent'::text]))"
+        },
+        {
+          "name": "tasks_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'done'::text, 'cancelled'::text]))"
+        },
+        {
+          "name": "tasks_title_check",
+          "definition": "CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 180)"
+        }
+      ],
+      "rls_enabled": true
+    }
+  ],
+  "project_id": "xtcwvhvssiltpbwgjjey",
+  "extracted_at": "2026-12-31T09:32:51.394037+00:00"
+}
